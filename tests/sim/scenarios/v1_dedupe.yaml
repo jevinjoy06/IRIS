@@ -1,0 +1,14 @@
+# v1 baseline: two different signals that yield an identical card inside the dedupe window produce one card.
+id: v1_dedupe
+tags: [v1, attention, ci]
+clock: {start: "2026-11-20T10:00", tz: "UTC"}
+model:
+  decide:
+    - when: {regex: "cpu_high|ram_high"}
+      return: {action: notify, title: "Machine under load", body: "Resources are tight.", reason: load}
+timeline:
+  - {at: "10:00", signal: {kind: system, key: cpu_high, severity: warn, title: "CPU busy"}}
+  - {at: "10:20", signal: {kind: system, key: ram_high, severity: warn, title: "Memory busy"}}
+expect:
+  - {during: ["10:00", "10:30"], one: {card: any}}
+  - {during: ["10:20", "10:30"], one: {decision: {outcome: suppressed}}}

@@ -1,0 +1,495 @@
+{
+ "_doc": [
+  "Shared by tests/test_endpoints.py (Python) and clients/laptop/test/endpoints.test.mjs (JS, chunk C7). No network; all values fake.",
+  "Case = {name, config, probes, expect}.",
+  "config: hub_urls (ordered, preferred first); hub_id (pinned id, null = unpinned/legacy); allow_lan (bool); lan_subnets (CIDRs the owner named at pairing); is_hub (.iris-role=hub); sticky (currently connected url or null).",
+  "probes: url -> {ok: /status answered in time, auth: token accepted, hub_id: id from authenticated /api/devices or null, latency_ms: informational}. A url missing from probes is unreachable.",
+  "expect.url: chosen url or null. expect.refused: url -> reason, for static policy refusals and hub_id mismatches only.",
+  "Reason codes: public_host, lan_disabled, lan_subnet, not_hub, hub_id_mismatch, bad_scheme.",
+  "Rule: a rung passes when policy allows it AND ok AND auth AND (hub_id pinned => equal). Choice = sticky url if it still passes, else the first passing rung in list order. Policy-refused rungs are never probed.",
+  "Policy: scheme ws/wss only; localhost/loopback only if is_hub; 100.64.0.0/10, fd7a:115c:a1e0::/48 and *.ts.net always ok; RFC1918/ULA needs allow_lan and membership in lan_subnets; anything else is public_host."
+ ],
+ "cases": [
+  {
+   "name": "tailscale_only_default",
+   "config": {
+    "hub_urls": [
+     "ws://100.64.1.5:7865/ws"
+    ],
+    "hub_id": "H1",
+    "allow_lan": false,
+    "lan_subnets": [],
+    "is_hub": false,
+    "sticky": null
+   },
+   "probes": {
+    "ws://100.64.1.5:7865/ws": {
+     "ok": true,
+     "auth": true,
+     "hub_id": "H1",
+     "latency_ms": 10
+    }
+   },
+   "expect": {
+    "url": "ws://100.64.1.5:7865/ws",
+    "refused": {}
+   }
+  },
+  {
+   "name": "lan_preferred_when_allowed",
+   "config": {
+    "hub_urls": [
+     "ws://192.168.1.20:7865/ws",
+     "ws://hub.tail1234.ts.net:7865/ws",
+     "ws://100.64.1.5:7865/ws"
+    ],
+    "hub_id": "H1",
+    "allow_lan": true,
+    "lan_subnets": [
+     "192.168.1.0/24"
+    ],
+    "is_hub": false,
+    "sticky": null
+   },
+   "probes": {
+    "ws://192.168.1.20:7865/ws": {
+     "ok": true,
+     "auth": true,
+     "hub_id": "H1",
+     "latency_ms": 3
+    },
+    "ws://hub.tail1234.ts.net:7865/ws": {
+     "ok": true,
+     "auth": true,
+     "hub_id": "H1",
+     "latency_ms": 30
+    },
+    "ws://100.64.1.5:7865/ws": {
+     "ok": true,
+     "auth": true,
+     "hub_id": "H1",
+     "latency_ms": 31
+    }
+   },
+   "expect": {
+    "url": "ws://192.168.1.20:7865/ws",
+    "refused": {}
+   }
+  },
+  {
+   "name": "away_from_home_lan_down_falls_to_tailscale",
+   "config": {
+    "hub_urls": [
+     "ws://192.168.1.20:7865/ws",
+     "ws://hub.tail1234.ts.net:7865/ws",
+     "ws://100.64.1.5:7865/ws"
+    ],
+    "hub_id": "H1",
+    "allow_lan": true,
+    "lan_subnets": [
+     "192.168.1.0/24"
+    ],
+    "is_hub": false,
+    "sticky": null
+   },
+   "probes": {
+    "ws://hub.tail1234.ts.net:7865/ws": {
+     "ok": true,
+     "auth": true,
+     "hub_id": "H1",
+     "latency_ms": 60
+    },
+    "ws://100.64.1.5:7865/ws": {
+     "ok": true,
+     "auth": true,
+     "hub_id": "H1",
+     "latency_ms": 61
+    }
+   },
+   "expect": {
+    "url": "ws://hub.tail1234.ts.net:7865/ws",
+    "refused": {}
+   }
+  },
+  {
+   "name": "wrong_hub_id_refused_at_same_lan_ip",
+   "config": {
+    "hub_urls": [
+     "ws://192.168.1.20:7865/ws",
+     "ws://100.64.1.5:7865/ws"
+    ],
+    "hub_id": "H1",
+    "allow_lan": true,
+    "lan_subnets": [
+     "192.168.1.0/24"
+    ],
+    "is_hub": false,
+    "sticky": null
+   },
+   "probes": {
+    "ws://192.168.1.20:7865/ws": {
+     "ok": true,
+     "auth": true,
+     "hub_id": "OTHER",
+     "latency_ms": 10
+    },
+    "ws://100.64.1.5:7865/ws": {
+     "ok": true,
+     "auth": true,
+     "hub_id": "H1",
+     "latency_ms": 10
+    }
+   },
+   "expect": {
+    "url": "ws://100.64.1.5:7865/ws",
+    "refused": {
+     "ws://192.168.1.20:7865/ws": "hub_id_mismatch"
+    }
+   }
+  },
+  {
+   "name": "only_wrong_hub_id_gives_nothing",
+   "config": {
+    "hub_urls": [
+     "ws://100.64.1.5:7865/ws"
+    ],
+    "hub_id": "H1",
+    "allow_lan": false,
+    "lan_subnets": [],
+    "is_hub": false,
+    "sticky": null
+   },
+   "probes": {
+    "ws://100.64.1.5:7865/ws": {
+     "ok": true,
+     "auth": true,
+     "hub_id": "OTHER",
+     "latency_ms": 10
+    }
+   },
+   "expect": {
+    "url": null,
+    "refused": {
+     "ws://100.64.1.5:7865/ws": "hub_id_mismatch"
+    }
+   }
+  },
+  {
+   "name": "auth_failure_skips_rung",
+   "config": {
+    "hub_urls": [
+     "ws://100.64.1.5:7865/ws",
+     "ws://hub.tail1234.ts.net:7865/ws"
+    ],
+    "hub_id": "H1",
+    "allow_lan": false,
+    "lan_subnets": [],
+    "is_hub": false,
+    "sticky": null
+   },
+   "probes": {
+    "ws://100.64.1.5:7865/ws": {
+     "ok": true,
+     "auth": false,
+     "hub_id": null,
+     "latency_ms": 10
+    },
+    "ws://hub.tail1234.ts.net:7865/ws": {
+     "ok": true,
+     "auth": true,
+     "hub_id": "H1",
+     "latency_ms": 10
+    }
+   },
+   "expect": {
+    "url": "ws://hub.tail1234.ts.net:7865/ws",
+    "refused": {}
+   }
+  },
+  {
+   "name": "public_ip_refused",
+   "config": {
+    "hub_urls": [
+     "ws://8.8.8.8:7865/ws",
+     "ws://100.64.1.5:7865/ws"
+    ],
+    "hub_id": "H1",
+    "allow_lan": true,
+    "lan_subnets": [
+     "192.168.1.0/24"
+    ],
+    "is_hub": false,
+    "sticky": null
+   },
+   "probes": {
+    "ws://8.8.8.8:7865/ws": {
+     "ok": true,
+     "auth": true,
+     "hub_id": "H1",
+     "latency_ms": 10
+    },
+    "ws://100.64.1.5:7865/ws": {
+     "ok": true,
+     "auth": true,
+     "hub_id": "H1",
+     "latency_ms": 10
+    }
+   },
+   "expect": {
+    "url": "ws://100.64.1.5:7865/ws",
+    "refused": {
+     "ws://8.8.8.8:7865/ws": "public_host"
+    }
+   }
+  },
+  {
+   "name": "public_hostname_refused",
+   "config": {
+    "hub_urls": [
+     "ws://evil.example.com:7865/ws"
+    ],
+    "hub_id": null,
+    "allow_lan": true,
+    "lan_subnets": [
+     "192.168.1.0/24"
+    ],
+    "is_hub": false,
+    "sticky": null
+   },
+   "probes": {
+    "ws://evil.example.com:7865/ws": {
+     "ok": true,
+     "auth": true,
+     "hub_id": null,
+     "latency_ms": 10
+    }
+   },
+   "expect": {
+    "url": null,
+    "refused": {
+     "ws://evil.example.com:7865/ws": "public_host"
+    }
+   }
+  },
+  {
+   "name": "lan_refused_when_allow_lan_off",
+   "config": {
+    "hub_urls": [
+     "ws://192.168.1.20:7865/ws",
+     "ws://100.64.1.5:7865/ws"
+    ],
+    "hub_id": "H1",
+    "allow_lan": false,
+    "lan_subnets": [
+     "192.168.1.0/24"
+    ],
+    "is_hub": false,
+    "sticky": null
+   },
+   "probes": {
+    "ws://192.168.1.20:7865/ws": {
+     "ok": true,
+     "auth": true,
+     "hub_id": "H1",
+     "latency_ms": 10
+    },
+    "ws://100.64.1.5:7865/ws": {
+     "ok": true,
+     "auth": true,
+     "hub_id": "H1",
+     "latency_ms": 10
+    }
+   },
+   "expect": {
+    "url": "ws://100.64.1.5:7865/ws",
+    "refused": {
+     "ws://192.168.1.20:7865/ws": "lan_disabled"
+    }
+   }
+  },
+  {
+   "name": "lan_outside_named_subnet_refused",
+   "config": {
+    "hub_urls": [
+     "ws://10.0.0.9:7865/ws"
+    ],
+    "hub_id": null,
+    "allow_lan": true,
+    "lan_subnets": [
+     "192.168.1.0/24"
+    ],
+    "is_hub": false,
+    "sticky": null
+   },
+   "probes": {
+    "ws://10.0.0.9:7865/ws": {
+     "ok": true,
+     "auth": true,
+     "hub_id": null,
+     "latency_ms": 10
+    }
+   },
+   "expect": {
+    "url": null,
+    "refused": {
+     "ws://10.0.0.9:7865/ws": "lan_subnet"
+    }
+   }
+  },
+  {
+   "name": "localhost_only_on_hub_role",
+   "config": {
+    "hub_urls": [
+     "ws://localhost:7865/ws",
+     "ws://100.64.1.5:7865/ws"
+    ],
+    "hub_id": "H1",
+    "allow_lan": false,
+    "lan_subnets": [],
+    "is_hub": false,
+    "sticky": null
+   },
+   "probes": {
+    "ws://localhost:7865/ws": {
+     "ok": true,
+     "auth": true,
+     "hub_id": "H1",
+     "latency_ms": 10
+    },
+    "ws://100.64.1.5:7865/ws": {
+     "ok": true,
+     "auth": true,
+     "hub_id": "H1",
+     "latency_ms": 10
+    }
+   },
+   "expect": {
+    "url": "ws://100.64.1.5:7865/ws",
+    "refused": {
+     "ws://localhost:7865/ws": "not_hub"
+    }
+   }
+  },
+  {
+   "name": "localhost_chosen_on_hub_role",
+   "config": {
+    "hub_urls": [
+     "ws://localhost:7865/ws",
+     "ws://100.64.1.5:7865/ws"
+    ],
+    "hub_id": "H1",
+    "allow_lan": false,
+    "lan_subnets": [],
+    "is_hub": true,
+    "sticky": null
+   },
+   "probes": {
+    "ws://localhost:7865/ws": {
+     "ok": true,
+     "auth": true,
+     "hub_id": "H1",
+     "latency_ms": 10
+    },
+    "ws://100.64.1.5:7865/ws": {
+     "ok": true,
+     "auth": true,
+     "hub_id": "H1",
+     "latency_ms": 10
+    }
+   },
+   "expect": {
+    "url": "ws://localhost:7865/ws",
+    "refused": {}
+   }
+  },
+  {
+   "name": "sticky_kept_while_it_passes",
+   "config": {
+    "hub_urls": [
+     "ws://192.168.1.20:7865/ws",
+     "ws://100.64.1.5:7865/ws"
+    ],
+    "hub_id": "H1",
+    "allow_lan": true,
+    "lan_subnets": [
+     "192.168.1.0/24"
+    ],
+    "is_hub": false,
+    "sticky": "ws://100.64.1.5:7865/ws"
+   },
+   "probes": {
+    "ws://192.168.1.20:7865/ws": {
+     "ok": true,
+     "auth": true,
+     "hub_id": "H1",
+     "latency_ms": 10
+    },
+    "ws://100.64.1.5:7865/ws": {
+     "ok": true,
+     "auth": true,
+     "hub_id": "H1",
+     "latency_ms": 10
+    }
+   },
+   "expect": {
+    "url": "ws://100.64.1.5:7865/ws",
+    "refused": {}
+   }
+  },
+  {
+   "name": "sticky_dropped_on_failure",
+   "config": {
+    "hub_urls": [
+     "ws://192.168.1.20:7865/ws",
+     "ws://100.64.1.5:7865/ws"
+    ],
+    "hub_id": "H1",
+    "allow_lan": true,
+    "lan_subnets": [
+     "192.168.1.0/24"
+    ],
+    "is_hub": false,
+    "sticky": "ws://100.64.1.5:7865/ws"
+   },
+   "probes": {
+    "ws://192.168.1.20:7865/ws": {
+     "ok": true,
+     "auth": true,
+     "hub_id": "H1",
+     "latency_ms": 10
+    }
+   },
+   "expect": {
+    "url": "ws://192.168.1.20:7865/ws",
+    "refused": {}
+   }
+  },
+  {
+   "name": "non_ws_scheme_refused",
+   "config": {
+    "hub_urls": [
+     "http://100.64.1.5:7865/ws"
+    ],
+    "hub_id": null,
+    "allow_lan": false,
+    "lan_subnets": [],
+    "is_hub": false,
+    "sticky": null
+   },
+   "probes": {
+    "http://100.64.1.5:7865/ws": {
+     "ok": true,
+     "auth": true,
+     "hub_id": null,
+     "latency_ms": 10
+    }
+   },
+   "expect": {
+    "url": null,
+    "refused": {
+     "http://100.64.1.5:7865/ws": "bad_scheme"
+    }
+   }
+  }
+ ]
+}

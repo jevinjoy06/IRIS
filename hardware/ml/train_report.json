@@ -1,0 +1,489 @@
+{
+  "keyword": "marvin",
+  "float_threshold": 1.368141268718038,
+  "device": "cpu",
+  "trainer": "train_fa.py",
+  "extra_dir": null,
+  "hparams": {
+    "seed": 0,
+    "epochs": 40,
+    "epochs_mine": 20,
+    "rounds": 3,
+    "lr": 0.003,
+    "pos_jitter": 12,
+    "pos_scale": 0.5,
+    "hard_weight": 4.0,
+    "mine_frac": 0.01
+  },
+  "pos_weight": 1.8628893486050637,
+  "fa_per_hour_budget": 3.0,
+  "val_gated_recall": 0.44529914529914527,
+  "val_false_wakes_per_hour": 2.6655779776592112,
+  "gate": {
+    "n_consec": 2,
+    "refract": 16
+  },
+  "mining": [
+    {
+      "round": 0,
+      "windows": 29672,
+      "score_thr": 0.07777637243270874,
+      "top_words": [
+        [
+          "nine",
+          5361
+        ],
+        [
+          "five",
+          2731
+        ],
+        [
+          "bird",
+          2274
+        ],
+        [
+          "one",
+          2236
+        ],
+        [
+          "on",
+          1762
+        ],
+        [
+          "right",
+          1585
+        ],
+        [
+          "happy",
+          1583
+        ],
+        [
+          "backward",
+          1508
+        ],
+        [
+          "no",
+          1467
+        ],
+        [
+          "learn",
+          952
+        ],
+        [
+          "seven",
+          908
+        ],
+        [
+          "follow",
+          864
+        ]
+      ]
+    },
+    {
+      "round": 1,
+      "windows": 29672,
+      "score_thr": -0.6319479942321777,
+      "top_words": [
+        [
+          "nine",
+          4861
+        ],
+        [
+          "five",
+          2688
+        ],
+        [
+          "one",
+          2203
+        ],
+        [
+          "bird",
+          2072
+        ],
+        [
+          "on",
+          1792
+        ],
+        [
+          "right",
+          1613
+        ],
+        [
+          "happy",
+          1592
+        ],
+        [
+          "backward",
+          1451
+        ],
+        [
+          "no",
+          1369
+        ],
+        [
+          "seven",
+          1038
+        ],
+        [
+          "up",
+          1000
+        ],
+        [
+          "learn",
+          933
+        ]
+      ]
+    }
+  ],
+  "sweep": [
+    {
+      "hp": {
+        "seed": 0,
+        "epochs": 40,
+        "epochs_mine": 20,
+        "rounds": 3,
+        "lr": 0.003,
+        "pos_jitter": 3,
+        "pos_scale": 0.5,
+        "hard_weight": 4.0,
+        "mine_frac": 0.01
+      },
+      "pos_weight": 3.5205299546000774,
+      "thr": 0.43939665448798604,
+      "val_gated_recall": 0.3555555555555555,
+      "val_fa_per_hour": 2.9437252448932156
+    },
+    {
+      "hp": {
+        "seed": 0,
+        "epochs": 40,
+        "epochs_mine": 20,
+        "rounds": 3,
+        "lr": 0.003,
+        "pos_jitter": 3,
+        "pos_scale": 1.0,
+        "hard_weight": 4.0,
+        "mine_frac": 0.01
+      },
+      "pos_weight": 7.041059909200155,
+      "thr": 1.1017924659516205,
+      "val_gated_recall": 0.3487179487179487,
+      "val_fa_per_hour": 2.8278305502123806
+    },
+    {
+      "hp": {
+        "seed": 0,
+        "epochs": 40,
+        "epochs_mine": 20,
+        "rounds": 3,
+        "lr": 0.003,
+        "pos_jitter": 8,
+        "pos_scale": 0.5,
+        "hard_weight": 4.0,
+        "mine_frac": 0.01
+      },
+      "pos_weight": 2.2590851626872817,
+      "thr": 1.1265542024411668,
+      "val_gated_recall": 0.43333333333333335,
+      "val_fa_per_hour": 2.920546305957049
+    },
+    {
+      "hp": {
+        "seed": 0,
+        "epochs": 40,
+        "epochs_mine": 20,
+        "rounds": 3,
+        "lr": 0.003,
+        "pos_jitter": 8,
+        "pos_scale": 1.0,
+        "hard_weight": 4.0,
+        "mine_frac": 0.01
+      },
+      "pos_weight": 4.518170325374563,
+      "thr": 1.8811103267423233,
+      "val_gated_recall": 0.41196581196581195,
+      "val_fa_per_hour": 2.456967527233708
+    },
+    {
+      "hp": {
+        "seed": 0,
+        "epochs": 40,
+        "epochs_mine": 20,
+        "rounds": 3,
+        "lr": 0.003,
+        "pos_jitter": 12,
+        "pos_scale": 0.5,
+        "hard_weight": 4.0,
+        "mine_frac": 0.01
+      },
+      "pos_weight": 1.8628893486050637,
+      "thr": 1.368141268718038,
+      "val_gated_recall": 0.44529914529914527,
+      "val_fa_per_hour": 2.6655779776592112
+    },
+    {
+      "hp": {
+        "seed": 0,
+        "epochs": 40,
+        "epochs_mine": 20,
+        "rounds": 3,
+        "lr": 0.003,
+        "pos_jitter": 12,
+        "pos_scale": 1.0,
+        "hard_weight": 4.0,
+        "mine_frac": 0.01
+      },
+      "pos_weight": 3.7257786972101274,
+      "thr": 2.0937396125787218,
+      "val_gated_recall": 0.43162393162393164,
+      "val_fa_per_hour": 2.6887569165953784
+    }
+  ],
+  "val_threshold_table": [
+    {
+      "thr": -3.101248418316173,
+      "fa_per_hour": 591.64,
+      "gated_recall": 0.8752
+    },
+    {
+      "thr": -2.9288660379475795,
+      "fa_per_hour": 540.67,
+      "gated_recall": 0.8667
+    },
+    {
+      "thr": -2.773051303223019,
+      "fa_per_hour": 491.67,
+      "gated_recall": 0.8564
+    },
+    {
+      "thr": -2.6212579685952995,
+      "fa_per_hour": 446.87,
+      "gated_recall": 0.8444
+    },
+    {
+      "thr": -2.457080852918684,
+      "fa_per_hour": 397.03,
+      "gated_recall": 0.8282
+    },
+    {
+      "thr": -2.2901584299104587,
+      "fa_per_hour": 348.17,
+      "gated_recall": 0.8179
+    },
+    {
+      "thr": -2.1579336159686338,
+      "fa_per_hour": 311.43,
+      "gated_recall": 0.8068
+    },
+    {
+      "thr": -2.0207837030938767,
+      "fa_per_hour": 275.64,
+      "gated_recall": 0.8009
+    },
+    {
+      "thr": -1.8580089182720423,
+      "fa_per_hour": 234.39,
+      "gated_recall": 0.7897
+    },
+    {
+      "thr": -1.7409885406253724,
+      "fa_per_hour": 206.99,
+      "gated_recall": 0.7838
+    },
+    {
+      "thr": -1.6002739742715606,
+      "fa_per_hour": 177.27,
+      "gated_recall": 0.7761
+    },
+    {
+      "thr": -1.4458053123470072,
+      "fa_per_hour": 146.05,
+      "gated_recall": 0.7641
+    },
+    {
+      "thr": -1.3031872340612833,
+      "fa_per_hour": 122.34,
+      "gated_recall": 0.7564
+    },
+    {
+      "thr": -1.2018555551741112,
+      "fa_per_hour": 106.55,
+      "gated_recall": 0.7504
+    },
+    {
+      "thr": -1.0604971989861456,
+      "fa_per_hour": 88.61,
+      "gated_recall": 0.7308
+    },
+    {
+      "thr": -0.9339823165902154,
+      "fa_per_hour": 75.29,
+      "gated_recall": 0.7256
+    },
+    {
+      "thr": -0.7460974881339765,
+      "fa_per_hour": 57.81,
+      "gated_recall": 0.712
+    },
+    {
+      "thr": -0.6135966392687862,
+      "fa_per_hour": 48.05,
+      "gated_recall": 0.7043
+    },
+    {
+      "thr": -0.5054257874850023,
+      "fa_per_hour": 41.0,
+      "gated_recall": 0.6863
+    },
+    {
+      "thr": -0.3781015750661895,
+      "fa_per_hour": 34.49,
+      "gated_recall": 0.6709
+    },
+    {
+      "thr": -0.2182717588772513,
+      "fa_per_hour": 27.4,
+      "gated_recall": 0.6538
+    },
+    {
+      "thr": -0.13354989145333845,
+      "fa_per_hour": 24.13,
+      "gated_recall": 0.6436
+    },
+    {
+      "thr": -0.037737688662853146,
+      "fa_per_hour": 21.02,
+      "gated_recall": 0.6325
+    },
+    {
+      "thr": 0.13299952950534627,
+      "fa_per_hour": 16.87,
+      "gated_recall": 0.6188
+    },
+    {
+      "thr": 0.31258421945605486,
+      "fa_per_hour": 12.93,
+      "gated_recall": 0.5957
+    },
+    {
+      "thr": 0.5018041501920004,
+      "fa_per_hour": 9.74,
+      "gated_recall": 0.5786
+    },
+    {
+      "thr": 0.615101380444695,
+      "fa_per_hour": 8.25,
+      "gated_recall": 0.5564
+    },
+    {
+      "thr": 0.702553334653797,
+      "fa_per_hour": 7.44,
+      "gated_recall": 0.5479
+    },
+    {
+      "thr": 0.8526155140065712,
+      "fa_per_hour": 6.0,
+      "gated_recall": 0.5291
+    },
+    {
+      "thr": 1.368141268718038,
+      "fa_per_hour": 2.67,
+      "gated_recall": 0.4453
+    },
+    {
+      "thr": 1.7573727199983786,
+      "fa_per_hour": 1.46,
+      "gated_recall": 0.394
+    },
+    {
+      "thr": 1.9137791504138906,
+      "fa_per_hour": 1.23,
+      "gated_recall": 0.3718
+    },
+    {
+      "thr": 2.1932231031898914,
+      "fa_per_hour": 0.86,
+      "gated_recall": 0.335
+    },
+    {
+      "thr": 2.2914462268090525,
+      "fa_per_hour": 0.67,
+      "gated_recall": 0.3248
+    },
+    {
+      "thr": 2.407142471496125,
+      "fa_per_hour": 0.56,
+      "gated_recall": 0.3077
+    },
+    {
+      "thr": 2.4556954115138954,
+      "fa_per_hour": 0.51,
+      "gated_recall": 0.3
+    },
+    {
+      "thr": 2.6015318562730925,
+      "fa_per_hour": 0.37,
+      "gated_recall": 0.2795
+    },
+    {
+      "thr": 2.708601329960146,
+      "fa_per_hour": 0.3,
+      "gated_recall": 0.2632
+    },
+    {
+      "thr": 2.766980462055153,
+      "fa_per_hour": 0.28,
+      "gated_recall": 0.2624
+    },
+    {
+      "thr": 2.8625843755526574,
+      "fa_per_hour": 0.28,
+      "gated_recall": 0.2556
+    },
+    {
+      "thr": 2.9261145125061363,
+      "fa_per_hour": 0.21,
+      "gated_recall": 0.2513
+    },
+    {
+      "thr": 2.940045908930324,
+      "fa_per_hour": 0.21,
+      "gated_recall": 0.2496
+    },
+    {
+      "thr": 2.9519531962254972,
+      "fa_per_hour": 0.21,
+      "gated_recall": 0.2487
+    },
+    {
+      "thr": 3.111724751954827,
+      "fa_per_hour": 0.16,
+      "gated_recall": 0.2265
+    },
+    {
+      "thr": 3.3043598857447067,
+      "fa_per_hour": 0.12,
+      "gated_recall": 0.206
+    }
+  ],
+  "SH1": 13,
+  "S1": 1458986.402920401,
+  "S2": 1741.7667102907324,
+  "test_int": {
+    "acc": 0.997159593497533,
+    "precision": 0.7890238416554206,
+    "recall": 0.6424908424908425,
+    "false_accept_rate": 0.0009268774703557312,
+    "tp": 1754,
+    "fp": 469,
+    "fn": 976,
+    "tn": 505531
+  },
+  "test_clip_level_int": {
+    "clip_recall": 0.6435897435897436,
+    "clip_false_accept": 0.002409090909090909,
+    "n_pos": 390,
+    "n_neg": 22000
+  },
+  "int_vs_float_decision_agreement": 0.9999567550567099
+}

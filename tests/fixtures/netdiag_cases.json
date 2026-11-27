@@ -1,0 +1,573 @@
+{
+ "_doc": "R4-04: shared by clients/laptop/electron/lib/netdiag.js and clients/laptop/netdiag.py (and the copy in src/lib/health.js). `facts` are the inputs of diagnose(); `expect` is the state 0..10 (0 = nothing wrong); `copy` is the owner-facing text, one sentence, one button.",
+ "copy": {
+  "ts-missing": {
+   "state": 1,
+   "title": "Tailscale isn’t installed on this laptop",
+   "body": "IRIS uses it to reach your desktop privately.",
+   "button": "Get Tailscale"
+  },
+  "ts-off": {
+   "state": 2,
+   "title": "Tailscale is off on this laptop",
+   "body": "Turn it on from the icon near the clock. IRIS reconnects by itself.",
+   "button": "Open Tailscale"
+  },
+  "ts-other-account": {
+   "state": 3,
+   "title": "This laptop is on a different Tailscale account",
+   "body": "Sign in with the account you use on your desktop.",
+   "button": "Details"
+  },
+  "hub-offline": {
+   "state": 4,
+   "title": "Your desktop is offline",
+   "body": "Last seen {last_seen}. It may be asleep or turned off.",
+   "button": "Retry"
+  },
+  "hub-not-running": {
+   "state": 5,
+   "title": "Your desktop is on, but IRIS isn’t running there",
+   "body": "Start IRIS on the desktop. If it keeps happening, it may be crashing: we’ll show why once it’s back.",
+   "button": "Retry"
+  },
+  "hub-changed": {
+   "state": 6,
+   "title": "This isn’t the hub you paired with",
+   "body": "Someone else’s computer, or your desktop was reinstalled. Nothing was sent.",
+   "button": "Re-pair"
+  },
+  "device-removed": {
+   "state": 7,
+   "title": "This laptop was removed from IRIS",
+   "body": "Pair it again from your desktop’s Devices page.",
+   "button": "Pair again"
+  },
+  "ollama-degraded": {
+   "state": 8,
+   "title": "IRIS is connected but can’t think right now",
+   "body": "The model runner on your desktop stopped answering. IRIS is restarting it.",
+   "button": ""
+  },
+  "safe-mode": {
+   "state": 9,
+   "title": "IRIS restarted in safe mode",
+   "body": "Because: {reason}. Proactive features are off until you restart normally.",
+   "button": "Restart normally"
+  },
+  "relay": {
+   "state": 10,
+   "title": "",
+   "body": "Connected over Tailscale relay: a bit slower",
+   "button": ""
+  }
+ },
+ "cases": [
+  {
+   "name": "everything fine, connected",
+   "facts": {
+    "local_hub": false,
+    "tailscale": {
+     "cli": true,
+     "backend": "Running",
+     "hub_peer": "found",
+     "peer_online": true,
+     "last_seen": null,
+     "peer_name": "DESKTOP-OWNER"
+    },
+    "tcp": "open",
+    "identity": "match",
+    "close_code": null,
+    "refresh_error": null,
+    "oauth_device": true,
+    "ollama": "ok",
+    "safe_mode": null,
+    "route": "direct",
+    "connected": true
+   },
+   "expect": 0,
+   "id": null
+  },
+  {
+   "name": "everything fine, not yet connected (no failure signal)",
+   "facts": {
+    "local_hub": false,
+    "tailscale": {
+     "cli": true,
+     "backend": "Running",
+     "hub_peer": "found",
+     "peer_online": true,
+     "last_seen": null,
+     "peer_name": "DESKTOP-OWNER"
+    },
+    "tcp": "open",
+    "identity": "match",
+    "close_code": null,
+    "refresh_error": null,
+    "oauth_device": true,
+    "ollama": "ok",
+    "safe_mode": null,
+    "route": "direct",
+    "connected": false
+   },
+   "expect": 0,
+   "id": null
+  },
+  {
+   "name": "CLI missing",
+   "facts": {
+    "local_hub": false,
+    "tailscale": {
+     "cli": false,
+     "backend": null,
+     "hub_peer": "unknown",
+     "peer_online": null,
+     "last_seen": null,
+     "peer_name": "DESKTOP-OWNER"
+    },
+    "tcp": "open",
+    "identity": "match",
+    "close_code": null,
+    "refresh_error": null,
+    "oauth_device": true,
+    "ollama": "ok",
+    "safe_mode": null,
+    "route": "direct",
+    "connected": false
+   },
+   "expect": 1,
+   "id": "ts-missing"
+  },
+  {
+   "name": "NeedsLogin",
+   "facts": {
+    "local_hub": false,
+    "tailscale": {
+     "cli": true,
+     "backend": "NeedsLogin",
+     "hub_peer": "unknown",
+     "peer_online": null,
+     "last_seen": null,
+     "peer_name": "DESKTOP-OWNER"
+    },
+    "tcp": "open",
+    "identity": "match",
+    "close_code": null,
+    "refresh_error": null,
+    "oauth_device": true,
+    "ollama": "ok",
+    "safe_mode": null,
+    "route": "direct",
+    "connected": false
+   },
+   "expect": 2,
+   "id": "ts-off"
+  },
+  {
+   "name": "Stopped",
+   "facts": {
+    "local_hub": false,
+    "tailscale": {
+     "cli": true,
+     "backend": "Stopped",
+     "hub_peer": "unknown",
+     "peer_online": null,
+     "last_seen": null,
+     "peer_name": "DESKTOP-OWNER"
+    },
+    "tcp": "open",
+    "identity": "match",
+    "close_code": null,
+    "refresh_error": null,
+    "oauth_device": true,
+    "ollama": "ok",
+    "safe_mode": null,
+    "route": "direct",
+    "connected": false
+   },
+   "expect": 2,
+   "id": "ts-off"
+  },
+  {
+   "name": "hub peer not in the Peer list (other account)",
+   "facts": {
+    "local_hub": false,
+    "tailscale": {
+     "cli": true,
+     "backend": "Running",
+     "hub_peer": "missing",
+     "peer_online": null,
+     "last_seen": null,
+     "peer_name": "DESKTOP-OWNER"
+    },
+    "tcp": "open",
+    "identity": "match",
+    "close_code": null,
+    "refresh_error": null,
+    "oauth_device": true,
+    "ollama": "ok",
+    "safe_mode": null,
+    "route": "direct",
+    "connected": false
+   },
+   "expect": 3,
+   "id": "ts-other-account"
+  },
+  {
+   "name": "peer offline with LastSeen",
+   "facts": {
+    "local_hub": false,
+    "tailscale": {
+     "cli": true,
+     "backend": "Running",
+     "hub_peer": "found",
+     "peer_online": false,
+     "last_seen": "2 h ago",
+     "peer_name": "DESKTOP-OWNER"
+    },
+    "tcp": "timeout",
+    "identity": "match",
+    "close_code": null,
+    "refresh_error": null,
+    "oauth_device": true,
+    "ollama": "ok",
+    "safe_mode": null,
+    "route": "direct",
+    "connected": false
+   },
+   "expect": 4,
+   "id": "hub-offline"
+  },
+  {
+   "name": "peer online, port refused",
+   "facts": {
+    "local_hub": false,
+    "tailscale": {
+     "cli": true,
+     "backend": "Running",
+     "hub_peer": "found",
+     "peer_online": true,
+     "last_seen": null,
+     "peer_name": "DESKTOP-OWNER"
+    },
+    "tcp": "refused",
+    "identity": "match",
+    "close_code": null,
+    "refresh_error": null,
+    "oauth_device": true,
+    "ollama": "ok",
+    "safe_mode": null,
+    "route": "direct",
+    "connected": false
+   },
+   "expect": 5,
+   "id": "hub-not-running"
+  },
+  {
+   "name": "peer online, port times out",
+   "facts": {
+    "local_hub": false,
+    "tailscale": {
+     "cli": true,
+     "backend": "Running",
+     "hub_peer": "found",
+     "peer_online": true,
+     "last_seen": null,
+     "peer_name": "DESKTOP-OWNER"
+    },
+    "tcp": "timeout",
+    "identity": "match",
+    "close_code": null,
+    "refresh_error": null,
+    "oauth_device": true,
+    "ollama": "ok",
+    "safe_mode": null,
+    "route": "direct",
+    "connected": false
+   },
+   "expect": 5,
+   "id": "hub-not-running"
+  },
+  {
+   "name": "key differs from the pin",
+   "facts": {
+    "local_hub": false,
+    "tailscale": {
+     "cli": true,
+     "backend": "Running",
+     "hub_peer": "found",
+     "peer_online": true,
+     "last_seen": null,
+     "peer_name": "DESKTOP-OWNER"
+    },
+    "tcp": "open",
+    "identity": "mismatch",
+    "close_code": null,
+    "refresh_error": null,
+    "oauth_device": true,
+    "ollama": "ok",
+    "safe_mode": null,
+    "route": "direct",
+    "connected": true
+   },
+   "expect": 6,
+   "id": "hub-changed"
+  },
+  {
+   "name": "4401 and invalid_grant on an OAuth device",
+   "facts": {
+    "local_hub": false,
+    "tailscale": {
+     "cli": true,
+     "backend": "Running",
+     "hub_peer": "found",
+     "peer_online": true,
+     "last_seen": null,
+     "peer_name": "DESKTOP-OWNER"
+    },
+    "tcp": "open",
+    "identity": "match",
+    "close_code": 4401,
+    "refresh_error": "invalid_grant",
+    "oauth_device": true,
+    "ollama": "ok",
+    "safe_mode": null,
+    "route": "direct",
+    "connected": false
+   },
+   "expect": 7,
+   "id": "device-removed"
+  },
+  {
+   "name": "4401 on a legacy-token device is not 'removed'",
+   "facts": {
+    "local_hub": false,
+    "tailscale": {
+     "cli": true,
+     "backend": "Running",
+     "hub_peer": "found",
+     "peer_online": true,
+     "last_seen": null,
+     "peer_name": "DESKTOP-OWNER"
+    },
+    "tcp": "open",
+    "identity": "match",
+    "close_code": 4401,
+    "refresh_error": null,
+    "oauth_device": false,
+    "ollama": "ok",
+    "safe_mode": null,
+    "route": "direct",
+    "connected": false
+   },
+   "expect": 0,
+   "id": null
+  },
+  {
+   "name": "connected, Ollama degraded",
+   "facts": {
+    "local_hub": false,
+    "tailscale": {
+     "cli": true,
+     "backend": "Running",
+     "hub_peer": "found",
+     "peer_online": true,
+     "last_seen": null,
+     "peer_name": "DESKTOP-OWNER"
+    },
+    "tcp": "open",
+    "identity": "match",
+    "close_code": null,
+    "refresh_error": null,
+    "oauth_device": true,
+    "ollama": "degraded",
+    "safe_mode": null,
+    "route": "direct",
+    "connected": true
+   },
+   "expect": 8,
+   "id": "ollama-degraded"
+  },
+  {
+   "name": "connected, safe mode",
+   "facts": {
+    "local_hub": false,
+    "tailscale": {
+     "cli": true,
+     "backend": "Running",
+     "hub_peer": "found",
+     "peer_online": true,
+     "last_seen": null,
+     "peer_name": "DESKTOP-OWNER"
+    },
+    "tcp": "open",
+    "identity": "match",
+    "close_code": null,
+    "refresh_error": null,
+    "oauth_device": true,
+    "ollama": "ok",
+    "safe_mode": {
+     "active": true,
+     "reason": "3 crashes in 10 minutes"
+    },
+    "route": "direct",
+    "connected": true
+   },
+   "expect": 9,
+   "id": "safe-mode"
+  },
+  {
+   "name": "degraded Ollama is checked before safe mode",
+   "facts": {
+    "local_hub": false,
+    "tailscale": {
+     "cli": true,
+     "backend": "Running",
+     "hub_peer": "found",
+     "peer_online": true,
+     "last_seen": null,
+     "peer_name": "DESKTOP-OWNER"
+    },
+    "tcp": "open",
+    "identity": "match",
+    "close_code": null,
+    "refresh_error": null,
+    "oauth_device": true,
+    "ollama": "degraded",
+    "safe_mode": {
+     "active": true,
+     "reason": "x"
+    },
+    "route": "direct",
+    "connected": true
+   },
+   "expect": 8,
+   "id": "ollama-degraded"
+  },
+  {
+   "name": "connected over a relay",
+   "facts": {
+    "local_hub": false,
+    "tailscale": {
+     "cli": true,
+     "backend": "Running",
+     "hub_peer": "found",
+     "peer_online": true,
+     "last_seen": null,
+     "peer_name": "DESKTOP-OWNER"
+    },
+    "tcp": "open",
+    "identity": "match",
+    "close_code": null,
+    "refresh_error": null,
+    "oauth_device": true,
+    "ollama": "ok",
+    "safe_mode": null,
+    "route": "relay",
+    "connected": true
+   },
+   "expect": 10,
+   "id": "relay"
+  },
+  {
+   "name": "hub on this PC (loopback): tailscale rungs skipped, port refused",
+   "facts": {
+    "local_hub": true,
+    "tailscale": {
+     "cli": false,
+     "backend": null,
+     "hub_peer": "unknown",
+     "peer_online": null,
+     "last_seen": null,
+     "peer_name": "DESKTOP-OWNER"
+    },
+    "tcp": "refused",
+    "identity": "match",
+    "close_code": null,
+    "refresh_error": null,
+    "oauth_device": true,
+    "ollama": "ok",
+    "safe_mode": null,
+    "route": "direct",
+    "connected": false
+   },
+   "expect": 5,
+   "id": "hub-not-running"
+  },
+  {
+   "name": "hub on this PC, reachable",
+   "facts": {
+    "local_hub": true,
+    "tailscale": {
+     "cli": false,
+     "backend": null,
+     "hub_peer": "unknown",
+     "peer_online": null,
+     "last_seen": null,
+     "peer_name": "DESKTOP-OWNER"
+    },
+    "tcp": "open",
+    "identity": "match",
+    "close_code": null,
+    "refresh_error": null,
+    "oauth_device": true,
+    "ollama": "ok",
+    "safe_mode": null,
+    "route": "direct",
+    "connected": true
+   },
+   "expect": 0,
+   "id": null
+  },
+  {
+   "name": "hub on a non-tailnet address: peer unknown, port refused",
+   "facts": {
+    "local_hub": false,
+    "tailscale": {
+     "cli": true,
+     "backend": "Running",
+     "hub_peer": "unknown",
+     "peer_online": null,
+     "last_seen": null,
+     "peer_name": "DESKTOP-OWNER"
+    },
+    "tcp": "refused",
+    "identity": "match",
+    "close_code": null,
+    "refresh_error": null,
+    "oauth_device": true,
+    "ollama": "ok",
+    "safe_mode": null,
+    "route": "direct",
+    "connected": false
+   },
+   "expect": 5,
+   "id": "hub-not-running"
+  },
+  {
+   "name": "first match wins: CLI missing beats a refused port",
+   "facts": {
+    "local_hub": false,
+    "tailscale": {
+     "cli": false,
+     "backend": null,
+     "hub_peer": "unknown",
+     "peer_online": null,
+     "last_seen": null,
+     "peer_name": "DESKTOP-OWNER"
+    },
+    "tcp": "refused",
+    "identity": "match",
+    "close_code": null,
+    "refresh_error": null,
+    "oauth_device": true,
+    "ollama": "ok",
+    "safe_mode": null,
+    "route": "direct",
+    "connected": false
+   },
+   "expect": 1,
+   "id": "ts-missing"
+  }
+ ]
+}

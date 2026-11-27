@@ -1,0 +1,68 @@
+# Python and Node
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+node_modules/
+dist/
+build/
+*.egg-info/
+
+# Secrets and local configuration: never commit
+.env
+.env.*
+!.env.template
+!.env.example
+config.json
+voice/config.json
+clients/*/config.json
+clients/*/config.json.bak*
+hub/mcp.json
+*.key
+*.pem
+*.pfx
+*.oauth_secret
+hub/local_owner.key
+hub/local_owner_link.txt
+hub/hub_signing.key
+hub/hub_signing.pub
+hub/hub_id
+hub/secrets/
+hub/google/client_secret.json
+hub/google/token.json
+hub/google/poller_state.json
+client_secret*.json
+token.json
+pair*.json
+!tests/fixtures/**/pairs.json
+.iris-role
+
+# Live data and backups
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+hub/backups/
+hub/data/
+*.bak
+*.bak-*
+*.log
+
+# Models, datasets, recordings
+voice/models/*
+voice/training/data/
+*.onnx
+*.bin
+
+# Hardware build outputs
+*.bit
+*.dcp
+*.xpr
+*.vcd
+*.vvp
+hardware/sim/out/
+hardware/vivado/out/
+
+# App build outputs
+clients/laptop/build-resources/

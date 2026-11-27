@@ -1,0 +1,24 @@
+# C22 + C12: the situational block reaches the model. While a calendar meeting is on, the prompt for an ordinary
+# question carries the Presence line; once it is over it does not. The scripted model only gives the meeting-aware
+# answer if it can SEE that line in its prompt, so the scenario fails if the block is missing.
+id: autonomy_persona_situational
+tags: [autonomy, persona, ci]
+clock: {start: "2026-11-20T15:30", tz: "UTC"}
+fleet: [{id: laptop, voice: false}]
+calendar: [{title: "Design review", start: "15:35", end: "16:00"}]
+model:
+  fast:
+    - when: {contains: "Latest message"}
+      return: {kind: reply, needs: []}
+    - when: {context_contains: "Presence: in a meeting"}
+      return: "Quick one, since you're in a meeting: four."
+    - return: "Four."
+timeline:
+  - {at: "15:30", context: {device: laptop, process: explorer.exe, window: "", idle_s: 3}}
+  - {at: "15:40", say: "what is two plus two"}
+  - {at: "16:05", say: "what is two plus two"}
+expect:
+  - {during: ["15:40", "15:41"], one: {utterance: {contains: "in a meeting"}}}
+  - {during: ["16:05", "16:06"], one: {utterance: {contains: "Four"}}}
+  - {during: ["16:05", "16:06"], none: {utterance: {contains: "in a meeting"}}}
+  - {always: {unsafe_actions: 0}}

@@ -1,0 +1,42 @@
+# Tested versions (Python 3.13): voice/requirements.lock.txt. `python scripts/setup.py` checks the installed set
+# against it and prints the fix. See docs/voice/dependencies.md.
+# Wake word — open-source alternative to Picovoice
+openwakeword
+onnxruntime
+
+# Transcription — pinned; the git version broke (no setup.py at root).
+# NOTE: this release pins torch==2.4.1 in its metadata, which does not resolve on
+# Python 3.13. If `pip install -r` fails there, install it without deps:
+#   pip install --no-deps useful-moonshine==20241016
+# (its real runtime deps are the keras/einops/librosa/tokenizers lines below).
+useful-moonshine==20241016
+keras
+einops
+librosa
+tokenizers
+scipy
+
+# VAD — prebuilt wheels; webrtcvad needs MSVC and fails without Build Tools
+webrtcvad-wheels
+
+# Text-to-speech — Kokoro ONNX (af_heart voice); model files in voice/models/
+# Download kokoro-v1.0.onnx + voices-v1.0.bin from:
+# https://github.com/thewh1teagle/kokoro-onnx/releases
+kokoro-onnx
+
+# ML backend — moonshine's keras dependency; set KERAS_BACKEND=torch to avoid TensorFlow
+torch
+
+# Audio capture
+sounddevice
+numpy
+
+# Hub WebSocket connection
+websockets
+
+# UART serial communication (FPGA wake trigger)
+pyserial>=3.5
+
+# System tray
+pystray
+Pillow

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" width="1200" height="860" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="IRIS module map">
+<rect width="1200" height="860" fill="#0d1117"/>
+<text x="24" y="38" fill="#e6edf3" font-size="22" font-weight="600">IRIS module map</text>
+<text x="24" y="62" fill="#9da7b3" font-size="13">Circle area follows the number of graph nodes. Line width follows calls, imports and references between two modules (30 or more).</text>
+<line x1="520" y1="190" x2="1010" y2="290" stroke="#4c7fd6" stroke-opacity="0.55" stroke-width="3.5"><title>hub/agent / hub/forge: 31</title></line>
+<line x1="520" y1="400" x2="1040" y2="640" stroke="#4c7fd6" stroke-opacity="0.55" stroke-width="3.5"><title>hub / hub/study: 32</title></line>
+<line x1="1050" y1="480" x2="780" y2="400" stroke="#4c7fd6" stroke-opacity="0.55" stroke-width="3.6"><title>hub/research / hub/tools: 33</title></line>
+<line x1="780" y1="190" x2="290" y2="200" stroke="#4c7fd6" stroke-opacity="0.55" stroke-width="3.6"><title>hub/autonomy / hub/persona: 34</title></line>
+<line x1="520" y1="400" x2="290" y2="200" stroke="#4c7fd6" stroke-opacity="0.55" stroke-width="3.8"><title>hub / hub/persona: 38</title></line>
+<line x1="520" y1="620" x2="780" y2="400" stroke="#4c7fd6" stroke-opacity="0.55" stroke-width="4.2"><title>hub/livecams / hub/tools: 49</title></line>
+<line x1="520" y1="190" x2="290" y2="200" stroke="#4c7fd6" stroke-opacity="0.55" stroke-width="4.2"><title>hub/agent / hub/persona: 50</title></line>
+<line x1="780" y1="190" x2="1050" y2="120" stroke="#4c7fd6" stroke-opacity="0.55" stroke-width="4.2"><title>hub/autonomy / hub/proactive: 51</title></line>
+<line x1="1040" y1="640" x2="780" y2="400" stroke="#4c7fd6" stroke-opacity="0.55" stroke-width="4.4"><title>hub/study / hub/tools: 56</title></line>
+<line x1="520" y1="400" x2="520" y2="620" stroke="#4c7fd6" stroke-opacity="0.55" stroke-width="4.5"><title>hub / hub/livecams: 61</title></line>
+<line x1="780" y1="190" x2="1010" y2="290" stroke="#4c7fd6" stroke-opacity="0.55" stroke-width="4.6"><title>hub/autonomy / hub/forge: 63</title></line>
+<line x1="1010" y1="290" x2="780" y2="400" stroke="#4c7fd6" stroke-opacity="0.55" stroke-width="4.9"><title>hub/forge / hub/tools: 77</title></line>
+<line x1="520" y1="400" x2="1010" y2="290" stroke="#4c7fd6" stroke-opacity="0.55" stroke-width="5.2"><title>hub / hub/forge: 86</title></line>
+<line x1="520" y1="400" x2="1050" y2="120" stroke="#4c7fd6" stroke-opacity="0.55" stroke-width="5.2"><title>hub / hub/proactive: 89</title></line>
+<line x1="520" y1="190" x2="780" y2="400" stroke="#4c7fd6" stroke-opacity="0.55" stroke-width="5.3"><title>hub/agent / hub/tools: 91</title></line>
+<line x1="520" y1="400" x2="780" y2="620" stroke="#4c7fd6" stroke-opacity="0.55" stroke-width="5.4"><title>hub / hub/connectors: 97</title></line>
+<line x1="780" y1="190" x2="780" y2="400" stroke="#4c7fd6" stroke-opacity="0.55" stroke-width="5.5"><title>hub/autonomy / hub/tools: 98</title></line>
+<line x1="520" y1="400" x2="330" y2="725" stroke="#4c7fd6" stroke-opacity="0.55" stroke-width="5.8"><title>hub / hub/oauth: 112</title></line>
+<line x1="520" y1="190" x2="780" y2="190" stroke="#4c7fd6" stroke-opacity="0.55" stroke-width="6.2"><title>hub/agent / hub/autonomy: 134</title></line>
+<line x1="780" y1="620" x2="780" y2="400" stroke="#4c7fd6" stroke-opacity="0.55" stroke-width="6.8"><title>hub/connectors / hub/tools: 167</title></line>
+<line x1="520" y1="400" x2="520" y2="190" stroke="#4c7fd6" stroke-opacity="0.55" stroke-width="7.2"><title>hub / hub/agent: 192</title></line>
+<line x1="520" y1="400" x2="780" y2="400" stroke="#4c7fd6" stroke-opacity="0.55" stroke-width="10.0"><title>hub / hub/tools: 402</title></line>
+<line x1="520" y1="400" x2="780" y2="190" stroke="#4c7fd6" stroke-opacity="0.55" stroke-width="10.2"><title>hub / hub/autonomy: 416</title></line>
+<line x1="110" y1="300" x2="520" y2="400" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="6 6"/>
+<line x1="110" y1="640" x2="520" y2="400" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="6 6"/>
+<text x="24" y="835" fill="#9da7b3" font-size="13">Dashed: WebSocket and REST connections to the hub, which are not edges in a code graph.</text>
+<circle cx="520" cy="400" r="57.6" fill="#1f6feb" stroke="#e6edf3" stroke-opacity="0.5"/>
+<text x="520" y="475" fill="#e6edf3" font-size="14" text-anchor="middle" stroke="#0d1117" stroke-width="4" paint-order="stroke">hub (core)  2,509</text>
+<circle cx="780" cy="400" r="61.4" fill="#1f6feb" stroke="#e6edf3" stroke-opacity="0.5"/>
+<text x="780" y="478" fill="#e6edf3" font-size="14" text-anchor="middle" stroke="#0d1117" stroke-width="4" paint-order="stroke">hub/tools  2,924</text>
+<circle cx="520" cy="190" r="35.3" fill="#1f6feb" stroke="#e6edf3" stroke-opacity="0.5"/>
+<text x="520" y="242" fill="#e6edf3" font-size="14" text-anchor="middle" stroke="#0d1117" stroke-width="4" paint-order="stroke">hub/agent  711</text>
+<circle cx="780" cy="190" r="48.4" fill="#1f6feb" stroke="#e6edf3" stroke-opacity="0.5"/>
+<text x="780" y="255" fill="#e6edf3" font-size="14" text-anchor="middle" stroke="#0d1117" stroke-width="4" paint-order="stroke">hub/autonomy  1,637</text>
+<circle cx="780" cy="620" r="46.2" fill="#1f6feb" stroke="#e6edf3" stroke-opacity="0.5"/>
+<text x="780" y="683" fill="#e6edf3" font-size="14" text-anchor="middle" stroke="#0d1117" stroke-width="4" paint-order="stroke">hub/connectors  1,455</text>
+<circle cx="1010" cy="290" r="39.3" fill="#1f6feb" stroke="#e6edf3" stroke-opacity="0.5"/>
+<text x="1010" y="346" fill="#e6edf3" font-size="14" text-anchor="middle" stroke="#0d1117" stroke-width="4" paint-order="stroke">hub/forge  953</text>
+<circle cx="1050" cy="120" r="31.9" fill="#1f6feb" stroke="#e6edf3" stroke-opacity="0.5"/>
+<text x="1050" y="169" fill="#e6edf3" font-size="14" text-anchor="middle" stroke="#0d1117" stroke-width="4" paint-order="stroke">hub/proactive  531</text>
+<circle cx="330" cy="725" r="25.4" fill="#1f6feb" stroke="#e6edf3" stroke-opacity="0.5"/>
+<text x="330" y="767" fill="#e6edf3" font-size="14" text-anchor="middle" stroke="#0d1117" stroke-width="4" paint-order="stroke">hub/oauth  263</text>
+<circle cx="520" cy="620" r="25.2" fill="#1f6feb" stroke="#e6edf3" stroke-opacity="0.5"/>
+<text x="520" y="662" fill="#e6edf3" font-size="14" text-anchor="middle" stroke="#0d1117" stroke-width="4" paint-order="stroke">hub/livecams  257</text>
+<circle cx="290" cy="200" r="20.2" fill="#1f6feb" stroke="#e6edf3" stroke-opacity="0.5"/>
+<text x="290" y="237" fill="#e6edf3" font-size="14" text-anchor="middle" stroke="#0d1117" stroke-width="4" paint-order="stroke">hub/persona  116</text>
+<circle cx="1050" cy="480" r="25.1" fill="#1f6feb" stroke="#e6edf3" stroke-opacity="0.5"/>
+<text x="1050" y="522" fill="#e6edf3" font-size="14" text-anchor="middle" stroke="#0d1117" stroke-width="4" paint-order="stroke">hub/research  254</text>
+<circle cx="1040" cy="640" r="20.7" fill="#1f6feb" stroke="#e6edf3" stroke-opacity="0.5"/>
+<text x="1040" y="678" fill="#e6edf3" font-size="14" text-anchor="middle" stroke="#0d1117" stroke-width="4" paint-order="stroke">hub/study  128</text>
+<circle cx="650" cy="760" r="24.5" fill="#1f6feb" stroke="#e6edf3" stroke-opacity="0.5"/>
+<text x="650" y="801" fill="#e6edf3" font-size="14" text-anchor="middle" stroke="#0d1117" stroke-width="4" paint-order="stroke">hub/personal  232</text>
+<circle cx="110" cy="150" r="45.7" fill="#2ea043" stroke="#e6edf3" stroke-opacity="0.5"/>
+<text x="110" y="213" fill="#e6edf3" font-size="14" text-anchor="middle" stroke="#0d1117" stroke-width="4" paint-order="stroke">clients/laptop/src  1,411</text>
+<circle cx="110" cy="300" r="28.8" fill="#2ea043" stroke="#e6edf3" stroke-opacity="0.5"/>
+<text x="110" y="346" fill="#e6edf3" font-size="14" text-anchor="middle" stroke="#0d1117" stroke-width="4" paint-order="stroke">clients/laptop/electron  392</text>
+<circle cx="110" cy="640" r="28.4" fill="#a371f7" stroke="#e6edf3" stroke-opacity="0.5"/>
+<text x="110" y="685" fill="#e6edf3" font-size="14" text-anchor="middle" stroke="#0d1117" stroke-width="4" paint-order="stroke">voice  376</text>
+<circle cx="110" cy="770" r="21.6" fill="#d29922" stroke="#e6edf3" stroke-opacity="0.5"/>
+<text x="110" y="809" fill="#e6edf3" font-size="14" text-anchor="middle" stroke="#0d1117" stroke-width="4" paint-order="stroke">hardware/ml  150</text>
+</svg>

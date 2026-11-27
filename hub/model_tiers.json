@@ -1,0 +1,35 @@
+{
+  "_doc": "SP-06 hardware tiers. The hub picks one from the GPU/RAM it detects and writes the roles into the DATA-DIR models.json, never the bundled copy. T2/T3 are NOT benchmarked on real limited-VRAM cards yet (SP-08 does that): the wizard says so. Sizes are approximate downloads in GB.",
+  "tiers": {
+    "T1": {
+      "label": "Full",
+      "min_vram_gb": 15,
+      "roles": {"fast": ["qwen3:4b-instruct", "qwen2.5:7b"], "agent": ["gpt-oss:20b", "qwen2.5:7b"], "code": [], "vision": ["gemma4:12b", "llava:7b"]},
+      "benchmarked": true,
+      "note": "Everything works. Switching between the big models can take about 20 seconds."
+    },
+    "T2": {
+      "label": "Standard",
+      "min_vram_gb": 10,
+      "roles": {"fast": ["qwen3:4b-instruct"], "agent": ["qwen2.5:7b"], "code": [], "vision": ["llava:7b"]},
+      "benchmarked": false,
+      "note": "On this PC IRIS uses smaller models. Multi-step tasks recover from errors less often and screenshot reading is basic."
+    },
+    "T3": {
+      "label": "Light",
+      "min_vram_gb": 6,
+      "roles": {"fast": ["qwen3:4b-instruct"], "agent": ["qwen3:4b-instruct"], "code": [], "vision": []},
+      "benchmarked": false,
+      "note": "On this PC IRIS uses one small model. Good for chat, reminders, calendar and mail. Long multi-step tasks are unreliable and it cannot read screenshots."
+    },
+    "T4": {
+      "label": "CPU",
+      "min_vram_gb": 0,
+      "roles": {"fast": ["qwen3:4b-instruct"], "agent": ["qwen3:4b-instruct"], "code": [], "vision": []},
+      "benchmarked": false,
+      "note": "This PC has no usable graphics card, so answers are slow (several seconds before the first word). Using this PC as a client of another IRIS hub is recommended."
+    }
+  },
+  "download_gb": {"qwen3:4b-instruct": 2.5, "qwen2.5:7b": 4.7, "gpt-oss:20b": 13.0, "gemma4:12b": 8.1, "llava:7b": 4.7},
+  "min_ram_gb_cpu": 16
+}

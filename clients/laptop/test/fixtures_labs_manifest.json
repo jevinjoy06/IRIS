@@ -1,0 +1,11 @@
+{
+ "views": {
+  "assignments": "study",
+  "cards": "study",
+  "courses": "study",
+  "live": "live_ingest",
+  "scenes": "homes",
+  "section:mcp": "mcp",
+  "workshop": "tool_forge"
+ }
+}

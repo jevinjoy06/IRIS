@@ -1,0 +1,6 @@
+# Optional hub features. NOT part of the hash-pinned lock (hub/requirements.lock.txt): the hub starts without them and says
+# so plainly when a feature needs one (a PDF attachment / file_read of a PDF answers "needs the pypdf package").
+# Install: python -m pip install -r hub/requirements-optional.txt
+# Regenerate the lock WITH hashes (pip-compile --generate-hashes) when this moves into hub/requirements.txt.
+pypdf>=6.0,<8  # PDF text + page count: attachments (TL-02), file_read, file_search. Verified with 7.1.1 installed. >=6 has the
+               # content-stream limits (LimitReachedError) the attachment reader relies on; older versions have none.

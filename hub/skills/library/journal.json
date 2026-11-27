@@ -1,0 +1,50 @@
+{
+  "name": "journal",
+  "title": "Journal",
+  "description": "Log a journal habit entry and add a line to today's daily note.",
+  "phrases": [
+    "journal",
+    "journal entry"
+  ],
+  "slots": {
+    "mood": {
+      "type": "choice",
+      "label": "Mood",
+      "choices": [
+        "great",
+        "good",
+        "okay",
+        "low",
+        "rough"
+      ]
+    },
+    "entry": {
+      "type": "text",
+      "label": "Entry"
+    }
+  },
+  "steps": [
+    {
+      "tool": "habit_log",
+      "args": {
+        "habit": "journal",
+        "note": "{mood}"
+      }
+    },
+    {
+      "tool": "notes_daily_append",
+      "args": {
+        "text": "Journal ({mood}): {entry}"
+      }
+    }
+  ],
+  "snippet": "For a journal, be warm and brief, confirm the entry was logged and do not comment on its contents.",
+  "permissions": {
+    "domains": [
+      "notes",
+      "device"
+    ],
+    "paths": [],
+    "egress": "cloud"
+  }
+}

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; script-src 'self'" />
+<title>Welcome to IRIS</title>
+<link rel="stylesheet" href="onboarding.css" />
+</head>
+<body>
+<main class="wrap">
+<div class="orb" aria-hidden="true"></div>
+<h1>Welcome to IRIS</h1>
+<p class="sub" id="ver">&nbsp;</p>
+<ol id="steps" aria-label="Setup steps"></ol>
+
+<section id="s-role">
+  <h2>How will you use IRIS?</h2>
+  <div class="card" id="c-hub"><b>This PC runs the IRIS hub</b><span>Sets up IRIS, its private tools and your models on this machine (needs a graphics card for best results).</span></div>
+  <div class="card" id="c-remote"><b>Connect to my hub</b><span>This PC is a client. Connect to a hub running on another computer (over Tailscale or your LAN).</span></div>
+</section>
+
+<section id="s-findhub" class="hidden">
+  <h2>Find your hub</h2>
+  <small>IRIS looks for your desktop on your own private network. Nothing is sent while it looks.</small>
+  <ul class="hubs" id="f-list" aria-label="Hubs found on your network"></ul>
+  <div id="f-empty" class="hidden"></div>
+  <div id="f-code" class="hidden">
+    <p id="f-target" class="muted"></p>
+    <label for="f-code-in">Type the code from your desktop</label>
+    <input type="text" id="f-code-in" autocomplete="off" spellcheck="false" maxlength="9" placeholder="ABCD-EFGH" />
+    <button id="f-check">Show the six words</button>
+  </div>
+  <div id="f-words" class="hidden panel">
+    <p>Your desktop shows six words next to the code. Do they say:</p>
+    <span class="words" id="f-w"></span>
+    <button id="f-yes">Yes, they match</button><button class="ghost" id="f-no">No, stop</button>
+  </div>
+  <div id="f-ready" class="hidden"><button id="f-go">Connect</button></div>
+  <div id="f-msg" role="status"></div>
+  <p class="subtle-link"><a href="#" id="f-addr">Enter an address instead</a></p>
+</section>
+
+<section id="s-pairing" class="hidden">
+  <h2>Enter an address</h2>
+  <label for="url">Hub address, with its port</label>
+  <input type="text" id="url" placeholder="100.64.0.5" autocomplete="off" spellcheck="false" aria-describedby="url-hint url-resolved" />
+  <p class="hint" id="url-hint">The port is needed: the live hub uses 7865, a staging hub 7866. Without one, 7865 is used.</p>
+  <p class="resolved" id="url-resolved" aria-live="polite"></p>
+  <p class="resolved" id="url-hub" aria-live="polite"></p>
+  <label for="code">Pairing code</label>
+  <input type="text" id="code" autocomplete="off" spellcheck="false" placeholder="ABCD-EFGH (or paste the whole QR text)" />
+  <label class="chk"><input type="checkbox" id="insecure" /> Allow plaintext to a non-Tailscale address (not recommended)</label>
+  <div>
+    <button id="r-go">Connect</button>
+  </div>
+  <small id="r-note">For helpers: the address and fingerprint are shown in the hub's Pair a device window under Details.</small>
+  <div id="r-msg" role="status"></div>
+</section>
+
+<section id="s-runtime" class="hidden">
+  <h2>Setting up IRIS on this PC</h2>
+  <div id="rt-disk"></div>
+  <div class="bar"><div id="bar"></div></div>
+  <div id="h-msg"><small>Creating a private runtime under your user profile. Nothing is installed system-wide.</small></div>
+  <button id="rt-go" class="hidden">Check again</button>
+  <div id="rt-err" class="err"></div>
+</section>
+
+<section id="s-ollama" class="hidden">
+  <h2>Ollama</h2>
+  <small>Ollama is the free program that runs IRIS's models on your own PC.</small>
+  <div id="o-msg"></div>
+  <button id="o-get" class="hidden">Install Ollama (opens ollama.com)</button>
+  <button id="o-check" class="ghost hidden">Check again</button>
+  <button id="o-next" class="hidden">Continue</button>
+</section>
+
+<section id="s-hardware" class="hidden">
+  <h2>This PC</h2>
+  <div id="hw-machine"></div>
+  <div class="card static"><b id="hw-label"></b><span id="hw-note"></span></div>
+  <div id="hw-bench" class="err"></div>
+  <label for="hw-pick">Use a different setting</label>
+  <select id="hw-pick"></select>
+  <div id="hw-warn" class="err"></div>
+  <div id="hw-total"></div>
+  <button id="hw-use">Use this setting</button>
+  <div id="hw-err" class="err"></div>
+</section>
+
+<section id="s-models" class="hidden">
+  <h2>Models</h2>
+  <div id="m-ollama"></div>
+  <table id="m-table"></table>
+  <div id="m-total"></div>
+  <button id="m-pull" class="hidden">Download missing models…</button>
+  <div id="h-finish" class="hidden">
+    <label><input type="checkbox" id="login" /> Start IRIS when I sign in to Windows</label>
+    <button id="h-go">Start IRIS</button>
+  </div>
+  <div id="h-err" class="err"></div>
+</section>
+
+<section id="s-health" class="hidden">
+  <h2>Health check</h2>
+  <div id="hc-groups"></div>
+  <div id="hc-msg"></div>
+  <button id="hc-recheck" class="ghost">Check again</button>
+  <button id="hc-go">Continue</button>
+</section>
+
+<section id="s-devices" class="hidden">
+  <h2>Use IRIS from your laptop too?</h2>
+  <div id="dv-text"></div>
+  <button id="dv-get" class="hidden">Get Tailscale</button>
+  <label id="dv-row" class="chk hidden"><input type="checkbox" id="dv-on" checked /> Let my other devices reach IRIS (over Tailscale only)</label>
+  <div id="dv-msg"></div>
+  <button id="dv-apply" class="hidden">Continue</button>
+  <small>The next step shows a code for your laptop. You can make another any time in Settings &gt; Devices.</small>
+</section>
+
+<section id="s-connectors" class="hidden">
+  <h2>Connectors</h2>
+  <p><small>Calendar, mail and tasks are optional and are connected later from Settings. Nothing is connected for you.</small></p>
+  <ul class="rows" id="k-rows"></ul>
+  <div id="k-msg"></div>
+</section>
+
+<section id="s-privacy" class="hidden">
+  <h2>Privacy</h2>
+  <p>IRIS runs its models on your own computer. Your memories and notes stay in a local database. Anything that
+  would leave this machine (web search, Google, Microsoft) is off until you connect it, and risky actions always ask first.</p>
+  <ul class="rows" id="p-rows"></ul>
+  <small>You can turn on local-only mode any time in Settings &gt; Connectors.</small>
+</section>
+
+<section id="s-about" class="hidden">
+  <h2>About you</h2>
+  <p><small>Optional. One fact per line, for example "I study chemistry at UT" or "I prefer short answers". You can see and delete these in the Memory view.</small></p>
+  <label for="about-name">What should IRIS call you?</label>
+  <input id="about-name" type="text" maxlength="30" autocomplete="off">
+  <label for="about-text">Things IRIS should know</label>
+  <textarea id="about-text" maxlength="6000"></textarea>
+  <div><button id="a-save">Save</button></div>
+  <div id="a-msg"></div>
+</section>
+
+<section id="s-samples" class="hidden">
+  <h2>Try asking</h2>
+  <p><small>Click one to copy it, then say it or type it in IRIS.</small></p>
+  <div id="sm-list"></div>
+  <div id="sm-msg"></div>
+</section>
+
+<section id="s-done" class="hidden">
+  <h2>All set.</h2>
+  <div id="d-pair" class="hidden">
+    <h3>Add your laptop now</h3>
+    <p><small>On the laptop, install IRIS, choose "Connect to my hub" and type this code. Check that it shows the same words.</small></p>
+    <div id="d-code" class="code" aria-live="polite"></div>
+    <div id="d-words"></div>
+    <div id="d-pmsg"></div>
+    <button id="d-newcode" class="ghost">New code</button>
+  </div>
+  <button id="d-go">Open IRIS</button>
+</section>
+
+<nav class="foot"><button class="ghost" id="n-back">Back</button><button id="n-next" class="hidden">Continue</button><button class="ghost hidden" id="n-skip">Skip this step</button></nav>
+</main>
+<script src="onboarding-steps.js"></script>
+<script src="onboarding.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+# electron-builder configuration for the IRIS Windows installer (client + hub bundle).
+# Build:  npm run package        (from clients/laptop; stages the hub bundle first)
+# Output: <repo>/dist/installer  (gitignored)
+appId: com.iris.assistant
+productName: IRIS
+copyright: IRIS
+artifactName: IRIS-Setup-${version}.${ext}
+
+directories:
+  output: ../../dist/installer
+  buildResources: build-resources
+
+files:
+  - dist/**
+  - electron/**
+  - package.json
+  # The renderer is fully bundled by Vite; only electron-updater is needed at runtime.
+  - "!node_modules/@fontsource*/**"
+  - "!node_modules/react/**"
+  - "!node_modules/react-dom/**"
+  - "!**/*.map"
+
+# The hub (python sources, models.json, hash-pinned lock, hubctl) ships inside the installer
+# so any PC can become a hub. Staged by `python scripts/package_hub.py`.
+extraResources:
+  - from: ../../dist/hub-bundle
+    to: hub-bundle
+    filter: ["**/*"]
+  - from: build-resources/icon.png
+    to: icon.png
+
+asar: true
+npmRebuild: false
+forceCodeSigning: false
+
+protocols:
+  name: IRIS
+  schemes: [iris]
+
+win:
+  icon: build-resources/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+  # Unsigned unless CSC_LINK / CSC_KEY_PASSWORD (Authenticode) or the azureSignOptions block
+  # below is configured. See docs/PACKAGING.md > Code signing.
+  # azureSignOptions:
+  #   publisherName: "Your Name"
+  #   endpoint: https://eus.codesigning.azure.net
+  #   certificateProfileName: iris-profile
+  #   codeSigningAccountName: iris-signing
+
+nsis:
+  oneClick: false
+  perMachine: false            # per-user install: no admin prompt
+  allowElevation: true         # the wizard offers "Anyone who uses this computer" (per-machine)
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: false
+  createStartMenuShortcut: true
+  shortcutName: IRIS
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false   # user data survives uninstall unless the user opts in (installer.nsh)
+  include: installer.nsh
+
+# Auto-update against GitHub Releases. The publish block is present so builds emit
+# latest.yml / app-update.yml, but the app only checks for updates when package.json has
+# "iris": { "updatesEnabled": true } (off until the first release exists).
+publish:
+  provider: github
+  owner: jevinjoy06
+  repo: IRIS
+  releaseType: draft

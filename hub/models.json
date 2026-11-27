@@ -1,0 +1,18 @@
+{
+  "roles": {
+    "fast": [
+      "qwen3:4b-instruct",
+      "qwen2.5:7b"
+    ],
+    "agent": [
+      "gpt-oss:20b",
+      "qwen2.5:7b"
+    ],
+    "code": [],
+    "vision": [
+      "gemma4:12b",
+      "llava:7b"
+    ]
+  },
+  "_bench": "2026-11-17 RTX 5070 Ti 16GB. agent: gpt-oss:20b 93% tools/1.4s/recovers; qwen3:14b 100% but 4.3s/no recovery; qwen2.5:7b 93%/0.3s/no recovery (fallback). fast: qwen3:4b-instruct 0.27s TTFT, triage 100%. vision: gemma4:12b read 'BUILD FAILED 42' exactly (39s incl. cold load); llava:7b partial (14.5s)."
+}

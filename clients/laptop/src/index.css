@@ -1,0 +1,184 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --line: rgba(190, 205, 255, 0.09);
+  --line-strong: rgba(190, 205, 255, 0.18);
+  --ui-scale: 1;
+  --wash: 255 255 255;
+  /* r7 colour. Hue has one job each: amber = a decision is waiting on you, red = cannot be undone or failed,
+     green = done / can undo, blue = IRIS itself (accent, focus, selection), mint = the orb listening. Violet is gone.
+     Channels (r g b) so Tailwind alpha works; the table is asserted at AA by test/tokens.test.mjs. */
+  --ink-0: 7 8 12; --ink-1: 14 16 23; --ink-2: 21 25 37; --ink-3: 30 35 50; --ink-alert: 29 23 9; --ink-danger: 31 15 16;
+  --tx: 236 239 246; --tx-2: 169 177 195; --tx-3: 132 140 160;
+  --accent-rgb: 134 173 255; --attn: 242 184 75; --danger: 255 122 110; --ok: 111 217 155; --listen: 110 231 200; --ice: 191 224 255;
+  /* State names (kept for existing components) mapped onto the hues above. */
+  --st-idle: var(--accent-rgb); --st-listening: var(--listen); --st-thinking: var(--ice); --st-working: var(--ice);
+  --st-speaking: var(--accent-rgb); --st-attention: var(--attn); --st-acting: var(--attn);
+  --st-ok: var(--ok); --st-fail: var(--danger);
+  --accent: #86adff; --on-accent: #07080c;
+  --page: #07080c; --page-tx: #eceff6;
+  --shadow-raised: 0 16px 40px -16px rgba(0, 0, 0, 0.75), 0 2px 6px -2px rgba(0, 0, 0, 0.5);
+  /* Radii 10 / 16 / sheet 24 / pill; content column 960; gutter 32; sidebar 232. */
+  --r-ctl: 10px;
+  --r-card: 16px;
+  --r-sheet: 24px;
+  --col: 960px;
+  --gutter: 32px;
+  color-scheme: dark;
+}
+
+/* Light theme: every text token is AA on every surface it sits on (see test/tokens.test.mjs). */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --line: rgba(20, 30, 60, 0.1);
+  --line-strong: rgba(20, 30, 60, 0.2);
+  --wash: 20 30 60;
+  --ink-0: 245 246 250; --ink-1: 255 255 255; --ink-2: 255 255 255; --ink-3: 232 235 243; --ink-alert: 255 246 224; --ink-danger: 255 240 238;
+  --tx: 20 24 36; --tx-2: 62 70 92; --tx-3: 89 98 120;
+  --accent-rgb: 37 82 196; --attn: 138 90 0; --danger: 180 35 24; --ok: 17 112 58; --listen: 0 112 91; --ice: 29 95 156;
+  --accent: #2552c4; --on-accent: #ffffff;
+  --page: #f5f6fa; --page-tx: #141824;
+  --shadow-raised: 0 16px 40px -18px rgba(20, 30, 60, 0.28), 0 2px 6px -2px rgba(20, 30, 60, 0.12);
+}
+:root[data-theme='light'] ::selection { background: rgba(37, 82, 196, 0.25); color: inherit; }
+/* Light orb: the canvas draws the dark hue variant on a tinted halo (U10); no dark disc. */
+
+/* Touch/PWA baseline (phone and iPad over Tailscale): no tap flash, no double-tap delay, no page rubber-band,
+   no text-size inflation, no selectable control labels. Content text stays selectable. */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
+button, a, [role='button'], [role='option'], summary, label { touch-action: manipulation; }
+button, [role='button'] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* iOS zooms the page when a field under 16px gets focus. */
+@media (pointer: coarse) { input, textarea, select { font-size: 16px !important; } }
+/* Installed iPhone/iPad: pad out of the notch, Dynamic Island and home indicator. */
+.safe-t { padding-top: env(safe-area-inset-top, 0px); }
+.safe-b { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.safe-r { padding-right: env(safe-area-inset-right, 0px); }
+
+#root { zoom: var(--ui-scale); width: calc(100% / var(--ui-scale)); height: calc(100% / var(--ui-scale)) !important; }
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--page);
+  color: var(--page-tx);
+  font-family: 'Onest Variable', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  font-size: 14px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* Browser surfaces, themed */
+::selection { background: rgba(134, 173, 255, 0.32); color: #fff; }
+h1, h2, h3 { text-wrap: balance; }
+input, textarea { caret-color: var(--accent); }
+::placeholder { color: rgb(var(--tx-3)); opacity: 1; }
+/* One focus ring for everything (keyboard only). Text fields get it too, except ones that
+   sit inside a container that draws its own focus state (data-bare). */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input:not([data-bare]):focus-visible, textarea:not([data-bare]):focus-visible { outline: 2px solid var(--accent) !important; outline-offset: 1px; }
+button { font: inherit; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(126, 140, 180, 0.4); }
+
+.drag { -webkit-app-region: drag; }
+.no-drag { -webkit-app-region: no-drag; }
+
+/* Coarse pointers: body text 16 (inputs already are), so a phone never reads 14px. */
+@media (pointer: coarse) { .text-body { font-size: 16px; line-height: 24px; } }
+
+/* Press feedback on anything pressable */
+.press {
+  transition: transform 120ms var(--ease-out), background-color 160ms ease,
+    border-color 160ms ease, color 160ms ease, opacity 160ms ease;
+}
+.press:active { transform: scale(0.97); }
+
+/* Composite-only entrance (opacity + transform). No blur: filter animation repaints. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes sheen { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+.pop { animation: fade 120ms ease both; } /* keyboard-summoned surfaces (palette): near-instant */
+.rise { animation: rise 320ms var(--ease-out) both; }
+.fadein { animation: fade 240ms ease both; }
+@media (pointer: coarse) { .tap { min-height: 44px; } }
+.spin { animation: spin 0.9s linear infinite; }
+.sheen { animation: sheen 1.8s ease-in-out infinite; }
+
+@media (hover: hover) and (pointer: fine) {
+  .hov:hover { background: rgb(var(--wash) / 0.06); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-drawer, .nav-scrim { transition-duration: 1ms !important; }
+  .press:active { transform: none; }
+  .rise, .fadein, .pop { animation: fade 200ms ease both; }
+  .spin { animation-duration: 2.4s; }
+  .sheen { animation: none; }
+}
+
+/* Brief highlight when the palette jumps to a setting */
+@keyframes flash { 0% { background: rgba(134, 173, 255, 0.16); } 100% { background: transparent; } }
+.flash { animation: flash 1.6s ease-out both; border-radius: var(--r-ctl); }
+@media (prefers-reduced-motion: reduce) { .flash { animation: none; background: rgba(134, 173, 255, 0.1); } }
+
+/* Narrow screens: the Command Center sidebar becomes an off-canvas drawer (CommandCenter.jsx).
+   Transform + opacity only; the scrim fades. Exit is quicker than enter. */
+.nav-drawer { transition: transform 260ms var(--ease-drawer), visibility 0s linear 0s; }
+.nav-scrim { transition: opacity 200ms var(--ease-out), visibility 0s linear 0s; }
+@media (max-width: 767.98px) {
+  .nav-drawer { position: fixed; inset: 0 auto 0 0; z-index: 40; width: min(300px, 86vw);
+    padding-top: env(safe-area-inset-top, 0px); padding-left: env(safe-area-inset-left, 0px); box-shadow: 0 12px 32px -12px rgba(0,0,0,0.7); }
+  .nav-drawer[data-open='false'] { transform: translateX(-100%); visibility: hidden; transition: transform 200ms var(--ease-out), visibility 0s linear 200ms; }
+  .nav-scrim[data-open='false'] { opacity: 0; visibility: hidden; transition: opacity 200ms var(--ease-out), visibility 0s linear 200ms; }
+}
+@media (min-width: 768px) { .nav-scrim, .nav-menu-btn { display: none !important; } }
+@media (max-width: 767.98px) {
+  /* Page gutter 32px (px-8) is too wide on a phone: 16px, same 4px grid. */
+  .px-8 { padding-left: 16px; padding-right: 16px; }
+}
+
+/* Ambient wash behind the orb: a gradient cannot transition, but a registered colour can, so a state change
+   (idle -> thinking -> acting) crossfades the glow instead of snapping. Paint only, state changes are rare. */
+@property --orb-wash { syntax: '<color>'; inherits: false; initial-value: rgb(134 173 255); }
+.orb-wash {
+  background: radial-gradient(ellipse 70% 60% at 50% 32%, color-mix(in srgb, var(--orb-wash) 12%, transparent), transparent 70%);
+  transition: --orb-wash 700ms var(--ease-out);
+}
+/* Meters move with transform (composite only), not width. */
+.meter-fill { transition: transform 500ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .meter-fill, .transition-transform { transition-duration: 1ms !important; }
+  /* The orb still reads state through a short hue crossfade (r7 section 4); only the long fade is shortened. */
+  .orb-wash { transition-duration: 200ms !important; }
+}
+
+/* Switches (kill switches included) do not slide for people who asked for less motion */
+@media (prefers-reduced-motion: reduce) { [role="switch"], [role="switch"] > span { transition: none !important; } }
+
+/* Theme change crossfades page colour for 200 ms (no flash); not under reduced motion. */
+html, body, #root { transition: background-color 200ms ease, color 200ms ease; }
+@media (prefers-reduced-motion: reduce) { html, body, #root { transition: none; } }
+
+/* Skeletons wait 300 ms before appearing, so a fast load never flashes one. */
+.skel-delay { opacity: 0; animation: fade 160ms ease 300ms forwards; }
+@media (prefers-reduced-motion: reduce) { .skel-delay { animation: fade 1ms linear 300ms forwards; } }
+
+/* Rollback sheet (r7 5.5): slides from the right on desktop, up from the bottom on a phone. Transform + opacity only. */
+@keyframes sheet-right { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.sheet-in { animation: sheet-right 260ms var(--ease-out) both; }
+@media (max-width: 767.98px) { .sheet-in { animation-name: sheet-up; } }
+@media (prefers-reduced-motion: reduce) { .sheet-in { animation: fade 200ms ease both; } }

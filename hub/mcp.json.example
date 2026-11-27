@@ -1,0 +1,27 @@
+{
+  "servers": {
+    "files": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "C:/Users/you/Documents/mcp-sandbox"],
+      "enabled": false,
+      "trust": "untrusted",
+      "tools": {
+        "readonly": ["read_text_file", "list_directory", "search_files"]
+      }
+    },
+    "github": {
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {"Authorization": "Bearer ${GITHUB_MCP_TOKEN}"},
+      "enabled": false,
+      "trust": "untrusted",
+      "tools": {"deny": ["delete_repository"]}
+    },
+    "fetch": {
+      "command": "uvx",
+      "args": ["mcp-server-fetch"],
+      "enabled": false,
+      "trust": "trusted-readonly",
+      "tools": {"allow": ["fetch"], "readonly": ["fetch"]}
+    }
+  }
+}

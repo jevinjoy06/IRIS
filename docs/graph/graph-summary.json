@@ -1,0 +1,821 @@
+{
+ "nodes": 18466,
+ "edges": 50380,
+ "communities": 510,
+ "edge_confidence": {
+  "EXTRACTED": 48191,
+  "INFERRED": 2189
+ },
+ "relations": {
+  "calls": 20215,
+  "contains": 10031,
+  "imports_from": 4491,
+  "imports": 4092,
+  "references": 3992,
+  "rationale_for": 3906,
+  "method": 1736,
+  "indirect_call": 1125,
+  "uses": 359,
+  "inherits": 302
+ },
+ "modules": {
+  "hub/tools": 2924,
+  "hub": 2509,
+  "hub/autonomy": 1637,
+  "hub/connectors": 1455,
+  "clients/laptop/src": 1411,
+  "(external)": 1153,
+  "hub/forge": 953,
+  "hub/agent": 711,
+  "hub/proactive": 531,
+  "clients/laptop": 530,
+  "clients/laptop/electron": 392,
+  "voice": 376,
+  "scripts": 289,
+  "hub/oauth": 263,
+  "hub/livecams": 257,
+  "hub/research": 254,
+  "hub/personal": 232,
+  "clients/laptop/mock-hub": 217,
+  "docs": 181,
+  "voice/training": 152,
+  "hardware/ml": 150,
+  "hub/checkpoints": 134,
+  "hub/watch": 131,
+  "hub/study": 128,
+  "hub/semantic": 126,
+  "hub/persona": 116,
+  "hub/mcp": 113,
+  "hub/integrations": 97,
+  "hub/skills": 96,
+  "hardware/docs": 77,
+  "docs/connectors": 75,
+  "hub/mail": 65,
+  "hub/edge": 65,
+  "packaging": 61,
+  "clients/hub-dashboard": 60,
+  "hub/privacy": 52,
+  "clients/hub-dashboard/src": 50,
+  "hub/sandbox": 50,
+  "hub/capture": 42,
+  ".github": 42,
+  "hardware/tb": 39,
+  "clients/laptop/tools": 36,
+  "hub/scenes": 35,
+  "hub/life": 31,
+  "hardware/rtl": 26
+ },
+ "cross_module_edges": [
+  {
+   "a": "hub",
+   "b": "hub/autonomy",
+   "edges": 416
+  },
+  {
+   "a": "hub",
+   "b": "hub/tools",
+   "edges": 402
+  },
+  {
+   "a": "docs",
+   "b": "hub/tools",
+   "edges": 237
+  },
+  {
+   "a": "hub",
+   "b": "hub/agent",
+   "edges": 192
+  },
+  {
+   "a": "hub/connectors",
+   "b": "hub/tools",
+   "edges": 167
+  },
+  {
+   "a": "hub/agent",
+   "b": "hub/autonomy",
+   "edges": 134
+  },
+  {
+   "a": "hub",
+   "b": "hub/oauth",
+   "edges": 112
+  },
+  {
+   "a": "hub/autonomy",
+   "b": "hub/tools",
+   "edges": 98
+  },
+  {
+   "a": "hub",
+   "b": "hub/connectors",
+   "edges": 97
+  },
+  {
+   "a": "hub/agent",
+   "b": "hub/tools",
+   "edges": 91
+  },
+  {
+   "a": "hub",
+   "b": "hub/proactive",
+   "edges": 89
+  },
+  {
+   "a": "hub",
+   "b": "hub/forge",
+   "edges": 86
+  },
+  {
+   "a": "hub/forge",
+   "b": "hub/tools",
+   "edges": 77
+  },
+  {
+   "a": "hub/autonomy",
+   "b": "hub/forge",
+   "edges": 63
+  },
+  {
+   "a": "hub",
+   "b": "hub/livecams",
+   "edges": 61
+  },
+  {
+   "a": "hub/study",
+   "b": "hub/tools",
+   "edges": 56
+  },
+  {
+   "a": "docs",
+   "b": "hub/connectors",
+   "edges": 54
+  },
+  {
+   "a": "hub/autonomy",
+   "b": "hub/proactive",
+   "edges": 51
+  },
+  {
+   "a": "docs",
+   "b": "hub",
+   "edges": 51
+  },
+  {
+   "a": "hub/agent",
+   "b": "hub/persona",
+   "edges": 50
+  },
+  {
+   "a": "hub/livecams",
+   "b": "hub/tools",
+   "edges": 49
+  },
+  {
+   "a": "hub/checkpoints",
+   "b": "hub/tools",
+   "edges": 42
+  },
+  {
+   "a": "hub/life",
+   "b": "hub/tools",
+   "edges": 40
+  },
+  {
+   "a": "docs/connectors",
+   "b": "hub/connectors",
+   "edges": 40
+  },
+  {
+   "a": "hub",
+   "b": "hub/persona",
+   "edges": 38
+  },
+  {
+   "a": "hub",
+   "b": "hub/semantic",
+   "edges": 38
+  },
+  {
+   "a": "hub",
+   "b": "hub/privacy",
+   "edges": 36
+  },
+  {
+   "a": "docs",
+   "b": "hub/autonomy",
+   "edges": 36
+  },
+  {
+   "a": "hub",
+   "b": "hub/edge",
+   "edges": 34
+  },
+  {
+   "a": "hub/autonomy",
+   "b": "hub/persona",
+   "edges": 34
+  }
+ ],
+ "god_nodes": [
+  {
+   "label": "LOGGING.md",
+   "file": "docs/LOGGING.md",
+   "edges": 257
+  },
+  {
+   "label": "hub/__init__.py",
+   "file": "hub/__init__.py",
+   "edges": 199
+  },
+  {
+   "label": "IRIS tool matrix",
+   "file": "docs/TOOLS.md",
+   "edges": 195
+  },
+  {
+   "label": "memory.py",
+   "file": "hub/memory.py",
+   "edges": 185
+  },
+  {
+   "label": "models.py",
+   "file": "hub/models.py",
+   "edges": 160
+  },
+  {
+   "label": "server.py",
+   "file": "hub/server.py",
+   "edges": 153
+  },
+  {
+   "label": "_connect()",
+   "file": "hub/memory.py",
+   "edges": 148
+  },
+  {
+   "label": "agent/risk.py",
+   "file": "hub/agent/risk.py",
+   "edges": 147
+  },
+  {
+   "label": "tools/registry.py",
+   "file": "hub/tools/registry.py",
+   "edges": 146
+  },
+  {
+   "label": "CommandCenter.jsx",
+   "file": "clients/laptop/src/components/CommandCenter.jsx",
+   "edges": 132
+  },
+  {
+   "label": "agent/runner.py",
+   "file": "hub/agent/runner.py",
+   "edges": 125
+  },
+  {
+   "label": "media_tools.py",
+   "file": "hub/tools/media_tools.py",
+   "edges": 123
+  },
+  {
+   "label": "doc_edit.py",
+   "file": "hub/tools/doc_edit.py",
+   "edges": 116
+  },
+  {
+   "label": "store.js",
+   "file": "clients/laptop/src/lib/store.js",
+   "edges": 115
+  },
+  {
+   "label": "doctor.py",
+   "file": "hub/doctor.py",
+   "edges": 112
+  },
+  {
+   "label": "forge/api.py",
+   "file": "hub/forge/api.py",
+   "edges": 110
+  },
+  {
+   "label": "api()",
+   "file": "clients/laptop/src/lib/rest.js",
+   "edges": 103
+  },
+  {
+   "label": "get()",
+   "file": "hub/clock.py",
+   "edges": 103
+  },
+  {
+   "label": "dev_read.py",
+   "file": "hub/tools/dev_read.py",
+   "edges": 101
+  },
+  {
+   "label": "autonomy/gate.py",
+   "file": "hub/autonomy/gate.py",
+   "edges": 101
+  }
+ ],
+ "largest_communities": [
+  {
+   "id": 0,
+   "size": 256,
+   "modules": {
+    "hub": 106,
+    "hub/autonomy": 49,
+    "(external)": 37
+   },
+   "top_nodes": [
+    "LOGGING.md",
+    "typing",
+    "hub/__init__.py",
+    "server.py",
+    "dataclasses",
+    "sqlite3"
+   ]
+  },
+  {
+   "id": 1,
+   "size": 199,
+   "modules": {
+    "clients/laptop/src": 199
+   },
+   "top_nodes": [
+    "api()",
+    "views/parts.jsx",
+    "Chip()",
+    "Empty()",
+    "ErrorNote()",
+    "Loading()"
+   ]
+  },
+  {
+   "id": 2,
+   "size": 173,
+   "modules": {
+    "hub/proactive": 149,
+    "(external)": 10,
+    "docs/connectors": 6
+   },
+   "top_nodes": [
+    "ProactiveRuntime",
+    "PlayState",
+    "PlayRunner",
+    "Clock",
+    "feedback.py",
+    "state.py"
+   ]
+  },
+  {
+   "id": 3,
+   "size": 170,
+   "modules": {
+    "clients/laptop/src": 169,
+    "(external)": 1
+   },
+   "top_nodes": [
+    "CommandCenter.jsx",
+    "useStore()",
+    "Ambient.jsx",
+    "Icon()",
+    "Ambient()",
+    "CommandCenter()"
+   ]
+  },
+  {
+   "id": 4,
+   "size": 165,
+   "modules": {
+    "hub/agent": 147,
+    "hub/persona": 10,
+    "hub/autonomy": 3
+   },
+   "top_nodes": [
+    "agent/runner.py",
+    "_run_task()",
+    "_run_step()",
+    "TaskContext",
+    "_autonomy_gate()",
+    "pick()"
+   ]
+  },
+  {
+   "id": 5,
+   "size": 149,
+   "modules": {
+    "hub/agent": 117,
+    "hub": 15,
+    "(external)": 7
+   },
+   "top_nodes": [
+    "agent/risk.py",
+    "emit_activity()",
+    "_request_confirmation()",
+    "request_confirmation()",
+    "is_read_only()",
+    "_decl()"
+   ]
+  },
+  {
+   "id": 6,
+   "size": 146,
+   "modules": {
+    "hub/tools": 137,
+    "(external)": 7,
+    "hub": 2
+   },
+   "top_nodes": [
+    "files_meta.py",
+    "file_system.py",
+    "study_calc.py",
+    "is_protected()",
+    "_safe_name()",
+    "mark_untrusted_file()"
+   ]
+  },
+  {
+   "id": 7,
+   "size": 136,
+   "modules": {
+    "hub/autonomy": 112,
+    "(external)": 11,
+    "hub": 4
+   },
+   "top_nodes": [
+    "get()",
+    "get()",
+    "selfeval.py",
+    "selfcheck.py",
+    "autonomy/api_health.py",
+    "run_once()"
+   ]
+  },
+  {
+   "id": 8,
+   "size": 131,
+   "modules": {
+    "hub/connectors": 128,
+    "(external)": 3
+   },
+   "top_nodes": [
+    "Connector",
+    "connectors/registry.py",
+    "Manifest",
+    "connectors/base.py",
+    "CallContext",
+    "Event"
+   ]
+  },
+  {
+   "id": 9,
+   "size": 123,
+   "modules": {
+    "clients/laptop/src": 122,
+    "(external)": 1
+   },
+   "top_nodes": [
+    "ref_react",
+    "approval.js",
+    "ConfirmCard.jsx",
+    "PlanCard.jsx",
+    "ApprovalParts.jsx",
+    "plan.js"
+   ]
+  },
+  {
+   "id": 10,
+   "size": 122,
+   "modules": {
+    "hub/watch": 101,
+    "(external)": 13,
+    "hub/tools": 8
+   },
+   "top_nodes": [
+    "watch/store.py",
+    "watch/runner.py",
+    "checks.py",
+    "watch/api.py",
+    "add()",
+    "connect()"
+   ]
+  },
+  {
+   "id": 11,
+   "size": 119,
+   "modules": {
+    "voice": 113,
+    "(external)": 6
+   },
+   "top_nodes": [
+    "pipeline.py",
+    "Pipeline",
+    "._active_session()",
+    "Transcriber",
+    ".run()",
+    "._sleeping_loop()"
+   ]
+  },
+  {
+   "id": 12,
+   "size": 119,
+   "modules": {
+    "hub/forge": 115,
+    "(external)": 4
+   },
+   "top_nodes": [
+    "bridge.py",
+    "Lifecycle",
+    "lifecycle.py",
+    "_run()",
+    "Version",
+    ".transition()"
+   ]
+  },
+  {
+   "id": 13,
+   "size": 113,
+   "modules": {
+    "hub/tools": 107,
+    "(external)": 6
+   },
+   "top_nodes": [
+    "dev_read.py",
+    "DevError",
+    "Any",
+    "code_search()",
+    ".check()",
+    "_rg_search()"
+   ]
+  },
+  {
+   "id": 14,
+   "size": 112,
+   "modules": {
+    "hub/tools": 109,
+    "(external)": 2,
+    "hub": 1
+   },
+   "top_nodes": [
+    "media_tools.py",
+    "MediaError",
+    "_find_photos()",
+    "clean()",
+    "_find_media()",
+    "podcast_fetch()"
+   ]
+  },
+  {
+   "id": 15,
+   "size": 111,
+   "modules": {
+    "hub/connectors": 87,
+    "hub": 10,
+    "docs": 8
+   },
+   "top_nodes": [
+    "connectors/egress.py",
+    "Registry",
+    "local_only()",
+    "._index()",
+    ".call()",
+    "connectors_enabled()"
+   ]
+  },
+  {
+   "id": 16,
+   "size": 104,
+   "modules": {
+    "hub": 100,
+    "(external)": 4
+   },
+   "top_nodes": [
+    "memory.py",
+    "_connect()",
+    "write_fact()",
+    "init_db()",
+    "_now()",
+    "_search_rows()"
+   ]
+  },
+  {
+   "id": 17,
+   "size": 103,
+   "modules": {
+    "hub": 102,
+    "(external)": 1
+   },
+   "top_nodes": [
+    "doctor.py",
+    "Check",
+    "run_checks()",
+    "Path",
+    "client_checks()",
+    "check_production()"
+   ]
+  },
+  {
+   "id": 18,
+   "size": 103,
+   "modules": {
+    "hub/forge": 95,
+    "(external)": 8
+   },
+   "top_nodes": [
+    "forge/api.py",
+    "forge/cli.py",
+    "get_store()",
+    "tool_detail()",
+    "Refusal",
+    "get_tool()"
+   ]
+  },
+  {
+   "id": 20,
+   "size": 102,
+   "modules": {
+    "hub/tools": 90,
+    "(external)": 7,
+    "hub/privacy": 4
+   },
+   "top_nodes": [
+    "extra.py",
+    "tools/__init__.py",
+    "fileops.py",
+    "vision_tools.py",
+    "OpError",
+    "_resolve()"
+   ]
+  },
+  {
+   "id": 19,
+   "size": 102,
+   "modules": {
+    "clients/laptop/src": 100,
+    "docs/connectors": 2
+   },
+   "top_nodes": [
+    "views/SettingsView.jsx",
+    "useApi.js",
+    "ConnectionsView.jsx",
+    "lib/connectors.js",
+    "ConnectionsFlow.jsx",
+    "ConnectionsCard.jsx"
+   ]
+  },
+  {
+   "id": 21,
+   "size": 100,
+   "modules": {
+    "hub/tools": 90,
+    "(external)": 4,
+    "hub/connectors": 3
+   },
+   "top_nodes": [
+    "tools/registry.py",
+    "_async_dispatch()",
+    "dispatch()",
+    "active_tool_definitions()",
+    "_summarize()",
+    "timers.py"
+   ]
+  },
+  {
+   "id": 22,
+   "size": 96,
+   "modules": {
+    "hub/semantic": 86,
+    "(external)": 8,
+    "hub": 1
+   },
+   "top_nodes": [
+    "embed.py",
+    "hybrid.py",
+    "backfill.py",
+    "status()",
+    "vector_hits()",
+    "semantic/__init__.py"
+   ]
+  },
+  {
+   "id": 23,
+   "size": 96,
+   "modules": {
+    "scripts": 84,
+    "hardware/pcb": 6,
+    "(external)": 6
+   },
+   "top_nodes": [
+    "sys",
+    "subprocess",
+    "setup.py",
+    "Ctx",
+    "main()",
+    ".warn()"
+   ]
+  },
+  {
+   "id": 24,
+   "size": 94,
+   "modules": {
+    "hub/autonomy": 81,
+    "hub": 6,
+    "(external)": 6
+   },
+   "top_nodes": [
+    "plans.py",
+    "run_with_context()",
+    "approve()",
+    "_match()",
+    "validate()",
+    "_conn()"
+   ]
+  },
+  {
+   "id": 25,
+   "size": 94,
+   "modules": {
+    "hub/personal": 89,
+    "(external)": 5
+   },
+   "top_nodes": [
+    "personal/store.py",
+    "_connect()",
+    "ProfileError",
+    "create_item()",
+    "datetime",
+    "_set_state()"
+   ]
+  },
+  {
+   "id": 27,
+   "size": 92,
+   "modules": {
+    "hub/autonomy": 83,
+    "hub/forge": 4,
+    "(external)": 4
+   },
+   "top_nodes": [
+    "autonomy/gate.py",
+    "domains.py",
+    "build_call()",
+    "fold_name()",
+    "domain_of()",
+    "is_protected_path()"
+   ]
+  },
+  {
+   "id": 28,
+   "size": 92,
+   "modules": {
+    "hub/connectors": 83,
+    "(external)": 9
+   },
+   "top_nodes": [
+    "ConnectorError",
+    "connector.py",
+    "client.py",
+    "connectors/oauth_client.py",
+    "httpx",
+    "RateLimited"
+   ]
+  },
+  {
+   "id": 29,
+   "size": 92,
+   "modules": {
+    "hub/tools": 57,
+    "hub/forge": 33,
+    "(external)": 2
+   },
+   "top_nodes": [
+    "forge_tools.py",
+    "forge/prompts.py",
+    "_draft_or_revise()",
+    "clean()",
+    "_request_approval()",
+    "author_tool()"
+   ]
+  },
+  {
+   "id": 26,
+   "size": 92,
+   "modules": {
+    "hub/tools": 86,
+    "(external)": 3,
+    "hub/study": 2
+   },
+   "top_nodes": [
+    "IRIS tool matrix",
+    "system_read2.py",
+    "io",
+    "system_read.py",
+    "lan_tools.py",
+    "_text()"
+   ]
+  }
+ ],
+ "built_at_commit": null
+}

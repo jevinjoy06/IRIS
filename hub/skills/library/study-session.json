@@ -1,0 +1,60 @@
+{
+  "name": "study-session",
+  "title": "Study session",
+  "description": "Check what is due, check for clashes today, log a study block and start a focus timer.",
+  "phrases": [
+    "study session",
+    "start a study session",
+    "focus block"
+  ],
+  "slots": {
+    "course": {
+      "type": "text",
+      "label": "Course"
+    },
+    "focus_seconds": {
+      "type": "number",
+      "label": "Focus length in seconds",
+      "default": "1500",
+      "required": false
+    }
+  },
+  "steps": [
+    {
+      "tool": "canvas_upcoming",
+      "args": {
+        "days": 7,
+        "limit": 10
+      }
+    },
+    {
+      "tool": "calendar_conflicts",
+      "args": {
+        "days": 1
+      }
+    },
+    {
+      "tool": "study_start",
+      "args": {
+        "course": "{course}"
+      }
+    },
+    {
+      "tool": "timer_set",
+      "args": {
+        "seconds": "{focus_seconds}",
+        "message": "Focus block over. Take a short break."
+      }
+    }
+  ],
+  "snippet": "When the owner studies, summarize what is due soon and any calendar clash in two sentences, then tell them the block has started.",
+  "permissions": {
+    "domains": [
+      "study",
+      "calendar",
+      "device"
+    ],
+    "paths": [],
+    "egress": "cloud"
+  }
+}

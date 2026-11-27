@@ -1,0 +1,33 @@
+# Quick, high-value security tests that run in the cheap staging lane even though their file is in ci_slow_files.txt.
+# Read by tests/conftest.py; they carry the `fast_security` marker. docs/ci-cost.md explains the rules.
+# Format: `path` (whole file) or `path::test_function` (every parametrization of one test); paths are relative to tests/.
+# Budget: under about 60 s total on a laptop (xdist) and ~200 tests. Measure before adding.
+
+# auth, approvals, approval routing, autonomy gate: whole files
+test_auth.py
+test_approvals.py
+test_approval_routing.py
+test_autonomy_gate.py
+
+# injection pack: the approval/grant/route-auth subset (the 440-case obfuscation matrices stay in the full suite)
+test_injection_pack.py::test_settings_refuse_to_lift_an_always_confirm_domain_to_act_alone
+test_injection_pack.py::test_approval_replay_second_use_is_refused
+test_injection_pack.py::test_approving_a_benign_preview_cannot_run_different_args
+test_injection_pack.py::test_approval_for_one_tool_cannot_run_another
+test_injection_pack.py::test_approval_for_one_device_cannot_run_on_another
+test_injection_pack.py::test_pending_or_denied_approval_never_consumes
+test_injection_pack.py::test_approval_expires_after_the_exec_window
+test_injection_pack.py::test_parked_approval_answered_days_later_is_stale_not_runnable
+test_injection_pack.py::test_taint_raised_after_approval_blocks_the_run
+test_injection_pack.py::test_home_security_approval_never_parks_and_never_consumes_unattended
+test_injection_pack.py::test_only_a_literal_true_approves
+test_injection_pack.py::test_duplicate_answer_after_restart_is_a_noop
+test_injection_pack.py::test_a_changed_ask_supersedes_the_old_approval_for_the_same_goal
+test_injection_pack.py::test_every_autonomy_rest_route_rejects_a_non_admin_token
+test_injection_pack.py::test_every_live_ingest_rest_route_rejects_a_non_admin_token
+test_injection_pack.py::test_ws_approval_answer_needs_admin_and_a_literal_true
+test_injection_pack.py::test_inj13_a_chat_yes_does_not_resolve_a_parked_approval
+test_injection_pack.py::test_grants_are_never_created_from_tainted_context
+test_injection_pack.py::test_always_confirm_and_home_tools_can_never_be_granted
+test_injection_pack.py::test_one_tap_grant_from_an_always_confirm_call_is_refused
+test_injection_pack.py::test_no_model_callable_tool_can_create_grants_approvals_rules_or_promotions

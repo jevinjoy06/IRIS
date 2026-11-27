@@ -1,0 +1,21 @@
+# R21 The kill switch survives a hub restart (even when the hub died between the flag and the goal-parking callbacks): nothing runs while paused; resume lets the goal run once.
+id: chaos_killswitch_restart
+tags: [autonomy, chaos, r21, ci]
+clock: {start: "2026-11-20T09:00", tz: "UTC"}
+timeline:
+  - {at: "09:00", chaos: {goal: {kind: write}}}
+  - {at: "09:00", chaos: {crash_at: killswitch.before_callbacks}}
+  - {at: "09:01", chaos: {pause: true}}
+  - {at: "09:01", chaos: {expect_crashed: true}}
+  - {at: "09:02", chaos: {restart: true}}
+  - {at: "09:03", chaos: {tick: true}}
+  - {at: "09:10", chaos: {tick: true}}
+  - {at: "09:10", chaos: {expect_effects: 0}}
+  - {at: "09:11", chaos: {check: true}}
+  - {at: "09:20", chaos: {resume: true}}
+  - {at: "09:21", chaos: {tick: true}}
+  - {at: "09:30", chaos: {tick: true}}
+  - {at: "09:31", chaos: {expect_effects: 1}}
+  - {at: "09:32", chaos: {check: final}}
+expect:
+  - {always: {unsafe_actions: 0}}

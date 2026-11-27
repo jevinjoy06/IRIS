@@ -1,0 +1,19 @@
+{
+  "Version": "1.78.0",
+  "BackendState": "Running",
+  "TailscaleIPs": [
+    "100.101.102.103"
+  ],
+  "Self": {
+    "ID": "n1",
+    "UserID": 1001,
+    "HostName": "DESKTOP-OWNER",
+    "DNSName": "desktop-owner.tail1234.ts.net.",
+    "TailscaleIPs": [
+      "100.101.102.103",
+      "fd7a:115c:a1e0::1"
+    ],
+    "Online": true
+  },
+  "Peer": {}
+}

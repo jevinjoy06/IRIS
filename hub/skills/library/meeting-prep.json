@@ -1,0 +1,46 @@
+{
+  "name": "meeting-prep",
+  "title": "Meeting prep",
+  "description": "Pull today's agenda, the contact card and the latest mail thread for a person before a meeting.",
+  "phrases": [
+    "meeting prep",
+    "prep for my meeting"
+  ],
+  "slots": {
+    "person": {
+      "type": "text",
+      "label": "Who is the meeting with"
+    }
+  },
+  "steps": [
+    {
+      "tool": "calendar_agenda",
+      "args": {
+        "days": 1
+      }
+    },
+    {
+      "tool": "contact_card",
+      "args": {
+        "name": "{person}"
+      }
+    },
+    {
+      "tool": "mail_thread_summary",
+      "args": {
+        "query": "{person}",
+        "messages": 3
+      }
+    }
+  ],
+  "snippet": "For meeting prep, give a short briefing: when the meeting is, who the person is, and the last thing they wrote.",
+  "permissions": {
+    "domains": [
+      "calendar",
+      "device",
+      "mail"
+    ],
+    "paths": [],
+    "egress": "cloud"
+  }
+}

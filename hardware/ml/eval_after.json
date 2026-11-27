@@ -1,0 +1,131 @@
+{
+  "split": 2,
+  "window": {
+    "clean": {
+      "precision": 0.8846539618856569,
+      "recall": 0.6461538461538462,
+      "false_accept_rate": 0.00046253469010175765,
+      "tp": 882,
+      "fp": 115,
+      "fn": 483,
+      "tn": 248515
+    },
+    "noisy": {
+      "precision": 0.7112561174551386,
+      "recall": 0.6388278388278388,
+      "false_accept_rate": 0.0014238024373567147,
+      "tp": 872,
+      "fp": 354,
+      "fn": 493,
+      "tn": 248276
+    },
+    "background": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "false_accept_rate": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 8740
+    },
+    "all": {
+      "precision": 0.7890238416554206,
+      "recall": 0.6424908424908425,
+      "false_accept_rate": 0.0009268774703557312,
+      "tp": 1754,
+      "fp": 469,
+      "fn": 976,
+      "tn": 505531
+    }
+  },
+  "clip": {
+    "clean": {
+      "N1_R0": {
+        "recall": 0.676923076923077,
+        "false_accept": 0.0014801110083256244,
+        "n_pos": 195,
+        "n_neg": 10810
+      },
+      "N2_R16": {
+        "recall": 0.41025641025641024,
+        "false_accept": 0.0002775208140610546,
+        "n_pos": 195,
+        "n_neg": 10810
+      }
+    },
+    "noisy": {
+      "N1_R0": {
+        "recall": 0.7025641025641025,
+        "false_accept": 0.0033302497687326548,
+        "n_pos": 195,
+        "n_neg": 10810
+      },
+      "N2_R16": {
+        "recall": 0.48205128205128206,
+        "false_accept": 0.00046253469010175765,
+        "n_pos": 195,
+        "n_neg": 10810
+      }
+    }
+  },
+  "stream_recall": {
+    "clean": {
+      "N1_R0": {
+        "recall": 0.7276,
+        "trials": 1560
+      },
+      "N2_R16": {
+        "recall": 0.5724,
+        "trials": 1560
+      }
+    },
+    "noisy": {
+      "N1_R0": {
+        "recall": 0.7224,
+        "trials": 1560
+      },
+      "N2_R16": {
+        "recall": 0.5622,
+        "trials": 1560
+      }
+    }
+  },
+  "stream": {
+    "speech_clean": {
+      "N1_R0": {
+        "fires": 676,
+        "hours": 47.66,
+        "per_hour": 14.18
+      },
+      "N2_R16": {
+        "fires": 41,
+        "hours": 47.66,
+        "per_hour": 0.86
+      }
+    },
+    "speech_noisy": {
+      "N1_R0": {
+        "fires": 1547,
+        "hours": 47.66,
+        "per_hour": 32.46
+      },
+      "N2_R16": {
+        "fires": 232,
+        "hours": 47.66,
+        "per_hour": 4.87
+      }
+    },
+    "background_noise": {
+      "N1_R0": {
+        "fires": 0,
+        "hours": 0.353,
+        "per_hour": 0.0
+      },
+      "N2_R16": {
+        "fires": 0,
+        "hours": 0.353,
+        "per_hour": 0.0
+      }
+    }
+  }
+}

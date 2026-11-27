@@ -1,0 +1,58 @@
+{
+  "name": "iris-desktop",
+  "version": "1.0.0",
+  "description": "IRIS desktop client - Electron + React UI",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && cross-env NODE_ENV=development electron .\"",
+    "build": "vite build",
+    "start": "cross-env NODE_ENV=production electron .",
+    "preview": "vite preview",
+    "mock": "node mock-hub/server.js",
+    "shots": "node mock-hub/screenshots.js",
+    "shots:onboarding": "node mock-hub/onboarding-shots.js",
+    "test": "node --test test/*.test.mjs",
+    "e2e:ui": "node e2e/ui/run.mjs",
+    "e2e:ui:quick": "node e2e/ui/run.mjs",
+    "e2e:a11y": "node e2e/ui/run.mjs 12-a11y",
+    "e2e:usability": "node e2e/ui/run.mjs 13-usability",
+    "help:check": "node tools/build-help.mjs",
+    "icons": "node tools/make-icons.js",
+    "package:hub": "node ../../scripts/py.mjs scripts/package_hub.py",
+    "package:dir": "npm run icons && npm run build && npm run package:hub && electron-builder --dir --publish never",
+    "package": "npm run icons && npm run build && npm run package:hub && electron-builder --win nsis --publish never && node ../../scripts/py.mjs scripts/package_hub.py --checksums",
+    "smoke": "node tools/package-smoke.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/onest": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.0",
+    "electron-updater": "^6.8.11",
+    "hls.js": "1.7.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "autoprefixer": "^10.4.20",
+    "axe-core": "^4.14.1",
+    "concurrently": "^9.1.2",
+    "cross-env": "^7.0.3",
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.65.1",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "wait-on": "^8.0.1",
+    "ws": "^8.23.0"
+  },
+  "author": "IRIS",
+  "iris": {
+    "updatesEnabled": false
+  }
+}

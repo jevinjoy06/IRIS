@@ -1,0 +1,5 @@
+{"features":[
+{"id":"urn:oid:2.49.0.1.840.0.AAA","properties":{"id":"urn:oid:2.49.0.1.840.0.AAA","status":"Actual","event":"Tornado Warning","severity":"Extreme","headline":"Tornado Warning issued November 20 for Brazos County","areaDesc":"Brazos, TX","effective":"2026-11-20T17:40:00-06:00","expires":"2026-11-20T18:30:00-06:00"}},
+{"id":"b","properties":{"id":"urn:oid:BBB","status":"Actual","event":"Flood Advisory","severity":"Minor","headline":"Flood Advisory for Brazos County","areaDesc":"Brazos, TX"}},
+{"id":"c","properties":{"id":"urn:oid:CCC","status":"Test","event":"Tornado Warning","severity":"Extreme","headline":"TEST"}}
+]}

@@ -1,0 +1,20 @@
+{
+ "_doc": "Shared by tests/test_sec_r4d_endpoints.py and clients/laptop/test/endpoints.test.mjs. check_policy(ws://host:7865/ws, allow_lan=true, lan_subnets=[0.0.0.0/0, ::/0], not hub). policy: null = allowed, else the refusal code. Reserved and documentation ranges are public_host.",
+ "rows": [
+  {"host": "10.0.0.5", "policy": null},
+  {"host": "172.16.0.1", "policy": null},
+  {"host": "172.32.0.1", "policy": "public_host"},
+  {"host": "192.168.1.1", "policy": null},
+  {"host": "169.254.1.1", "policy": null},
+  {"host": "[fd00::1]", "policy": null},
+  {"host": "[fe80::1]", "policy": null},
+  {"host": "0.0.0.1", "policy": "public_host"},
+  {"host": "192.0.0.1", "policy": "public_host"},
+  {"host": "192.0.2.1", "policy": "public_host"},
+  {"host": "198.18.0.1", "policy": "public_host"},
+  {"host": "198.51.100.1", "policy": "public_host"},
+  {"host": "[::ffff:10.0.0.1]", "policy": "public_host"},
+  {"host": "[2001:db8::1]", "policy": "public_host"},
+  {"host": "8.8.8.8", "policy": "public_host"}
+ ]
+}

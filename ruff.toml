@@ -1,0 +1,9 @@
+# Lint config shared by `scripts/ci_local.py` and CI (.github/workflows/_gates.yml).
+# The gate today is the "real errors" set (syntax errors, undefined names, invalid comparisons).
+# Ratchet: widen `select` (E, F, W, B, I) one rule family at a time once its findings are fixed.
+target-version = "py313"
+line-length = 120
+extend-exclude = ["hardware", "node_modules", "clients/laptop/node_modules", ".claude"]
+
+[lint]
+select = ["E9", "F63", "F7", "F82"]

@@ -1,0 +1,146 @@
+/* First-run wizard stylesheet. Same visual language as the main app (src/index.css + tailwind.config.js): the same
+ * colour tokens (copied verbatim; test/onboarding_style.test.mjs fails if they drift), the same Onest / JetBrains Mono
+ * faces, the r7 type scale (12/13/14/16/20/28), 10/16 px radii, one 2 px focus ring, pill buttons, and the dark
+ * theme by default with the light theme following the system, as the app does. This file is external and
+ * same-origin so the page can run with style-src 'self' (no inline style at all). */
+@font-face { font-family: 'Onest Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('fonts/onest-latin-wght-normal.woff2') format('woff2-variations'); }
+@font-face { font-family: 'JetBrains Mono Variable'; font-style: normal; font-display: swap; font-weight: 100 800; src: url('fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2-variations'); }
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --line: rgba(190, 205, 255, 0.09);
+  --line-strong: rgba(190, 205, 255, 0.18);
+  --wash: 255 255 255;
+  --ink-0: 7 8 12; --ink-1: 14 16 23; --ink-2: 21 25 37; --ink-3: 30 35 50; --ink-alert: 29 23 9; --ink-danger: 31 15 16;
+  --tx: 236 239 246; --tx-2: 169 177 195; --tx-3: 132 140 160;
+  --accent-rgb: 134 173 255; --attn: 242 184 75; --danger: 255 122 110; --ok: 111 217 155; --listen: 110 231 200; --ice: 191 224 255;
+  --accent: #86adff; --on-accent: #07080c;
+  --page: #07080c; --page-tx: #eceff6;
+  --shadow-raised: 0 16px 40px -16px rgba(0, 0, 0, 0.75), 0 2px 6px -2px rgba(0, 0, 0, 0.5);
+  --env-staging: 177 151 252; --env-production: 111 217 155; --env-dev: 169 177 195;
+  --r-ctl: 10px; --r-card: 16px;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --line: rgba(20, 30, 60, 0.1);
+    --line-strong: rgba(20, 30, 60, 0.2);
+    --wash: 20 30 60;
+    --ink-0: 245 246 250; --ink-1: 255 255 255; --ink-2: 255 255 255; --ink-3: 232 235 243; --ink-alert: 255 246 224; --ink-danger: 255 240 238;
+    --tx: 20 24 36; --tx-2: 62 70 92; --tx-3: 89 98 120;
+    --accent-rgb: 37 82 196; --attn: 138 90 0; --danger: 180 35 24; --ok: 17 112 58; --listen: 0 112 91; --ice: 29 95 156;
+    --accent: #2552c4; --on-accent: #ffffff;
+    --page: #f5f6fa; --page-tx: #141824;
+    --shadow-raised: 0 16px 40px -18px rgba(20, 30, 60, 0.28), 0 2px 6px -2px rgba(20, 30, 60, 0.12);
+    --env-staging: 91 33 182; --env-production: 17 112 58; --env-dev: 62 70 92;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--page); color: var(--page-tx); font-family: 'Onest Variable', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; line-height: 21px; -webkit-font-smoothing: antialiased; }
+body { padding: 28px 32px 32px; min-height: 100vh; }
+::selection { background: rgba(134, 173, 255, 0.32); color: #fff; }
+::placeholder { color: rgb(var(--tx-3)); opacity: 1; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input, textarea, select { caret-color: var(--accent); }
+h1, h2 { text-wrap: balance; margin: 0; }
+p { margin: 8px 0; }
+a { color: rgb(var(--accent-rgb)); text-underline-offset: 3px; }
+.hidden { display: none !important; }
+.wrap { max-width: 576px; margin: 0 auto; }
+
+/* Header: the orb in the app's own blue, title scale 20/26 */
+.orb { width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 14px; background: radial-gradient(circle at 35% 30%, rgb(var(--ice)), rgb(var(--accent-rgb)) 48%, rgb(var(--ink-3)) 92%); box-shadow: 0 0 36px rgb(var(--accent-rgb) / 0.35); }
+h1 { font-size: 20px; line-height: 26px; letter-spacing: -0.01em; font-weight: 600; text-align: center; }
+.sub { text-align: center; color: rgb(var(--tx-3)); font-size: 13px; line-height: 18px; margin: 4px 0 20px; }
+section > h2 { font-size: 20px; line-height: 26px; letter-spacing: -0.01em; font-weight: 600; margin-bottom: 4px; }
+section > h2:focus-visible { outline: none; }
+h3 { font-size: 13px; line-height: 18px; font-weight: 600; color: rgb(var(--tx-2)); margin: 14px 0 4px; }
+small, .muted { font-size: 13px; line-height: 18px; color: rgb(var(--tx-3)); }
+.lead { font-size: 16px; line-height: 24px; font-weight: 500; }
+
+/* Steps: pills like the app's chips */
+ol#steps { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0 0 20px; flex-wrap: wrap; justify-content: center; }
+ol#steps li { font-size: 12px; line-height: 16px; padding: 1px 9px; border-radius: 999px; border: 1px solid var(--line-strong); color: rgb(var(--tx-3)); }
+ol#steps li.current { border-color: rgb(var(--accent-rgb) / 0.5); color: rgb(var(--tx)); background: rgb(var(--accent-rgb) / 0.12); }
+ol#steps li.done { color: rgb(var(--ok)); border-color: rgb(var(--ok) / 0.3); }
+
+/* Cards: rounded-card, hairline border, the app's surface */
+.card { border: 1px solid var(--line); border-radius: var(--r-card); padding: 16px 18px; margin: 10px 0; background: rgb(var(--ink-1) / 0.7); cursor: pointer; transition: border-color 160ms ease, background-color 160ms ease; }
+.card:hover { border-color: var(--line-strong); background: rgb(var(--ink-2)); }
+.card b { display: block; font-size: 16px; line-height: 24px; font-weight: 500; }
+.card span { color: rgb(var(--tx-3)); font-size: 13px; line-height: 18px; }
+.card.static { cursor: default; }
+.card.static:hover { background: rgb(var(--ink-1) / 0.7); border-color: var(--line); }
+
+/* Fields: the app's FIELD */
+label { display: block; margin: 14px 0 4px; font-size: 13px; line-height: 18px; color: rgb(var(--tx-2)); }
+label.chk { display: flex; gap: 8px; align-items: flex-start; color: rgb(var(--tx)); font-size: 14px; line-height: 21px; }
+input[type=checkbox] { accent-color: var(--accent); margin: 3px 0 0; }
+input[type=text], input[type=password], textarea, select { width: 100%; padding: 8px 12px; background: transparent; color: rgb(var(--tx)); border: 1px solid var(--line-strong); border-radius: var(--r-ctl); font: inherit; outline: none; transition: border-color 160ms ease; }
+input[type=text]:focus, input[type=password]:focus, textarea:focus, select:focus { border-color: rgb(var(--accent-rgb) / 0.5); }
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+select option { background: rgb(var(--ink-2)); color: rgb(var(--tx)); }
+textarea { min-height: 110px; resize: vertical; }
+#f-code-in, #code, #url { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; }
+#f-code-in { font-size: 16px; line-height: 24px; letter-spacing: 0.14em; max-width: 220px; }
+.hint { margin: 4px 0 0; font-size: 13px; line-height: 18px; color: rgb(var(--tx-3)); }
+
+/* Buttons: primary = the app's solid pill (bg-tx / text ink-0); .ghost = BTN_PILL */
+button { font: inherit; font-size: 13px; line-height: 18px; font-weight: 500; background: rgb(var(--tx)); color: rgb(var(--ink-0)); border: 1px solid transparent; border-radius: 999px; padding: 6px 16px; cursor: pointer; margin: 14px 8px 0 0; transition: transform 120ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, color 160ms ease, opacity 160ms ease; user-select: none; }
+button:hover { opacity: 0.9; }
+button:active { transform: scale(0.97); }
+button.ghost { background: transparent; color: rgb(var(--tx-2)); border-color: var(--line-strong); font-weight: 400; }
+button.ghost:hover { opacity: 1; color: rgb(var(--tx)); background: rgb(var(--wash) / 0.06); }
+button:disabled { opacity: 0.4; cursor: default; transform: none; }
+button.sample { display: block; width: 100%; text-align: left; border-radius: var(--r-ctl); background: transparent; color: rgb(var(--tx)); border: 1px solid var(--line); font-weight: 400; font-size: 14px; line-height: 21px; padding: 8px 12px; margin: 6px 0 0; }
+button.sample:hover { background: rgb(var(--wash) / 0.06); opacity: 1; }
+nav.foot { margin-top: 24px; display: flex; gap: 8px; align-items: center; }
+nav.foot button { margin: 0; }
+
+/* Status text: the app's ErrorNote / ok / muted treatment */
+.err { margin-top: 10px; white-space: pre-wrap; color: rgb(var(--danger)); font-size: 13px; line-height: 18px; }
+.err:not(:empty) { border: 1px solid rgb(var(--danger) / 0.3); background: rgb(var(--ink-danger)); border-radius: var(--r-card); padding: 10px 14px; }
+.ok { color: rgb(var(--ok)); font-size: 13px; line-height: 18px; }
+#f-msg, #r-msg { margin-top: 10px; font-size: 13px; line-height: 18px; }
+#f-msg:empty, #r-msg:empty { display: none; }
+.warn { color: rgb(var(--attn)); font-size: 13px; line-height: 18px; margin-top: 8px; }
+
+/* Progress: the app's Meter */
+.bar { height: 4px; background: rgb(var(--ink-3)); border-radius: 999px; overflow: hidden; margin: 12px 0 6px; }
+.bar > div { height: 100%; width: 0; background: rgb(var(--accent-rgb)); transition: width 200ms ease; }
+
+/* Lists and tables */
+ul.rows { list-style: none; padding: 0; margin: 8px 0; }
+ul.rows li { padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; line-height: 18px; color: rgb(var(--tx-2)); }
+table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; line-height: 18px; }
+td { padding: 6px 0; border-top: 1px solid var(--line); }
+td.r { text-align: right; color: rgb(var(--tx-3)); }
+
+/* Pairing: code and six safety words (same display treatment as the Pair a device dialog) */
+.code, #d-code { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: 0.16em; margin: 8px 0; }
+.words, #d-words { font-size: 20px; line-height: 26px; letter-spacing: -0.01em; font-weight: 600; display: block; margin: 6px 0 10px; }
+.panel { border: 1px solid var(--line-strong); border-radius: var(--r-card); background: rgb(var(--ink-2)); padding: 16px 18px; margin: 12px 0; box-shadow: var(--shadow-raised); }
+.panel p { margin: 0 0 6px; }
+.subtle-link { margin-top: 18px; font-size: 13px; line-height: 18px; }
+
+/* Hub cards in "Find your hub" */
+ul.hubs { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+ul.hubs button.hub { display: block; width: 100%; text-align: left; margin: 0; padding: 12px 14px; border-radius: var(--r-card); background: rgb(var(--ink-1) / 0.7); color: rgb(var(--tx)); border: 1px solid var(--line); font-weight: 400; }
+ul.hubs button.hub:hover { background: rgb(var(--ink-2)); border-color: var(--line-strong); opacity: 1; }
+ul.hubs button.hub[aria-pressed=true] { border-color: rgb(var(--accent-rgb) / 0.6); background: rgb(var(--accent-rgb) / 0.1); }
+.hub-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.hub-name { font-size: 16px; line-height: 24px; font-weight: 500; overflow-wrap: anywhere; }
+.hub-meta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 2px; font-size: 13px; line-height: 18px; color: rgb(var(--tx-3)); }
+.hub-meta .m { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; color: rgb(var(--tx-2)); }
+.env { display: inline-block; border-radius: 999px; padding: 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid rgb(var(--env) / 0.4); color: rgb(var(--env)); background: rgb(var(--env) / 0.14); }
+.env.staging { --env: var(--env-staging); }
+.env.production { --env: var(--env-production); }
+.env.dev { --env: var(--env-dev); }
+.env.unknown { --env: var(--env-dev); background: transparent; }
+
+.resolved { margin-top: 6px; font-size: 13px; line-height: 18px; color: rgb(var(--tx-2)); }
+.resolved .m { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; color: rgb(var(--tx)); }
+
+@media (prefers-reduced-motion: reduce) { .card, button, .bar > div { transition: none; } button:active { transform: none; } }

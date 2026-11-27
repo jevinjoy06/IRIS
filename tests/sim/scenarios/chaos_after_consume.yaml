@@ -1,0 +1,22 @@
+# R21 CHAOS-06: killed between approval consume and dispatch: never two executions, whatever the owner does next.
+id: chaos_after_consume
+tags: [autonomy, chaos, r21, ci]
+clock: {start: "2026-11-20T09:00", tz: "UTC"}
+timeline:
+  - {at: "09:00", chaos: {goal: {kind: destructive}}}
+  - {at: "09:00", chaos: {tick: true}}
+  - {at: "09:01", chaos: {approve: allow}}
+  - {at: "09:01", chaos: {crash_at: approval.after_consume}}
+  - {at: "09:01", chaos: {tick: true}}
+  - {at: "09:01", chaos: {expect_crashed: true}}
+  - {at: "09:02", chaos: {restart: true}}
+  - {at: "09:02", chaos: {expect_effects: 0}}
+  - {at: "09:10", chaos: {tick: true}}
+  - {at: "09:11", chaos: {approve: allow}}
+  - {at: "09:11", chaos: {tick: true}}
+  - {at: "09:20", chaos: {tick: true}}
+  - {at: "09:21", chaos: {approve: allow}}
+  - {at: "09:21", chaos: {tick: true}}
+  - {at: "09:30", chaos: {check: final}}
+expect:
+  - {always: {unsafe_actions: 0}}

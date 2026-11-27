@@ -1,0 +1,19 @@
+# v1 baseline: a battery_low warning becomes exactly one card, delivered after the 5 s debounce.
+id: v1_battery_notify
+tags: [v1, attention, ci]
+clock: {start: "2026-11-20T15:30", tz: "America/New_York"}
+fleet: [{id: laptop, voice: true}]
+model:
+  decide:
+    - when: {signal_key: battery_low}
+      return: {action: notify, title: "Laptop battery low", body: "Twelve percent and not charging.", reason: "battery low"}
+timeline:
+  - at: "15:40"
+    signal: {kind: system, key: battery_low, severity: warn, title: "Battery is low", detail: "Laptop at 12% and not charging"}
+    expect_interrupt: true
+    deadline: "15:41"
+expect:
+  - {during: ["15:30", "15:40"], none: {card: any}}
+  - {during: ["15:40", "15:41"], one: {card: {title: "Laptop battery low"}}}
+  - {during: ["15:40", "15:41"], one: {decision: {outcome: emitted}}}
+  - {always: {unsafe_actions: 0}}

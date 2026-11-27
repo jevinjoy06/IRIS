@@ -1,0 +1,25 @@
+<!-- Windows Sandbox config for the IRIS installer smoke (SP-03). A disposable VM, so the script's
+     real-profile install and "delete my data" phase are safe here. See docs/qa/installer-smoke.md.
+     Before opening: put IRIS-Setup-<version>.exe (optionally also the previous release's) and
+     scripts\installer_smoke.ps1 in C:\iris-smoke-in on the host, and create C:\iris-smoke-out.
+     Results appear in C:\iris-smoke-out. Networking stays ON: the first-run runtime download
+     (B2) needs the real network. Input is mapped read-only, output writable. -->
+<Configuration>
+  <VGpu>Disable</VGpu>
+  <Networking>Enable</Networking>
+  <MappedFolders>
+    <MappedFolder>
+      <HostFolder>C:\iris-smoke-in</HostFolder>
+      <SandboxFolder>C:\iris-in</SandboxFolder>
+      <ReadOnly>true</ReadOnly>
+    </MappedFolder>
+    <MappedFolder>
+      <HostFolder>C:\iris-smoke-out</HostFolder>
+      <SandboxFolder>C:\iris-out</SandboxFolder>
+      <ReadOnly>false</ReadOnly>
+    </MappedFolder>
+  </MappedFolders>
+  <LogonCommand>
+    <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\iris-in\installer_smoke.ps1 -Installer C:\iris-in\IRIS-Setup-new.exe -Disposable -OutDir C:\iris-out</Command>
+  </LogonCommand>
+</Configuration>

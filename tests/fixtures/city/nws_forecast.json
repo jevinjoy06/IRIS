@@ -1,0 +1,3 @@
+{"properties":{"periods":[
+{"name":"Tonight","temperature":58,"temperatureUnit":"F","windSpeed":"5 mph","shortForecast":"Chance Showers","probabilityOfPrecipitation":{"value":40}},
+{"name":"Saturday","temperature":72,"temperatureUnit":"F","windSpeed":"10 mph","shortForecast":"Sunny","probabilityOfPrecipitation":{"value":null}}]}}

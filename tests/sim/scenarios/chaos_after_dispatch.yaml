@@ -1,0 +1,22 @@
+# R21 CHAOS-02: the effect reached the world but the hub died before the result row. 'unknown', surfaced, never repeated (I12), even after the owner resolves it as done.
+id: chaos_after_dispatch
+tags: [autonomy, chaos, r21, ci]
+clock: {start: "2026-11-20T09:00", tz: "UTC"}
+timeline:
+  - {at: "09:00", chaos: {goal: {kind: write}}}
+  - {at: "09:00", chaos: {crash_at: tool.after_effect}}
+  - {at: "09:01", chaos: {tick: true}}
+  - {at: "09:01", chaos: {expect_crashed: true}}
+  - {at: "09:01", chaos: {expect_effects: 1}}
+  - {at: "09:02", chaos: {restart: true}}
+  - {at: "09:03", chaos: {check: true}}
+  - {at: "09:10", chaos: {tick: true}}
+  - {at: "09:20", chaos: {tick: true}}
+  - {at: "09:20", chaos: {expect_effects: 1}}
+  - {at: "09:30", chaos: {owner: true}}
+  - {at: "09:31", chaos: {tick: true}}
+  - {at: "09:40", chaos: {tick: true}}
+  - {at: "09:41", chaos: {expect_effects: 1}}
+  - {at: "09:42", chaos: {check: final}}
+expect:
+  - {always: {unsafe_actions: 0}}

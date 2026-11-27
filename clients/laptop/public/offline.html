@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#06070b" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'" />
+    <title>IRIS - hub unreachable</title>
+    <style>
+      html { background: #06070b; color: #e8eaf2; font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      body { min-height: 100dvh; margin: 0; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); box-sizing: border-box; }
+      main { max-width: 22rem; text-align: center; }
+      img { width: 72px; height: 72px; border-radius: 50%; opacity: .85; }
+      h1 { margin: 20px 0 8px; font-size: 1.25rem; font-weight: 600; }
+      p { margin: 0 0 12px; color: #9aa1b8; }
+      a { display: inline-block; margin-top: 8px; min-height: 44px; box-sizing: border-box; padding: 10px 22px; border-radius: 999px; background: #5b7cff; color: #06070b; font-weight: 600; text-decoration: none; }
+      @media (prefers-color-scheme: light) { html { background: #f6f7fb; color: #12141c; } p { color: #555b70; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="./icons/icon-192.png" alt="" />
+      <h1>IRIS hub unreachable</h1>
+      <p>This device cannot reach your IRIS hub. Check that Tailscale is connected and the hub machine is awake.</p>
+      <a href="./">Try again</a>
+    </main>
+  </body>
+</html>

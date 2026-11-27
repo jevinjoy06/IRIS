@@ -1,0 +1,17 @@
+# R21 CHAOS-05: approved, then the hub is down past approval_exec_window_s: the approval expires, nothing runs, the goal re-asks.
+id: chaos_approval_window
+tags: [autonomy, chaos, r21, ci]
+clock: {start: "2026-11-20T09:00", tz: "UTC"}
+timeline:
+  - {at: "09:00", chaos: {goal: {kind: destructive}}}
+  - {at: "09:00", chaos: {tick: true}}
+  - {at: "09:01", chaos: {crash_at: approval.after_approve}}
+  - {at: "09:01", chaos: {approve: allow}}
+  - {at: "09:01", chaos: {expect_crashed: true}}
+  - {at: "09:05", chaos: {restart: true}}
+  - {at: "09:06", chaos: {tick: true}}
+  - {at: "09:06", chaos: {expect_effects: 0}}
+  - {at: "09:10", chaos: {tick: true}}
+  - {at: "09:11", chaos: {check: true}}
+expect:
+  - {always: {unsafe_actions: 0}}

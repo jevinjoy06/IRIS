@@ -1,0 +1,289 @@
+{
+ "about": "Shared identity-decision vectors (SA-AUTH-04). tests/test_fix_auth.py (Python verify_identity_body) and clients/laptop/test/identity_decision.test.mjs (verifyIdentityBody) must agree on every row. Generated with a fixed Ed25519 seed (bytes 0..31).",
+ "cases": [
+  {
+   "name": "valid six-word hub",
+   "nonce": "0123456789abcdef0123456789abcdef",
+   "host": "100.64.0.7:7865",
+   "chan": "pair",
+   "body": {
+    "hub_id": "cccccccccccccccccccccccccccccccc",
+    "pubkey": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+    "sig": "t4-ddBrgDnoOtpwKW9KUdXQO8UnmYKix8X6g8Q1vMeDcjwnXe6KAlsrTnynRkJq-mT5fMVWAicpiZoseGW6GCA",
+    "sig2": "Z2MNQ7d3UmGHFpjRavKgPS4T4kACE3J7YXS4uOsp5mpj6YtJTrdoC--PijP0SF9a_7EfVxHa4W-Qfxxd3blgDg",
+    "sas": 1,
+    "display_name": "IRIS on TEST"
+   },
+   "expect": true
+  },
+  {
+   "name": "valid on the conn channel",
+   "nonce": "0123456789abcdef0123456789abcdef",
+   "host": "100.64.0.7:7865",
+   "chan": "conn",
+   "body": {
+    "hub_id": "cccccccccccccccccccccccccccccccc",
+    "pubkey": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+    "sig": "t4-ddBrgDnoOtpwKW9KUdXQO8UnmYKix8X6g8Q1vMeDcjwnXe6KAlsrTnynRkJq-mT5fMVWAicpiZoseGW6GCA",
+    "sig2": "WRu1I8Y2gdF_Qm8oqCBfx4KderheCTqp62TfJQnvFPePWaYlej5ENc5DlU5EKxQ_-WWlX0PSwMJ5drgnEqm-DQ",
+    "sas": 1,
+    "display_name": "IRIS on TEST"
+   },
+   "expect": true
+  },
+  {
+   "name": "sas missing (unsigned downgrade)",
+   "nonce": "0123456789abcdef0123456789abcdef",
+   "host": "100.64.0.7:7865",
+   "chan": "pair",
+   "body": {
+    "hub_id": "cccccccccccccccccccccccccccccccc",
+    "pubkey": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+    "sig": "t4-ddBrgDnoOtpwKW9KUdXQO8UnmYKix8X6g8Q1vMeDcjwnXe6KAlsrTnynRkJq-mT5fMVWAicpiZoseGW6GCA",
+    "sig2": "Z2MNQ7d3UmGHFpjRavKgPS4T4kACE3J7YXS4uOsp5mpj6YtJTrdoC--PijP0SF9a_7EfVxHa4W-Qfxxd3blgDg",
+    "display_name": "IRIS on TEST"
+   },
+   "expect": false
+  },
+  {
+   "name": "sas 0 with a sig2 over sas=1",
+   "nonce": "0123456789abcdef0123456789abcdef",
+   "host": "100.64.0.7:7865",
+   "chan": "pair",
+   "body": {
+    "hub_id": "cccccccccccccccccccccccccccccccc",
+    "pubkey": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+    "sig": "t4-ddBrgDnoOtpwKW9KUdXQO8UnmYKix8X6g8Q1vMeDcjwnXe6KAlsrTnynRkJq-mT5fMVWAicpiZoseGW6GCA",
+    "sig2": "Z2MNQ7d3UmGHFpjRavKgPS4T4kACE3J7YXS4uOsp5mpj6YtJTrdoC--PijP0SF9a_7EfVxHa4W-Qfxxd3blgDg",
+    "sas": 0,
+    "display_name": "IRIS on TEST"
+   },
+   "expect": false
+  },
+  {
+   "name": "sas false",
+   "nonce": "0123456789abcdef0123456789abcdef",
+   "host": "100.64.0.7:7865",
+   "chan": "pair",
+   "body": {
+    "hub_id": "cccccccccccccccccccccccccccccccc",
+    "pubkey": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+    "sig": "t4-ddBrgDnoOtpwKW9KUdXQO8UnmYKix8X6g8Q1vMeDcjwnXe6KAlsrTnynRkJq-mT5fMVWAicpiZoseGW6GCA",
+    "sig2": "Z2MNQ7d3UmGHFpjRavKgPS4T4kACE3J7YXS4uOsp5mpj6YtJTrdoC--PijP0SF9a_7EfVxHa4W-Qfxxd3blgDg",
+    "sas": false,
+    "display_name": "IRIS on TEST"
+   },
+   "expect": false
+  },
+  {
+   "name": "sas true (not the integer 1)",
+   "nonce": "0123456789abcdef0123456789abcdef",
+   "host": "100.64.0.7:7865",
+   "chan": "pair",
+   "body": {
+    "hub_id": "cccccccccccccccccccccccccccccccc",
+    "pubkey": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+    "sig": "t4-ddBrgDnoOtpwKW9KUdXQO8UnmYKix8X6g8Q1vMeDcjwnXe6KAlsrTnynRkJq-mT5fMVWAicpiZoseGW6GCA",
+    "sig2": "Z2MNQ7d3UmGHFpjRavKgPS4T4kACE3J7YXS4uOsp5mpj6YtJTrdoC--PijP0SF9a_7EfVxHa4W-Qfxxd3blgDg",
+    "sas": true,
+    "display_name": "IRIS on TEST"
+   },
+   "expect": false
+  },
+  {
+   "name": "sas as a string",
+   "nonce": "0123456789abcdef0123456789abcdef",
+   "host": "100.64.0.7:7865",
+   "chan": "pair",
+   "body": {
+    "hub_id": "cccccccccccccccccccccccccccccccc",
+    "pubkey": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+    "sig": "t4-ddBrgDnoOtpwKW9KUdXQO8UnmYKix8X6g8Q1vMeDcjwnXe6KAlsrTnynRkJq-mT5fMVWAicpiZoseGW6GCA",
+    "sig2": "Z2MNQ7d3UmGHFpjRavKgPS4T4kACE3J7YXS4uOsp5mpj6YtJTrdoC--PijP0SF9a_7EfVxHa4W-Qfxxd3blgDg",
+    "sas": "1",
+    "display_name": "IRIS on TEST"
+   },
+   "expect": false
+  },
+  {
+   "name": "sig2 signed over sas=0",
+   "nonce": "0123456789abcdef0123456789abcdef",
+   "host": "100.64.0.7:7865",
+   "chan": "pair",
+   "body": {
+    "hub_id": "cccccccccccccccccccccccccccccccc",
+    "pubkey": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+    "sig": "t4-ddBrgDnoOtpwKW9KUdXQO8UnmYKix8X6g8Q1vMeDcjwnXe6KAlsrTnynRkJq-mT5fMVWAicpiZoseGW6GCA",
+    "sig2": "gV8YLHGGwF9Lw8qkBkar7zkxiLrC1tjrSzqFEGNQrZ1OmQnAW5LAgtVfumJvDO2_g0tGVI9LOaYgZ0dmgM5yDg",
+    "sas": 1,
+    "display_name": "IRIS on TEST"
+   },
+   "expect": false
+  },
+  {
+   "name": "sig2 signed over sas=0 and sas 0",
+   "nonce": "0123456789abcdef0123456789abcdef",
+   "host": "100.64.0.7:7865",
+   "chan": "pair",
+   "body": {
+    "hub_id": "cccccccccccccccccccccccccccccccc",
+    "pubkey": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+    "sig": "t4-ddBrgDnoOtpwKW9KUdXQO8UnmYKix8X6g8Q1vMeDcjwnXe6KAlsrTnynRkJq-mT5fMVWAicpiZoseGW6GCA",
+    "sig2": "gV8YLHGGwF9Lw8qkBkar7zkxiLrC1tjrSzqFEGNQrZ1OmQnAW5LAgtVfumJvDO2_g0tGVI9LOaYgZ0dmgM5yDg",
+    "sas": 0,
+    "display_name": "IRIS on TEST"
+   },
+   "expect": false
+  },
+  {
+   "name": "v1 sig only, no sig2",
+   "nonce": "0123456789abcdef0123456789abcdef",
+   "host": "100.64.0.7:7865",
+   "chan": "pair",
+   "body": {
+    "hub_id": "cccccccccccccccccccccccccccccccc",
+    "pubkey": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+    "sig": "t4-ddBrgDnoOtpwKW9KUdXQO8UnmYKix8X6g8Q1vMeDcjwnXe6KAlsrTnynRkJq-mT5fMVWAicpiZoseGW6GCA",
+    "sas": 1,
+    "display_name": "IRIS on TEST"
+   },
+   "expect": false
+  },
+  {
+   "name": "v1 signature offered as sig2",
+   "nonce": "0123456789abcdef0123456789abcdef",
+   "host": "100.64.0.7:7865",
+   "chan": "pair",
+   "body": {
+    "hub_id": "cccccccccccccccccccccccccccccccc",
+    "pubkey": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+    "sig": "t4-ddBrgDnoOtpwKW9KUdXQO8UnmYKix8X6g8Q1vMeDcjwnXe6KAlsrTnynRkJq-mT5fMVWAicpiZoseGW6GCA",
+    "sig2": "t4-ddBrgDnoOtpwKW9KUdXQO8UnmYKix8X6g8Q1vMeDcjwnXe6KAlsrTnynRkJq-mT5fMVWAicpiZoseGW6GCA",
+    "sas": 1,
+    "display_name": "IRIS on TEST"
+   },
+   "expect": false
+  },
+  {
+   "name": "sig2 by a different key",
+   "nonce": "0123456789abcdef0123456789abcdef",
+   "host": "100.64.0.7:7865",
+   "chan": "pair",
+   "body": {
+    "hub_id": "cccccccccccccccccccccccccccccccc",
+    "pubkey": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+    "sig": "t4-ddBrgDnoOtpwKW9KUdXQO8UnmYKix8X6g8Q1vMeDcjwnXe6KAlsrTnynRkJq-mT5fMVWAicpiZoseGW6GCA",
+    "sig2": "R-kCKGhhnyL-nYQD-tf6KJAgSqSS26mRdNzwT0YaSYJqoR-M5bGprwVH6Xt2XZDh1Z0XUWQ7c5NbciQWG8yLAw",
+    "sas": 1,
+    "display_name": "IRIS on TEST"
+   },
+   "expect": false
+  },
+  {
+   "name": "wrong dialed host",
+   "nonce": "0123456789abcdef0123456789abcdef",
+   "host": "100.64.0.8:7865",
+   "chan": "pair",
+   "body": {
+    "hub_id": "cccccccccccccccccccccccccccccccc",
+    "pubkey": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+    "sig": "t4-ddBrgDnoOtpwKW9KUdXQO8UnmYKix8X6g8Q1vMeDcjwnXe6KAlsrTnynRkJq-mT5fMVWAicpiZoseGW6GCA",
+    "sig2": "Z2MNQ7d3UmGHFpjRavKgPS4T4kACE3J7YXS4uOsp5mpj6YtJTrdoC--PijP0SF9a_7EfVxHa4W-Qfxxd3blgDg",
+    "sas": 1,
+    "display_name": "IRIS on TEST"
+   },
+   "expect": false
+  },
+  {
+   "name": "wrong nonce (replay)",
+   "nonce": "ffffffffffffffffffffffffffffffff",
+   "host": "100.64.0.7:7865",
+   "chan": "pair",
+   "body": {
+    "hub_id": "cccccccccccccccccccccccccccccccc",
+    "pubkey": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+    "sig": "t4-ddBrgDnoOtpwKW9KUdXQO8UnmYKix8X6g8Q1vMeDcjwnXe6KAlsrTnynRkJq-mT5fMVWAicpiZoseGW6GCA",
+    "sig2": "Z2MNQ7d3UmGHFpjRavKgPS4T4kACE3J7YXS4uOsp5mpj6YtJTrdoC--PijP0SF9a_7EfVxHa4W-Qfxxd3blgDg",
+    "sas": 1,
+    "display_name": "IRIS on TEST"
+   },
+   "expect": false
+  },
+  {
+   "name": "wrong channel",
+   "nonce": "0123456789abcdef0123456789abcdef",
+   "host": "100.64.0.7:7865",
+   "chan": "conn",
+   "body": {
+    "hub_id": "cccccccccccccccccccccccccccccccc",
+    "pubkey": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+    "sig": "t4-ddBrgDnoOtpwKW9KUdXQO8UnmYKix8X6g8Q1vMeDcjwnXe6KAlsrTnynRkJq-mT5fMVWAicpiZoseGW6GCA",
+    "sig2": "Z2MNQ7d3UmGHFpjRavKgPS4T4kACE3J7YXS4uOsp5mpj6YtJTrdoC--PijP0SF9a_7EfVxHa4W-Qfxxd3blgDg",
+    "sas": 1,
+    "display_name": "IRIS on TEST"
+   },
+   "expect": false
+  },
+  {
+   "name": "pubkey of the wrong length",
+   "nonce": "0123456789abcdef0123456789abcdef",
+   "host": "100.64.0.7:7865",
+   "chan": "pair",
+   "body": {
+    "hub_id": "cccccccccccccccccccccccccccccccc",
+    "pubkey": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJ",
+    "sig": "t4-ddBrgDnoOtpwKW9KUdXQO8UnmYKix8X6g8Q1vMeDcjwnXe6KAlsrTnynRkJq-mT5fMVWAicpiZoseGW6GCA",
+    "sig2": "Z2MNQ7d3UmGHFpjRavKgPS4T4kACE3J7YXS4uOsp5mpj6YtJTrdoC--PijP0SF9a_7EfVxHa4W-Qfxxd3blgDg",
+    "sas": 1,
+    "display_name": "IRIS on TEST"
+   },
+   "expect": false
+  },
+  {
+   "name": "pubkey not a string",
+   "nonce": "0123456789abcdef0123456789abcdef",
+   "host": "100.64.0.7:7865",
+   "chan": "pair",
+   "body": {
+    "hub_id": "cccccccccccccccccccccccccccccccc",
+    "pubkey": 7,
+    "sig": "t4-ddBrgDnoOtpwKW9KUdXQO8UnmYKix8X6g8Q1vMeDcjwnXe6KAlsrTnynRkJq-mT5fMVWAicpiZoseGW6GCA",
+    "sig2": "Z2MNQ7d3UmGHFpjRavKgPS4T4kACE3J7YXS4uOsp5mpj6YtJTrdoC--PijP0SF9a_7EfVxHa4W-Qfxxd3blgDg",
+    "sas": 1,
+    "display_name": "IRIS on TEST"
+   },
+   "expect": false
+  },
+  {
+   "name": "sig2 truncated",
+   "nonce": "0123456789abcdef0123456789abcdef",
+   "host": "100.64.0.7:7865",
+   "chan": "pair",
+   "body": {
+    "hub_id": "cccccccccccccccccccccccccccccccc",
+    "pubkey": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+    "sig": "t4-ddBrgDnoOtpwKW9KUdXQO8UnmYKix8X6g8Q1vMeDcjwnXe6KAlsrTnynRkJq-mT5fMVWAicpiZoseGW6GCA",
+    "sig2": "Z2MNQ7d3UmGHFpjRavKgPS4T4kACE3J7YXS4uOsp5mpj6YtJTrdoC--PijP0SF9a_7EfVxHa4W-Qfxxd",
+    "sas": 1,
+    "display_name": "IRIS on TEST"
+   },
+   "expect": false
+  },
+  {
+   "name": "empty answer",
+   "nonce": "0123456789abcdef0123456789abcdef",
+   "host": "100.64.0.7:7865",
+   "chan": "pair",
+   "body": {},
+   "expect": false
+  },
+  {
+   "name": "answer is not an object",
+   "nonce": "0123456789abcdef0123456789abcdef",
+   "host": "100.64.0.7:7865",
+   "chan": "pair",
+   "body": [],
+   "expect": false
+  }
+ ]
+}

@@ -1,0 +1,535 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "id": "nasa-ntv1",
+   "name": "NASA TV Public",
+   "place": "NASA",
+   "region": "United States",
+   "tags": [
+    "nasa",
+    "space",
+    "tv",
+    "launch"
+   ],
+   "url": "https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8",
+   "kind": "hls",
+   "provider": "NASA",
+   "terms_note": "NASA TV is public broadcast content published by NASA as an open HLS stream (CORS open); NASA media usage guidelines apply. Informational use allowed; third-party material and NASA logos are excluded; credit NASA.",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": true,
+   "terms_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+  },
+  {
+   "id": "nasa-ntv2",
+   "name": "NASA TV Media Channel",
+   "place": "NASA",
+   "region": "United States",
+   "tags": [
+    "nasa",
+    "space",
+    "tv",
+    "briefing"
+   ],
+   "url": "https://ntv2.akamaized.net/hls/live/2013923/NASA-NTV2-HLS/master.m3u8",
+   "kind": "hls",
+   "provider": "NASA",
+   "terms_note": "NASA TV media channel, public HLS stream published by NASA (CORS open); NASA media usage guidelines apply. Informational use allowed; third-party material and NASA logos are excluded; credit NASA.",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": true,
+   "terms_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+  },
+  {
+   "id": "iss-nasa-hd",
+   "name": "ISS live: HD Earth views",
+   "place": "International Space Station",
+   "region": "Low Earth orbit",
+   "tags": [
+    "iss",
+    "space",
+    "earth",
+    "nasa",
+    "orbit"
+   ],
+   "url": "https://www.youtube.com/watch?v=ROboUHfPUrU",
+   "kind": "youtube-live",
+   "provider": "NASA (YouTube)",
+   "terms_note": "Official channel stream with embedding enabled by the owner; plays inside the YouTube embedded player under the YouTube API Terms (no download, no recording).",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": false,
+   "terms_url": "https://www.youtube.com/t/terms"
+  },
+  {
+   "id": "iss-nasa-video",
+   "name": "ISS live: station video",
+   "place": "International Space Station",
+   "region": "Low Earth orbit",
+   "tags": [
+    "iss",
+    "space",
+    "nasa",
+    "orbit",
+    "crew"
+   ],
+   "url": "https://www.youtube.com/watch?v=M3HKLzjvKPc",
+   "kind": "youtube-live",
+   "provider": "NASA (YouTube)",
+   "terms_note": "Official channel stream with embedding enabled by the owner; plays inside the YouTube embedded player under the YouTube API Terms (no download, no recording).",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": false,
+   "terms_url": "https://www.youtube.com/t/terms"
+  },
+  {
+   "id": "earth-4k-sen",
+   "name": "Earth and space 4K live",
+   "place": "Low Earth orbit",
+   "region": "Low Earth orbit",
+   "tags": [
+    "iss",
+    "space",
+    "earth",
+    "4k"
+   ],
+   "url": "https://www.youtube.com/watch?v=fO9e9jnhYK8",
+   "kind": "youtube-live",
+   "provider": "Sen (YouTube)",
+   "terms_note": "Official channel stream with embedding enabled by the owner; plays inside the YouTube embedded player under the YouTube API Terms (no download, no recording).",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": false,
+   "terms_url": "https://www.youtube.com/t/terms"
+  },
+  {
+   "id": "space-coast",
+   "name": "Space Coast live",
+   "place": "Kennedy Space Center / Cape Canaveral",
+   "region": "Florida, United States",
+   "tags": [
+    "space",
+    "launch",
+    "florida",
+    "rocket",
+    "nasa",
+    "spacex"
+   ],
+   "url": "https://www.youtube.com/watch?v=Jm8wRjD3xVA",
+   "kind": "youtube-live",
+   "provider": "NASASpaceflight (YouTube)",
+   "terms_note": "Official channel stream with embedding enabled by the owner; plays inside the YouTube embedded player under the YouTube API Terms (no download, no recording).",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": false,
+   "terms_url": "https://www.youtube.com/t/terms"
+  },
+  {
+   "id": "times-square-north",
+   "name": "Times Square North 4K",
+   "place": "Times Square, New York City",
+   "region": "New York, United States",
+   "tags": [
+    "nyc",
+    "new york",
+    "times square",
+    "city",
+    "landmark"
+   ],
+   "url": "https://www.youtube.com/watch?v=ZxCeWQ3Lcig",
+   "kind": "youtube-live",
+   "provider": "EarthCam (YouTube)",
+   "terms_note": "Official channel stream with embedding enabled by the owner; plays inside the YouTube embedded player under the YouTube API Terms (no download, no recording).",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": false,
+   "terms_url": "https://www.youtube.com/t/terms"
+  },
+  {
+   "id": "times-square-crossroads",
+   "name": "Times Square Crossroads",
+   "place": "Times Square, New York City",
+   "region": "New York, United States",
+   "tags": [
+    "nyc",
+    "new york",
+    "times square",
+    "city",
+    "landmark"
+   ],
+   "url": "https://www.youtube.com/watch?v=KHy_n-EMWY8",
+   "kind": "youtube-live",
+   "provider": "EarthCam (YouTube)",
+   "terms_note": "Official channel stream with embedding enabled by the owner; plays inside the YouTube embedded player under the YouTube API Terms (no download, no recording).",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": false,
+   "terms_url": "https://www.youtube.com/t/terms"
+  },
+  {
+   "id": "lincoln-harbor-nyc",
+   "name": "Lincoln Harbor",
+   "place": "Weehawken, view of Manhattan skyline",
+   "region": "New York, United States",
+   "tags": [
+    "nyc",
+    "new york",
+    "manhattan",
+    "skyline",
+    "harbor",
+    "hudson"
+   ],
+   "url": "https://www.youtube.com/watch?v=sixP_dAJ8D4",
+   "kind": "youtube-live",
+   "provider": "EarthCam (YouTube)",
+   "terms_note": "Official channel stream with embedding enabled by the owner; plays inside the YouTube embedded player under the YouTube API Terms (no download, no recording).",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": false,
+   "terms_url": "https://www.youtube.com/t/terms"
+  },
+  {
+   "id": "washington-monument",
+   "name": "Washington Monument",
+   "place": "Washington, D.C.",
+   "region": "District of Columbia, United States",
+   "tags": [
+    "dc",
+    "washington",
+    "landmark",
+    "monument",
+    "city"
+   ],
+   "url": "https://www.youtube.com/watch?v=mG2gAWY_Guw",
+   "kind": "youtube-live",
+   "provider": "EarthCam (YouTube)",
+   "terms_note": "Official channel stream with embedding enabled by the owner; plays inside the YouTube embedded player under the YouTube API Terms (no download, no recording).",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": false,
+   "terms_url": "https://www.youtube.com/t/terms"
+  },
+  {
+   "id": "philadelphia",
+   "name": "Philadelphia skyline",
+   "place": "Philadelphia",
+   "region": "Pennsylvania, United States",
+   "tags": [
+    "philly",
+    "philadelphia",
+    "skyline",
+    "city"
+   ],
+   "url": "https://www.youtube.com/watch?v=P3sGke9M59o",
+   "kind": "youtube-live",
+   "provider": "EarthCam (YouTube)",
+   "terms_note": "Official channel stream with embedding enabled by the owner; plays inside the YouTube embedded player under the YouTube API Terms (no download, no recording).",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": false,
+   "terms_url": "https://www.youtube.com/t/terms"
+  },
+  {
+   "id": "new-orleans-street",
+   "name": "New Orleans street view",
+   "place": "New Orleans",
+   "region": "Louisiana, United States",
+   "tags": [
+    "new orleans",
+    "nola",
+    "street",
+    "city"
+   ],
+   "url": "https://www.youtube.com/watch?v=xqdukYhcGEU",
+   "kind": "youtube-live",
+   "provider": "EarthCam (YouTube)",
+   "terms_note": "Official channel stream with embedding enabled by the owner; plays inside the YouTube embedded player under the YouTube API Terms (no download, no recording).",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": false,
+   "terms_url": "https://www.youtube.com/t/terms"
+  },
+  {
+   "id": "cayman-islands",
+   "name": "Cayman Islands",
+   "place": "Grand Cayman",
+   "region": "Cayman Islands",
+   "tags": [
+    "beach",
+    "caribbean",
+    "cayman",
+    "ocean"
+   ],
+   "url": "https://www.youtube.com/watch?v=YeEMPcYCbgQ",
+   "kind": "youtube-live",
+   "provider": "EarthCam (YouTube)",
+   "terms_note": "Official channel stream with embedding enabled by the owner; plays inside the YouTube embedded player under the YouTube API Terms (no download, no recording).",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": false,
+   "terms_url": "https://www.youtube.com/t/terms"
+  },
+  {
+   "id": "mba-penguins",
+   "name": "African penguin cam",
+   "place": "Monterey Bay Aquarium",
+   "region": "California, United States",
+   "tags": [
+    "aquarium",
+    "wildlife",
+    "animals",
+    "penguin",
+    "birds"
+   ],
+   "url": "https://www.youtube.com/watch?v=QWGYS9IOqYc",
+   "kind": "youtube-live",
+   "provider": "Monterey Bay Aquarium (YouTube)",
+   "terms_note": "Official channel stream with embedding enabled by the owner; plays inside the YouTube embedded player under the YouTube API Terms (no download, no recording).",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": false,
+   "terms_url": "https://www.youtube.com/t/terms"
+  },
+  {
+   "id": "mba-coral-reef",
+   "name": "Coral reef cam",
+   "place": "Monterey Bay Aquarium",
+   "region": "California, United States",
+   "tags": [
+    "aquarium",
+    "wildlife",
+    "animals",
+    "coral",
+    "reef",
+    "fish"
+   ],
+   "url": "https://www.youtube.com/watch?v=1VBPxAkaNDU",
+   "kind": "youtube-live",
+   "provider": "Monterey Bay Aquarium (YouTube)",
+   "terms_note": "Official channel stream with embedding enabled by the owner; plays inside the YouTube embedded player under the YouTube API Terms (no download, no recording).",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": false,
+   "terms_url": "https://www.youtube.com/t/terms"
+  },
+  {
+   "id": "mba-jellies",
+   "name": "Jelly cam",
+   "place": "Monterey Bay Aquarium",
+   "region": "California, United States",
+   "tags": [
+    "aquarium",
+    "wildlife",
+    "animals",
+    "jelly",
+    "jellyfish"
+   ],
+   "url": "https://www.youtube.com/watch?v=eQ_foBERmzA",
+   "kind": "youtube-live",
+   "provider": "Monterey Bay Aquarium (YouTube)",
+   "terms_note": "Official channel stream with embedding enabled by the owner; plays inside the YouTube embedded player under the YouTube API Terms (no download, no recording).",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": false,
+   "terms_url": "https://www.youtube.com/t/terms"
+  },
+  {
+   "id": "mba-sea-otters",
+   "name": "Sea otter cam",
+   "place": "Monterey Bay Aquarium",
+   "region": "California, United States",
+   "tags": [
+    "aquarium",
+    "wildlife",
+    "animals",
+    "otter",
+    "sea otter"
+   ],
+   "url": "https://www.youtube.com/watch?v=abbR-Ttd-cA",
+   "kind": "youtube-live",
+   "provider": "Monterey Bay Aquarium (YouTube)",
+   "terms_note": "Official channel stream with embedding enabled by the owner; plays inside the YouTube embedded player under the YouTube API Terms (no download, no recording).",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": false,
+   "terms_url": "https://www.youtube.com/t/terms"
+  },
+  {
+   "id": "mba-kelp-forest",
+   "name": "Kelp forest cam",
+   "place": "Monterey Bay Aquarium",
+   "region": "California, United States",
+   "tags": [
+    "aquarium",
+    "wildlife",
+    "animals",
+    "kelp",
+    "fish"
+   ],
+   "url": "https://www.youtube.com/watch?v=w3LjpFhySTg",
+   "kind": "youtube-live",
+   "provider": "Monterey Bay Aquarium (YouTube)",
+   "terms_note": "Official channel stream with embedding enabled by the owner; plays inside the YouTube embedded player under the YouTube API Terms (no download, no recording).",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": false,
+   "terms_url": "https://www.youtube.com/t/terms"
+  },
+  {
+   "id": "mba-sharks",
+   "name": "Shark cam",
+   "place": "Monterey Bay Aquarium",
+   "region": "California, United States",
+   "tags": [
+    "aquarium",
+    "wildlife",
+    "animals",
+    "shark",
+    "sharks"
+   ],
+   "url": "https://www.youtube.com/watch?v=tEtg5Kg3voQ",
+   "kind": "youtube-live",
+   "provider": "Monterey Bay Aquarium (YouTube)",
+   "terms_note": "Official channel stream with embedding enabled by the owner; plays inside the YouTube embedded player under the YouTube API Terms (no download, no recording).",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": false,
+   "terms_url": "https://www.youtube.com/t/terms"
+  },
+  {
+   "id": "mba-open-sea",
+   "name": "Open sea cam",
+   "place": "Monterey Bay Aquarium",
+   "region": "California, United States",
+   "tags": [
+    "aquarium",
+    "wildlife",
+    "animals",
+    "tuna",
+    "open sea",
+    "fish"
+   ],
+   "url": "https://www.youtube.com/watch?v=n_GpVsz4nHU",
+   "kind": "youtube-live",
+   "provider": "Monterey Bay Aquarium (YouTube)",
+   "terms_note": "Official channel stream with embedding enabled by the owner; plays inside the YouTube embedded player under the YouTube API Terms (no download, no recording).",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": false,
+   "terms_url": "https://www.youtube.com/t/terms"
+  },
+  {
+   "id": "mba-monterey-bay",
+   "name": "Monterey Bay cam",
+   "place": "Monterey Bay Aquarium",
+   "region": "California, United States",
+   "tags": [
+    "aquarium",
+    "wildlife",
+    "animals",
+    "bay",
+    "ocean",
+    "harbor",
+    "monterey"
+   ],
+   "url": "https://www.youtube.com/watch?v=fVa6-zCBR7A",
+   "kind": "youtube-live",
+   "provider": "Monterey Bay Aquarium (YouTube)",
+   "terms_note": "Official channel stream with embedding enabled by the owner; plays inside the YouTube embedded player under the YouTube API Terms (no download, no recording).",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": false,
+   "terms_url": "https://www.youtube.com/t/terms"
+  },
+  {
+   "id": "usgs-hvo-v1cam",
+   "name": "Kilauea summit V1cam",
+   "place": "Kilauea summit, Hawaii Volcanoes National Park",
+   "region": "Hawaii, United States",
+   "tags": [
+    "volcano",
+    "usgs",
+    "kilauea",
+    "hawaii",
+    "webcam",
+    "crater",
+    "pan-tilt-zoom"
+   ],
+   "url": "https://volcanoes.usgs.gov/observatories/hvo/cams/V1cam/images/M.jpg",
+   "kind": "jpeg-snapshot",
+   "provider": "USGS Hawaiian Volcano Observatory",
+   "terms_note": "Pan-tilt-zoom camera on the northwest rim viewing west Halema'uma'u crater. USGS-authored webcam image, page states 'Sources/Usage: Public Domain'; credit 'U.S. Geological Survey'. Cameras can break and may not be repaired immediately.",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": true,
+   "terms_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits"
+  },
+  {
+   "id": "usgs-hvo-kwcam",
+   "name": "Kilauea summit KWcam",
+   "place": "Kilauea summit, Hawaii Volcanoes National Park",
+   "region": "Hawaii, United States",
+   "tags": [
+    "volcano",
+    "usgs",
+    "kilauea",
+    "hawaii",
+    "webcam",
+    "caldera",
+    "summit"
+   ],
+   "url": "https://volcanoes.usgs.gov/observatories/hvo/cams/KWcam/images/M.jpg",
+   "kind": "jpeg-snapshot",
+   "provider": "USGS Hawaiian Volcano Observatory",
+   "terms_note": "West rim looking southeast at Halema'uma'u and Kaluapele. USGS-authored webcam image, page states 'Sources/Usage: Public Domain'; credit 'U.S. Geological Survey'. Cameras can break and may not be repaired immediately.",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": true,
+   "terms_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits"
+  },
+  {
+   "id": "usgs-hvo-f1cam",
+   "name": "Kilauea summit F1cam (thermal)",
+   "place": "Kilauea summit, Hawaii Volcanoes National Park",
+   "region": "Hawaii, United States",
+   "tags": [
+    "volcano",
+    "usgs",
+    "kilauea",
+    "hawaii",
+    "webcam",
+    "thermal",
+    "caldera"
+   ],
+   "url": "https://volcanoes.usgs.gov/observatories/hvo/cams/F1cam/images/M.jpg",
+   "kind": "jpeg-snapshot",
+   "provider": "USGS Hawaiian Volcano Observatory",
+   "terms_note": "Thermal camera on the west rim looking southeast at Halema'uma'u. USGS-authored webcam image, page states 'Sources/Usage: Public Domain'; credit 'U.S. Geological Survey'. Cameras can break and may not be repaired immediately.",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": true,
+   "terms_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits"
+  },
+  {
+   "id": "usgs-hvo-b1cam",
+   "name": "Kilauea summit B1cam",
+   "place": "Kilauea summit, Hawaii Volcanoes National Park",
+   "region": "Hawaii, United States",
+   "tags": [
+    "volcano",
+    "usgs",
+    "kilauea",
+    "hawaii",
+    "webcam",
+    "caldera",
+    "summit"
+   ],
+   "url": "https://volcanoes.usgs.gov/observatories/hvo/cams/B1cam/images/M.jpg",
+   "kind": "jpeg-snapshot",
+   "provider": "USGS Hawaiian Volcano Observatory",
+   "terms_note": "East rim view of the down-dropped block and Halema'uma'u. USGS-authored webcam image, page states 'Sources/Usage: Public Domain'; credit 'U.S. Geological Survey'. Cameras can break and may not be repaired immediately.",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": true,
+   "terms_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits"
+  },
+  {
+   "id": "usgs-hvo-k2cam",
+   "name": "Kilauea summit K2cam",
+   "place": "Kilauea summit, Hawaii Volcanoes National Park",
+   "region": "Hawaii, United States",
+   "tags": [
+    "volcano",
+    "usgs",
+    "kilauea",
+    "hawaii",
+    "webcam",
+    "caldera",
+    "pan-tilt-zoom"
+   ],
+   "url": "https://volcanoes.usgs.gov/observatories/hvo/cams/K2cam/images/M.jpg",
+   "kind": "jpeg-snapshot",
+   "provider": "USGS Hawaiian Volcano Observatory",
+   "terms_note": "Pan-tilt-zoom camera on Uekahuna bluff viewing Kaluapele (Kilauea caldera). USGS-authored webcam image, page states 'Sources/Usage: Public Domain'; credit 'U.S. Geological Survey'. Cameras can break and may not be repaired immediately.",
+   "verified_on": "2026-11-20",
+   "analysis_allowed": true,
+   "terms_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits"
+  }
+ ]
+}

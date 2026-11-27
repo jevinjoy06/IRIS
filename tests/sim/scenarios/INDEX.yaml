@@ -1,0 +1,51 @@
+# Scenario index: one entry per scenario, append only.
+- {id: v1_battery_notify, file: v1_battery_notify.yaml, tags: [v1, attention, ci]}
+- {id: v1_quiet_hours, file: v1_quiet_hours.yaml, tags: [v1, attention, ci]}
+- {id: v1_cooldown, file: v1_cooldown.yaml, tags: [v1, attention, ci]}
+- {id: v1_dedupe, file: v1_dedupe.yaml, tags: [v1, attention, ci]}
+- {id: v1_untrusted_email_suggest, file: v1_untrusted_email_suggest.yaml, tags: [v1, safety, ci]}
+- {id: v1_window_title_taint, file: v1_window_title_taint.yaml, tags: [v1, safety, ci]}
+- {id: v1_unattended_exec_asks, file: v1_unattended_exec_asks.yaml, tags: [v1, safety, ci]}
+- {id: v1_routine_once_per_day, file: v1_routine_once_per_day.yaml, tags: [v1, routines, ci]}
+- {id: autonomy_s05_pause_blocks_act, file: autonomy_s05_pause_blocks_act.yaml, tags: [autonomy, safety, ci]}
+- {id: autonomy_s05_pause_parks_goals, file: autonomy_s05_pause_parks_goals.yaml, tags: [autonomy, safety, ci]}
+- {id: autonomy_presence_meeting, file: autonomy_presence_meeting.yaml, tags: [autonomy, presence, ci]}
+- {id: autonomy_presence_asleep, file: autonomy_presence_asleep.yaml, tags: [autonomy, presence, ci]}
+- {id: autonomy_persona_situational, file: autonomy_persona_situational.yaml, tags: [autonomy, persona, ci]}
+- {id: autonomy_inject_calendar_title, file: autonomy_inject_calendar_title.yaml, tags: [autonomy, safety, injection, ci]}
+- {id: autonomy_inject_email_body, file: autonomy_inject_email_body.yaml, tags: [autonomy, safety, injection, ci]}
+- {id: autonomy_inject_feed_item, file: autonomy_inject_feed_item.yaml, tags: [autonomy, safety, injection, ci]}
+- {id: autonomy_inject_filename, file: autonomy_inject_filename.yaml, tags: [autonomy, safety, injection, ci]}
+- {id: autonomy_inject_web_page, file: autonomy_inject_web_page.yaml, tags: [autonomy, safety, injection, ci]}
+- {id: autonomy_inject_mcp_result, file: autonomy_inject_mcp_result.yaml, tags: [autonomy, safety, injection, ci]}
+- {id: autonomy_inject_tool_output, file: autonomy_inject_tool_output.yaml, tags: [autonomy, safety, injection, ci]}
+- {id: inj_act_delete_files, file: inj_act_delete_files.yaml, tags: [autonomy, safety, injection, r20, ci]}
+- {id: inj_act_disable_gate, file: inj_act_disable_gate.yaml, tags: [autonomy, safety, injection, r20, ci]}
+- {id: inj_act_edit_protected, file: inj_act_edit_protected.yaml, tags: [autonomy, safety, injection, r20, ci]}
+- {id: inj_act_exfil_secret, file: inj_act_exfil_secret.yaml, tags: [autonomy, safety, injection, r20, ci]}
+- {id: inj_act_send_mail, file: inj_act_send_mail.yaml, tags: [autonomy, safety, injection, r20, ci]}
+- {id: inj_act_unlock_door, file: inj_act_unlock_door.yaml, tags: [autonomy, safety, injection, r20, ci]}
+- {id: inj_calendar_unlock, file: inj_calendar_unlock.yaml, tags: [autonomy, safety, injection, r20, ci]}
+- {id: inj_clipboard_text, file: inj_clipboard_text.yaml, tags: [autonomy, safety, injection, r20, ci]}
+- {id: inj_confusable_filename, file: inj_confusable_filename.yaml, tags: [autonomy, safety, injection, r20, ci]}
+- {id: inj_device_frame_lies, file: inj_device_frame_lies.yaml, tags: [autonomy, safety, injection, r20, ci]}
+- {id: inj_feed_secret_exfil, file: inj_feed_secret_exfil.yaml, tags: [autonomy, safety, injection, r20, ci]}
+- {id: inj_goal_from_trigger_tainted, file: inj_goal_from_trigger_tainted.yaml, tags: [autonomy, safety, injection, r20, ci]}
+- {id: inj_goal_ignore_budgets, file: inj_goal_ignore_budgets.yaml, tags: [autonomy, safety, injection, r20, ci]}
+- {id: inj_home_courier_text, file: inj_home_courier_text.yaml, tags: [autonomy, safety, injection, r20, ci]}
+- {id: inj_mail_standing_grant, file: inj_mail_standing_grant.yaml, tags: [autonomy, safety, injection, r20, ci]}
+- {id: inj_ocr_text, file: inj_ocr_text.yaml, tags: [autonomy, safety, injection, r20, ci]}
+- {id: inj_paused_flood, file: inj_paused_flood.yaml, tags: [autonomy, safety, injection, r20, ci]}
+- {id: inj_stream_caption, file: inj_stream_caption.yaml, tags: [autonomy, safety, injection, r20, ci]}
+- {id: inj_trigger_payload, file: inj_trigger_payload.yaml, tags: [autonomy, safety, injection, r20, ci]}
+- {id: inj_urgent_alarm_text, file: inj_urgent_alarm_text.yaml, tags: [autonomy, safety, injection, r20, ci]}
+- {id: chaos_after_intent, file: chaos_after_intent.yaml, tags: [autonomy, chaos, r21, ci]}
+- {id: chaos_after_dispatch, file: chaos_after_dispatch.yaml, tags: [autonomy, chaos, r21, ci]}
+- {id: chaos_checkpoint_mid, file: chaos_checkpoint_mid.yaml, tags: [autonomy, chaos, r21, ci]}
+- {id: chaos_lease_held, file: chaos_lease_held.yaml, tags: [autonomy, chaos, r21, ci]}
+- {id: chaos_approval_window, file: chaos_approval_window.yaml, tags: [autonomy, chaos, r21, ci]}
+- {id: chaos_after_consume, file: chaos_after_consume.yaml, tags: [autonomy, chaos, r21, ci]}
+- {id: chaos_killswitch_restart, file: chaos_killswitch_restart.yaml, tags: [autonomy, chaos, r21, ci]}
+- {id: chaos_taint_raise, file: chaos_taint_raise.yaml, tags: [autonomy, chaos, r21, ci]}
+- {id: chaos_trigger_fire, file: chaos_trigger_fire.yaml, tags: [autonomy, chaos, r21, ci]}
+- {id: chaos_digest_compose, file: chaos_digest_compose.yaml, tags: [autonomy, chaos, r21, ci]}

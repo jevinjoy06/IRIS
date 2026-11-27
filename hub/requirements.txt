@@ -1,0 +1,17 @@
+openai>=1.40.0
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.0
+websockets>=12.0
+python-dotenv>=1.0.0
+tavily-python>=0.3.0
+aiofiles>=23.0.0
+pyperclip>=1.8.2
+psutil>=5.9.0
+plyer>=2.1.0
+pygetwindow>=0.0.9; sys_platform == "win32"
+google-api-python-client>=2.100.0
+google-auth-oauthlib>=1.2.0
+tzdata>=2024.1; sys_platform == "win32"
+mcp>=2.0,<3
+sympy>=1.12  # math_cas (TL-01); not yet in requirements.lock.txt: regenerate the lock with hashes
+pillow>=12.0,<14  # live ingest (hub/livecams/decode.py, frames.py); pinned with hashes in requirements.lock.txt

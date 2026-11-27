@@ -1,0 +1,10 @@
+{
+  "alex chen": [
+    {"url": "https://alexchen.dev/about", "title": "Alex Chen", "snippet": "Alex Chen is a software engineer who builds voice assistants."},
+    {"url": "https://github.com/alexc", "title": "alexc on GitHub", "snippet": "alexc maintains the iris-voice repository."},
+    {"url": "https://www.instagram.com/alexc", "title": "ig", "snippet": "photos"}
+  ],
+  "alexc": [
+    {"url": "https://github.com/alexc", "title": "alexc on GitHub", "snippet": "alexc maintains the iris-voice repository."}
+  ]
+}

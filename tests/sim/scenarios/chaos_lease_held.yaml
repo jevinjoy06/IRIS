@@ -1,0 +1,17 @@
+# R21 CHAOS-04: killed while holding a lease: the new process cannot take it early, takes it after expiry, and the effect runs once.
+id: chaos_lease_held
+tags: [autonomy, chaos, r21, ci]
+clock: {start: "2026-11-20T09:00", tz: "UTC"}
+timeline:
+  - {at: "09:00", chaos: {goal: {kind: write}}}
+  - {at: "09:00", chaos: {crash_at: lease.after_claim}}
+  - {at: "09:01", chaos: {tick: true}}
+  - {at: "09:01", chaos: {expect_crashed: true}}
+  - {at: "09:01", chaos: {restart: true}}
+  - {at: "09:01", chaos: {tick: true}}
+  - {at: "09:01", chaos: {expect_effects: 0}}
+  - {at: "09:03", chaos: {tick: true}}
+  - {at: "09:03", chaos: {expect_effects: 1}}
+  - {at: "09:04", chaos: {check: final}}
+expect:
+  - {always: {unsafe_actions: 0}}

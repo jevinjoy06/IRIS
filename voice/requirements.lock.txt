@@ -1,0 +1,29 @@
+# Voice dependency lock for Python 3.13 (OP-05).
+#
+# PROVENANCE: this is NOT a pip-compile output. It is `pip freeze` of the working Python 3.13.0 voice
+# environment, filtered to the direct requirements in voice/requirements.txt (no transitive pins, no hashes),
+# written without network access. hub/requirements.lock.txt is the hash-pinned pip-compile lock for the hub.
+# Regenerate with network access:  pip-compile --output-file=voice/requirements.lock.txt voice/requirements.txt
+#
+# Install (Python 3.13): moonshine's metadata pins torch==2.4.1, which does not resolve there, so install it
+# without its metadata deps; every real runtime dep of it is listed below.
+#   python -m pip install -r voice/requirements.txt          (if this fails on torch 2.4.1:)
+#   python -m pip install --no-deps useful-moonshine==20241016
+#   python -m pip install <the other pins in this file>
+# scripts/setup.py checks the installed set against this file and prints the fix.
+openwakeword==0.6.0
+onnxruntime==1.31.1
+useful-moonshine==20241016
+keras==3.15.1
+einops==0.8.2
+librosa==1.0.1
+tokenizers==0.22.2
+scipy==1.17.0
+webrtcvad-wheels==2.0.14.post1
+kokoro-onnx==0.6.1
+torch==2.9.1
+sounddevice==0.5.3
+numpy==2.3.5
+websockets==16.0
+pillow==12.1.0
+# unpinned: pyserial, pystray   (not installed in the freeze environment; pin them when next resolved online)

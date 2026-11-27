@@ -1,0 +1,40 @@
+{
+  "name": "read-later",
+  "title": "Read later",
+  "description": "Fetch a page to check it is readable and save it as a bookmark.",
+  "phrases": [
+    "read later",
+    "save for later"
+  ],
+  "slots": {
+    "url": {
+      "type": "text",
+      "label": "Page address"
+    }
+  },
+  "steps": [
+    {
+      "tool": "web_fetch",
+      "args": {
+        "url": "{url}",
+        "max_chars": 3000
+      }
+    },
+    {
+      "tool": "bookmark_save",
+      "args": {
+        "url": "{url}",
+        "note": "Saved with read later"
+      }
+    }
+  ],
+  "snippet": "For read later, tell the owner in one line what the page is about and that it is saved.",
+  "permissions": {
+    "domains": [
+      "web",
+      "device"
+    ],
+    "paths": [],
+    "egress": "cloud"
+  }
+}

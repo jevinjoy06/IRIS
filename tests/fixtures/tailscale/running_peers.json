@@ -1,0 +1,64 @@
+{
+  "Version": "1.78.0",
+  "BackendState": "Running",
+  "TailscaleIPs": [
+    "100.101.102.103"
+  ],
+  "Self": {
+    "ID": "n1",
+    "UserID": 1001,
+    "HostName": "DESKTOP-OWNER",
+    "DNSName": "desktop-owner.tail1234.ts.net.",
+    "TailscaleIPs": [
+      "100.101.102.103",
+      "fd7a:115c:a1e0::1"
+    ],
+    "Online": true
+  },
+  "Peer": {
+    "nodekey:aa": {
+      "HostName": "LAPTOP-OWNER",
+      "DNSName": "laptop-owner.tail1234.ts.net.",
+      "UserID": 1001,
+      "Online": true,
+      "TailscaleIPs": [
+        "100.101.102.110",
+        "fd7a:115c:a1e0::110"
+      ],
+      "LastSeen": "2026-11-20T08:00:00Z"
+    },
+    "nodekey:bb": {
+      "HostName": "HUB-OWNER",
+      "DNSName": "hub-owner.tail1234.ts.net.",
+      "UserID": 1001,
+      "Online": true,
+      "TailscaleIPs": [
+        "100.101.102.120",
+        "fd7a:115c:a1e0::120"
+      ],
+      "LastSeen": "2026-11-20T08:00:00Z"
+    },
+    "nodekey:cc": {
+      "HostName": "FRIEND-PC",
+      "DNSName": "friend-pc.tail1234.ts.net.",
+      "UserID": 2002,
+      "Online": true,
+      "TailscaleIPs": [
+        "100.101.102.130",
+        "fd7a:115c:a1e0::130"
+      ],
+      "LastSeen": "2026-11-20T08:00:00Z"
+    },
+    "nodekey:dd": {
+      "HostName": "OLD-PC",
+      "DNSName": "old-pc.tail1234.ts.net.",
+      "UserID": 1001,
+      "Online": false,
+      "TailscaleIPs": [
+        "100.101.102.140",
+        "fd7a:115c:a1e0::140"
+      ],
+      "LastSeen": "2026-11-20T06:00:00Z"
+    }
+  }
+}

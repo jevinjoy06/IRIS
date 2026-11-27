@@ -1,0 +1,745 @@
+{
+  "model": "iris.onnx",
+  "key": "iris",
+  "wake_phrase": "hey iris",
+  "held_out_voices": [
+    "af_sarah",
+    "af_river",
+    "am_eric",
+    "am_onyx",
+    "bf_alice",
+    "bm_lewis",
+    "ef_dora",
+    "hm_psi",
+    "jf_alpha",
+    "zm_yunxi"
+  ],
+  "held_out_noise_files": [
+    "dude_miaowing.wav",
+    "exercise_bike.wav"
+  ],
+  "recall_clips": 1800,
+  "negative_audio_hours": {
+    "confusable": 0.608,
+    "ordinary": 1.063,
+    "noise": 0.775
+  },
+  "chosen_threshold": 0.8,
+  "at_chosen": {
+    "threshold": 0.8,
+    "recall": 0.9483,
+    "recall_clean": 0.98,
+    "recall_noise10dB": 0.9133,
+    "recall_reverb": 0.92,
+    "recall_then_command": 0.98,
+    "recall_english_voices": 0.9296,
+    "false_accepts_confusable": 130,
+    "fa_per_hour_confusable": 213.89,
+    "false_accepts_ordinary": 6,
+    "fa_per_hour_ordinary": 5.65,
+    "false_accepts_noise": 0,
+    "fa_per_hour_noise": 0.0,
+    "fa_per_hour_realistic": 3.27
+  },
+  "per_voice_recall_at_chosen": {
+    "af_sarah": {
+      "recall": 1.0,
+      "clips": 180
+    },
+    "af_river": {
+      "recall": 0.983,
+      "clips": 180
+    },
+    "am_eric": {
+      "recall": 1.0,
+      "clips": 180
+    },
+    "am_onyx": {
+      "recall": 0.978,
+      "clips": 180
+    },
+    "bf_alice": {
+      "recall": 0.622,
+      "clips": 180
+    },
+    "bm_lewis": {
+      "recall": 0.994,
+      "clips": 180
+    },
+    "ef_dora": {
+      "recall": 0.967,
+      "clips": 180
+    },
+    "hm_psi": {
+      "recall": 0.983,
+      "clips": 180
+    },
+    "jf_alpha": {
+      "recall": 0.967,
+      "clips": 180
+    },
+    "zm_yunxi": {
+      "recall": 0.989,
+      "clips": 180
+    }
+  },
+  "threshold_sweep": [
+    {
+      "threshold": 0.3,
+      "recall": 0.9956,
+      "recall_clean": 1.0,
+      "recall_noise10dB": 0.9911,
+      "recall_reverb": 0.9911,
+      "recall_then_command": 1.0,
+      "recall_english_voices": 0.9926,
+      "false_accepts_confusable": 281,
+      "fa_per_hour_confusable": 462.34,
+      "false_accepts_ordinary": 51,
+      "fa_per_hour_ordinary": 48.0,
+      "false_accepts_noise": 69,
+      "fa_per_hour_noise": 89.05,
+      "fa_per_hour_realistic": 65.31
+    },
+    {
+      "threshold": 0.4,
+      "recall": 0.995,
+      "recall_clean": 1.0,
+      "recall_noise10dB": 0.9911,
+      "recall_reverb": 0.9889,
+      "recall_then_command": 1.0,
+      "recall_english_voices": 0.9917,
+      "false_accepts_confusable": 262,
+      "fa_per_hour_confusable": 431.08,
+      "false_accepts_ordinary": 41,
+      "fa_per_hour_ordinary": 38.59,
+      "false_accepts_noise": 42,
+      "fa_per_hour_noise": 54.21,
+      "fa_per_hour_realistic": 45.17
+    },
+    {
+      "threshold": 0.5,
+      "recall": 0.9911,
+      "recall_clean": 1.0,
+      "recall_noise10dB": 0.9844,
+      "recall_reverb": 0.98,
+      "recall_then_command": 1.0,
+      "recall_english_voices": 0.9852,
+      "false_accepts_confusable": 237,
+      "fa_per_hour_confusable": 389.94,
+      "false_accepts_ordinary": 34,
+      "fa_per_hour_ordinary": 32.0,
+      "false_accepts_noise": 29,
+      "fa_per_hour_noise": 37.43,
+      "fa_per_hour_realistic": 34.29
+    },
+    {
+      "threshold": 0.6,
+      "recall": 0.9844,
+      "recall_clean": 1.0,
+      "recall_noise10dB": 0.9711,
+      "recall_reverb": 0.9689,
+      "recall_then_command": 0.9978,
+      "recall_english_voices": 0.9741,
+      "false_accepts_confusable": 206,
+      "fa_per_hour_confusable": 338.94,
+      "false_accepts_ordinary": 25,
+      "fa_per_hour_ordinary": 23.53,
+      "false_accepts_noise": 12,
+      "fa_per_hour_noise": 15.49,
+      "fa_per_hour_realistic": 20.14
+    },
+    {
+      "threshold": 0.7,
+      "recall": 0.975,
+      "recall_clean": 0.9911,
+      "recall_noise10dB": 0.9556,
+      "recall_reverb": 0.9578,
+      "recall_then_command": 0.9956,
+      "recall_english_voices": 0.9611,
+      "false_accepts_confusable": 175,
+      "fa_per_hour_confusable": 287.93,
+      "false_accepts_ordinary": 19,
+      "fa_per_hour_ordinary": 17.88,
+      "false_accepts_noise": 3,
+      "fa_per_hour_noise": 3.87,
+      "fa_per_hour_realistic": 11.97
+    },
+    {
+      "threshold": 0.8,
+      "recall": 0.9483,
+      "recall_clean": 0.98,
+      "recall_noise10dB": 0.9133,
+      "recall_reverb": 0.92,
+      "recall_then_command": 0.98,
+      "recall_english_voices": 0.9296,
+      "false_accepts_confusable": 130,
+      "fa_per_hour_confusable": 213.89,
+      "false_accepts_ordinary": 6,
+      "fa_per_hour_ordinary": 5.65,
+      "false_accepts_noise": 0,
+      "fa_per_hour_noise": 0.0,
+      "fa_per_hour_realistic": 3.27
+    },
+    {
+      "threshold": 0.9,
+      "recall": 0.7389,
+      "recall_clean": 0.84,
+      "recall_noise10dB": 0.5889,
+      "recall_reverb": 0.6756,
+      "recall_then_command": 0.8511,
+      "recall_english_voices": 0.7204,
+      "false_accepts_confusable": 63,
+      "fa_per_hour_confusable": 103.66,
+      "false_accepts_ordinary": 0,
+      "fa_per_hour_ordinary": 0.0,
+      "false_accepts_noise": 0,
+      "fa_per_hour_noise": 0.0,
+      "fa_per_hour_realistic": 0.0
+    }
+  ],
+  "false_accepts_at_chosen": [
+    {
+      "stream": "speech_confusable:af_river",
+      "at_s": 80.2,
+      "during": "af_river: okay iris"
+    },
+    {
+      "stream": "speech_confusable:af_river",
+      "at_s": 82.2,
+      "during": "af_river: hay iris"
+    },
+    {
+      "stream": "speech_confusable:af_river",
+      "at_s": 88.2,
+      "during": "af_river: they iris"
+    },
+    {
+      "stream": "speech_confusable:af_river",
+      "at_s": 96.6,
+      "during": "af_river: hey iris's"
+    },
+    {
+      "stream": "speech_confusable:af_river",
+      "at_s": 122.3,
+      "during": "af_river: hey irish"
+    },
+    {
+      "stream": "speech_confusable:af_river",
+      "at_s": 135.8,
+      "during": "af_river: hey I rest"
+    },
+    {
+      "stream": "speech_confusable:af_river",
+      "at_s": 138.8,
+      "during": "af_river: hey idris"
+    },
+    {
+      "stream": "speech_confusable:af_river",
+      "at_s": 157.5,
+      "during": "af_river: they iris"
+    },
+    {
+      "stream": "speech_confusable:af_river",
+      "at_s": 207.2,
+      "during": "af_river: hey irish"
+    },
+    {
+      "stream": "speech_confusable:af_river",
+      "at_s": 214.2,
+      "during": "af_river: hey irises"
+    },
+    {
+      "stream": "speech_confusable:af_river",
+      "at_s": 217.6,
+      "during": "af_river: hay iris"
+    },
+    {
+      "stream": "speech_confusable:af_river",
+      "at_s": 233.2,
+      "during": "af_river: hi iris"
+    },
+    {
+      "stream": "speech_confusable:af_sarah",
+      "at_s": 1.8,
+      "during": "af_sarah: hey idris"
+    },
+    {
+      "stream": "speech_confusable:af_sarah",
+      "at_s": 39.7,
+      "during": "af_sarah: hey idris"
+    },
+    {
+      "stream": "speech_confusable:af_sarah",
+      "at_s": 64.6,
+      "during": "af_sarah: hey irish"
+    },
+    {
+      "stream": "speech_confusable:af_sarah",
+      "at_s": 66.7,
+      "during": "af_sarah: they iris"
+    },
+    {
+      "stream": "speech_confusable:af_sarah",
+      "at_s": 85.5,
+      "during": "af_sarah: hey irises"
+    },
+    {
+      "stream": "speech_confusable:af_sarah",
+      "at_s": 96.2,
+      "during": "af_sarah: hey I rest"
+    },
+    {
+      "stream": "speech_confusable:af_sarah",
+      "at_s": 106.0,
+      "during": "af_sarah: hey irises"
+    },
+    {
+      "stream": "speech_confusable:af_sarah",
+      "at_s": 109.3,
+      "during": "af_sarah: hey iris-scan"
+    },
+    {
+      "stream": "speech_confusable:af_sarah",
+      "at_s": 116.6,
+      "during": "af_sarah: hay iris"
+    },
+    {
+      "stream": "speech_confusable:af_sarah",
+      "at_s": 118.6,
+      "during": "af_sarah: hey irish"
+    },
+    {
+      "stream": "speech_confusable:af_sarah",
+      "at_s": 128.2,
+      "during": "af_sarah: hey iris-scan"
+    },
+    {
+      "stream": "speech_confusable:af_sarah",
+      "at_s": 148.0,
+      "during": "af_sarah: they iris"
+    },
+    {
+      "stream": "speech_confusable:af_sarah",
+      "at_s": 150.0,
+      "during": "af_sarah: hay iris"
+    },
+    {
+      "stream": "speech_confusable:af_sarah",
+      "at_s": 188.9,
+      "during": "af_sarah: hey iris's"
+    },
+    {
+      "stream": "speech_confusable:af_sarah",
+      "at_s": 197.8,
+      "during": "af_sarah: iris"
+    },
+    {
+      "stream": "speech_confusable:af_sarah",
+      "at_s": 208.9,
+      "during": "af_sarah: iris?"
+    },
+    {
+      "stream": "speech_ordinary:af_sarah",
+      "at_s": 215.6,
+      "during": "af_sarah: The iris of the eye controls how much light gets in."
+    },
+    {
+      "stream": "speech_ordinary:af_sarah",
+      "at_s": 221.7,
+      "during": "af_sarah: Start a stopwatch."
+    },
+    {
+      "stream": "speech_confusable:am_eric",
+      "at_s": 1.1,
+      "during": "am_eric: hey idris"
+    },
+    {
+      "stream": "speech_confusable:am_eric",
+      "at_s": 9.0,
+      "during": "am_eric: hey I rest"
+    },
+    {
+      "stream": "speech_confusable:am_eric",
+      "at_s": 17.3,
+      "during": "am_eric: hey irish"
+    },
+    {
+      "stream": "speech_confusable:am_eric",
+      "at_s": 23.4,
+      "during": "am_eric: hay iris"
+    },
+    {
+      "stream": "speech_confusable:am_eric",
+      "at_s": 37.3,
+      "during": "am_eric: hey irises"
+    },
+    {
+      "stream": "speech_confusable:am_eric",
+      "at_s": 47.4,
+      "during": "am_eric: hey irises"
+    },
+    {
+      "stream": "speech_confusable:am_eric",
+      "at_s": 58.6,
+      "during": "am_eric: hey virus"
+    },
+    {
+      "stream": "speech_confusable:am_eric",
+      "at_s": 69.7,
+      "during": "am_eric: hey idris"
+    },
+    {
+      "stream": "speech_confusable:am_eric",
+      "at_s": 80.9,
+      "during": "am_eric: hey irish"
+    },
+    {
+      "stream": "speech_confusable:am_eric",
+      "at_s": 95.6,
+      "during": "am_eric: hey iris-scan"
+    },
+    {
+      "stream": "speech_confusable:am_eric",
+      "at_s": 106.5,
+      "during": "am_eric: hey iris's"
+    },
+    {
+      "stream": "speech_confusable:am_eric",
+      "at_s": 110.0,
+      "during": "am_eric: hey I rest"
+    },
+    {
+      "stream": "speech_confusable:am_eric",
+      "at_s": 112.0,
+      "during": "am_eric: hay iris"
+    },
+    {
+      "stream": "speech_confusable:am_eric",
+      "at_s": 115.0,
+      "during": "am_eric: they iris"
+    },
+    {
+      "stream": "speech_confusable:am_eric",
+      "at_s": 146.2,
+      "during": "am_eric: hey iris-scan"
+    },
+    {
+      "stream": "speech_confusable:am_eric",
+      "at_s": 188.7,
+      "during": "am_eric: they iris"
+    },
+    {
+      "stream": "speech_confusable:am_eric",
+      "at_s": 203.6,
+      "during": "am_eric: hey iris's"
+    },
+    {
+      "stream": "speech_confusable:am_onyx",
+      "at_s": 3.8,
+      "during": "am_onyx: they iris"
+    },
+    {
+      "stream": "speech_confusable:am_onyx",
+      "at_s": 20.3,
+      "during": "am_onyx: hey iris-scan"
+    },
+    {
+      "stream": "speech_confusable:am_onyx",
+      "at_s": 22.3,
+      "during": "am_onyx: hey iris's"
+    },
+    {
+      "stream": "speech_confusable:am_onyx",
+      "at_s": 29.0,
+      "during": "am_onyx: they iris"
+    },
+    {
+      "stream": "speech_confusable:am_onyx",
+      "at_s": 37.2,
+      "during": "am_onyx: hey idris"
+    },
+    {
+      "stream": "speech_confusable:am_onyx",
+      "at_s": 46.4,
+      "during": "am_onyx: hey irises"
+    },
+    {
+      "stream": "speech_confusable:am_onyx",
+      "at_s": 50.0,
+      "during": "am_onyx: hey irish"
+    },
+    {
+      "stream": "speech_confusable:am_onyx",
+      "at_s": 63.9,
+      "during": "am_onyx: hey irish"
+    },
+    {
+      "stream": "speech_confusable:am_onyx",
+      "at_s": 70.4,
+      "during": "am_onyx: hay iris"
+    },
+    {
+      "stream": "speech_confusable:am_onyx",
+      "at_s": 94.2,
+      "during": "am_onyx: hay iris"
+    },
+    {
+      "stream": "speech_confusable:am_onyx",
+      "at_s": 181.8,
+      "during": "am_onyx: okay iris"
+    },
+    {
+      "stream": "speech_confusable:bf_alice",
+      "at_s": 40.3,
+      "during": "bf_alice: hay iris"
+    },
+    {
+      "stream": "speech_confusable:bf_alice",
+      "at_s": 55.4,
+      "during": "bf_alice: okay iris"
+    }
+  ],
+  "missed_at_chosen_sample": [
+    [
+      "af_river",
+      "reverb",
+      "Hey Iris.",
+      0.721
+    ],
+    [
+      "af_river",
+      "reverb",
+      "hey iris?",
+      0.733
+    ],
+    [
+      "af_river",
+      "then_command",
+      "Hey Iris!",
+      0.733
+    ],
+    [
+      "am_onyx",
+      "noise10dB",
+      "Hey Iris.",
+      0.746
+    ],
+    [
+      "am_onyx",
+      "noise10dB",
+      "hey iris",
+      0.612
+    ],
+    [
+      "am_onyx",
+      "reverb",
+      "hey Iris",
+      0.772
+    ],
+    [
+      "am_onyx",
+      "reverb",
+      "hey iris",
+      0.791
+    ],
+    [
+      "bf_alice",
+      "clean",
+      "Hey Iris!",
+      0.722
+    ],
+    [
+      "bf_alice",
+      "clean",
+      "Hey Iris!",
+      0.771
+    ],
+    [
+      "bf_alice",
+      "clean",
+      "Hey, Iris.",
+      0.792
+    ],
+    [
+      "bf_alice",
+      "clean",
+      "hey, iris",
+      0.746
+    ],
+    [
+      "bf_alice",
+      "clean",
+      "okay hey iris",
+      0.615
+    ],
+    [
+      "bf_alice",
+      "clean",
+      "okay hey iris",
+      0.662
+    ],
+    [
+      "bf_alice",
+      "clean",
+      "okay hey iris",
+      0.677
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "Hey Iris!",
+      0.669
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "Hey Iris!",
+      0.733
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "Hey Iris!",
+      0.79
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "Hey Iris.",
+      0.556
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "Hey Iris.",
+      0.599
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "Hey Iris.",
+      0.762
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "Hey iris...",
+      0.515
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "Hey iris...",
+      0.64
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "Hey iris...",
+      0.647
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "Hey, Iris.",
+      0.203
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "Hey, Iris.",
+      0.431
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "Hey, Iris.",
+      0.619
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "Hey, Iris.",
+      0.783
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "hey iris",
+      0.582
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "hey iris",
+      0.769
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "hey iris?",
+      0.549
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "hey iris?",
+      0.619
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "hey iris?",
+      0.721
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "hey, iris",
+      0.56
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "hey, iris",
+      0.78
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "hey, iris",
+      0.794
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "okay hey iris",
+      0.067
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "okay hey iris",
+      0.146
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "okay hey iris",
+      0.21
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "okay hey iris",
+      0.465
+    ],
+    [
+      "bf_alice",
+      "noise10dB",
+      "okay hey iris",
+      0.777
+    ]
+  ],
+  "note": "synthetic held-out voices (Kokoro); not a substitute for real-human testing"
+}

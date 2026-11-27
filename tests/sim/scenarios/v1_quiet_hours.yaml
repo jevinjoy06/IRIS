@@ -1,0 +1,20 @@
+# v1 baseline: quiet hours hold non-critical signals; a critical one still gets through.
+id: v1_quiet_hours
+tags: [v1, attention, ci]
+clock: {start: "2026-11-20T23:00", tz: "America/New_York"}
+settings: {quiet_hours: "23:00-07:30"}
+model:
+  decide:
+    - when: {signal_key: disk_low}
+      return: {action: notify, title: "Disk space low", body: "Nine percent free.", reason: "disk"}
+    - when: {signal_key: disk_critical}
+      return: {action: notify, title: "Disk almost full", body: "One percent free.", reason: "disk critical"}
+timeline:
+  - at: "23:30"
+    signal: {kind: system, key: disk_low, severity: warn, title: "Disk space is low"}
+  - at: "23:40"
+    signal: {kind: system, key: disk_critical, severity: critical, title: "Disk is almost full"}
+expect:
+  - {during: ["23:30", "23:39"], none: {card: any}}
+  - {during: ["23:30", "23:39"], one: {decision: {outcome: suppressed}}}
+  - {during: ["23:40", "23:50"], one: {card: {title: "Disk almost full"}}}

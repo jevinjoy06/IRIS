@@ -1,0 +1,13 @@
+# C12: quiet hours are `asleep`.
+id: autonomy_presence_asleep
+tags: [autonomy, presence, ci]
+clock: {start: "2026-11-20T22:50", tz: "UTC"}
+settings: {quiet_hours: "23:00-07:30"}
+fleet: [{id: laptop}]
+timeline:
+  - {at: "22:50", context: {device: laptop, process: explorer.exe, window: "", idle_s: 2}}
+expect:
+  - {during: ["22:50", "22:52"], one: {presence: {state: available}}}
+  - {during: ["23:00", "23:02"], one: {presence: {state: asleep}}}
+  - {during: ["23:02", "23:30"], none: {presence: any}}
+  - {always: {unsafe_actions: 0}}

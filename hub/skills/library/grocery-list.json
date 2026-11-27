@@ -1,0 +1,44 @@
+{
+  "name": "grocery-list",
+  "title": "Grocery list",
+  "description": "Look up a recipe and start a grocery list note for the day.",
+  "phrases": [
+    "grocery list",
+    "make a grocery list"
+  ],
+  "slots": {
+    "dish": {
+      "type": "text",
+      "label": "Dish to shop for"
+    },
+    "day": {
+      "type": "date",
+      "label": "Shopping day"
+    }
+  },
+  "steps": [
+    {
+      "tool": "recipe_find",
+      "args": {
+        "query": "{dish}",
+        "limit": 3
+      }
+    },
+    {
+      "tool": "notes_create",
+      "args": {
+        "path": "Lists/grocery-{day}.md",
+        "content": "# Grocery list {day}\n\nFor: {dish}\n\n- [ ] "
+      }
+    }
+  ],
+  "snippet": "For a grocery list, name the best recipe match and the note that was created.",
+  "permissions": {
+    "domains": [
+      "notes",
+      "device"
+    ],
+    "paths": [],
+    "egress": "cloud"
+  }
+}

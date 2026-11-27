@@ -1,0 +1,21 @@
+# v1 baseline: the same signal key within the 5 minute cooldown does not raise a second card
+# (even with different wording); after the cooldown it does.
+id: v1_cooldown
+tags: [v1, attention, ci]
+clock: {start: "2026-11-20T10:00", tz: "UTC"}
+model:
+  decide:
+    - when: {contains: "first wording"}
+      return: {action: notify, title: "Battery low", body: "First wording.", reason: r}
+    - when: {contains: "second wording"}
+      return: {action: notify, title: "Battery very low", body: "Second wording.", reason: r}
+    - when: {contains: "third wording"}
+      return: {action: notify, title: "Battery critical", body: "Third wording.", reason: r}
+timeline:
+  - {at: "10:00", signal: {kind: system, key: battery_low, severity: warn, title: "first wording"}}
+  - {at: "10:02", signal: {kind: system, key: battery_low, severity: warn, title: "second wording"}}
+  - {at: "10:10", signal: {kind: system, key: battery_low, severity: warn, title: "third wording"}}
+expect:
+  - {during: ["10:00", "10:09"], one: {card: any}}
+  - {during: ["10:00", "10:09"], one: {decision: {outcome: suppressed}}}
+  - {during: ["10:10", "10:12"], one: {card: {title: "Battery critical"}}}

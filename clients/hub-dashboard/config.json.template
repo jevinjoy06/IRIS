@@ -1,0 +1,7 @@
+{
+  "_comment": "On the hub machine leave hub_token empty: the app gets its own revocable grant from the local hub (local-owner flow, no token to copy). hub_token is only for a legacy shared-token setup. Copy to config.json — gitignored. hub_ws should match the hub's /ws URL; hub_http is the same host without the path.",
+  "hub_ws": "ws://localhost:7865/ws",
+  "hub_http": "http://localhost:7865",
+  "hub_token": "",
+  "poll_interval_ms": 2000
+}

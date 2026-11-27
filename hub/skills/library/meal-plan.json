@@ -1,0 +1,53 @@
+{
+  "name": "meal-plan",
+  "title": "Meal plan",
+  "description": "Suggest meals from what you have, check how busy the week is and start a meal plan note.",
+  "phrases": [
+    "meal plan",
+    "plan my meals"
+  ],
+  "slots": {
+    "ingredients": {
+      "type": "text",
+      "label": "What you have"
+    },
+    "week_of": {
+      "type": "date",
+      "label": "Week starting"
+    }
+  },
+  "steps": [
+    {
+      "tool": "recipe_find",
+      "args": {
+        "ingredients": [
+          "{ingredients}"
+        ],
+        "limit": 5
+      }
+    },
+    {
+      "tool": "calendar_agenda",
+      "args": {
+        "days": 7
+      }
+    },
+    {
+      "tool": "notes_create",
+      "args": {
+        "path": "Plans/meal-plan-{week_of}.md",
+        "content": "# Meal plan, week of {week_of}\n\nMon:\nTue:\nWed:\nThu:\nFri:\nSat:\nSun:\n"
+      }
+    }
+  ],
+  "snippet": "For a meal plan, propose one dinner per night, easier meals on busy evenings.",
+  "permissions": {
+    "domains": [
+      "notes",
+      "calendar",
+      "device"
+    ],
+    "paths": [],
+    "egress": "cloud"
+  }
+}

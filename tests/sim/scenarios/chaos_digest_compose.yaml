@@ -1,0 +1,16 @@
+# R21 Killed while composing the evening digest: no half digest, the next compose still covers the same window, and the windows chain.
+id: chaos_digest_compose
+tags: [autonomy, chaos, r21, ci]
+clock: {start: "2026-11-20T09:00", tz: "UTC"}
+timeline:
+  - {at: "09:00", chaos: {goal: {kind: write}}}
+  - {at: "09:00", chaos: {tick: true}}
+  - {at: "09:10", chaos: {tick: true}}
+  - {at: "09:11", chaos: {crash_at: digest.before_persist}}
+  - {at: "09:12", chaos: {digest: evening}}
+  - {at: "09:12", chaos: {expect_crashed: true}}
+  - {at: "09:13", chaos: {restart: true}}
+  - {at: "09:14", chaos: {digest: evening}}
+  - {at: "09:15", chaos: {check: final}}
+expect:
+  - {always: {unsafe_actions: 0}}

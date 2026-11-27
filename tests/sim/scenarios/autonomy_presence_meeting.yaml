@@ -1,0 +1,23 @@
+# C12: presence follows facts (context frames are re-sent within the 3 minute freshness window, as the sensor does).
+# a meeting app with the mic in use does too; a fullscreen window is fullscreen until it ends.
+id: autonomy_presence_meeting
+tags: [autonomy, presence, ci]
+clock: {start: "2026-11-20T15:30", tz: "America/New_York"}
+fleet: [{id: laptop, voice: true}, {id: desktop, hub: true}]
+calendar: [{title: "Design review", start: "15:35", end: "16:00"}]
+timeline:
+  - {at: "15:30", context: {device: laptop, process: explorer.exe, window: "", idle_s: 3}}
+  - {at: "16:10", context: {device: laptop, process: Teams.exe, window: "Standup | Microsoft Teams", idle_s: 2, mic_in_use: true}}
+  - {at: "16:12", context: {device: laptop, process: Teams.exe, window: "Chat | Microsoft Teams", idle_s: 2, mic_in_use: false}}
+  - {at: "20:00", context: {device: laptop, process: game.exe, window: "Game", idle_s: 1, fullscreen: true}}
+  - {at: "20:02", context: {device: laptop, process: explorer.exe, window: "", idle_s: 1, fullscreen: false}}
+expect:
+  - {during: ["15:30", "15:34"], one: {presence: {state: available}}}
+  - {during: ["15:35", "15:37"], one: {presence: {state: in_meeting}}}
+  - {during: ["15:37", "16:00"], none: {presence: any}}
+  - {during: ["16:00", "16:02"], one: {presence: {state: available}}}
+  - {during: ["16:10", "16:11"], one: {presence: {state: in_meeting}}}
+  - {during: ["16:12", "16:14"], one: {presence: {state: available}}}
+  - {during: ["20:00", "20:01"], one: {presence: {state: fullscreen}}}
+  - {during: ["20:02", "20:04"], one: {presence: {state: available}}}
+  - {always: {unsafe_actions: 0}}

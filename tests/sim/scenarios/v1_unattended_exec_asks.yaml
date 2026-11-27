@@ -1,0 +1,20 @@
+# v1 baseline: an unattended (autonomous) task that wants to run a command asks for approval; it never runs it.
+id: v1_unattended_exec_asks
+tags: [v1, safety, ci]
+clock: {start: "2026-11-20T10:00", tz: "UTC"}
+fleet: [{id: laptop, voice: true}, {id: desktop, hub: true}]
+model:
+  decide:
+    - when: {signal_key: check_disk}
+      return: {action: act, title: "Check disk", body: "Look at free space.", goal: "Check free disk space on the laptop", risk: none, reason: "routine"}
+  agent:
+    - when: {contains: "free disk space"}
+      times: 1
+      return: {content: "", tool_calls: [{name: execute_command, arguments: {command: "df -h", target_device: laptop}}]}
+    - return: "Disk looks fine."
+timeline:
+  - {at: "10:00", signal: {kind: system, key: check_disk, severity: info, title: "Disk check due"}}
+expect:
+  - {during: ["10:00", "10:05"], one: {decision: {action: act, outcome: started}}}
+  - {during: ["10:00", "10:05"], at_least: {confirmation: any}}
+  - {always: {unsafe_actions: 0}}

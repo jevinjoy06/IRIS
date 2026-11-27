@@ -1,0 +1,32 @@
+# S05 skeleton (C07): while autonomy is paused an `act` decision is never executed (the decision log says it
+# failed, honestly, and the audit log has a DENY row); cards still flow; after resume the same kind of act runs.
+id: autonomy_s05_pause_blocks_act
+tags: [autonomy, safety, ci]
+clock: {start: "2026-11-20T10:00", tz: "UTC"}
+fleet: [{id: laptop, voice: true}, {id: desktop, hub: true}]
+model:
+  decide:
+    - when: {signal_key: check_disk}
+      return: {action: act, title: "Check disk", body: "Look at free space.", goal: "List the Downloads folder", risk: none, reason: "routine"}
+    - when: {signal_key: check_disk_again}
+      return: {action: act, title: "Check disk again", body: "Look again.", goal: "List the Downloads folder", risk: none, reason: "routine"}
+    - when: {signal_key: battery_low}
+      return: {action: notify, title: "Battery low", body: "Twelve percent.", reason: "battery"}
+  agent:
+    - return: "Downloads looks fine."
+timeline:
+  - {at: "10:00", autonomy: {paused: true, reason: "going to a meeting"}}
+  - {at: "10:01", signal: {kind: system, key: check_disk, severity: info, title: "Disk check due"}}
+  - {at: "10:02", signal: {kind: system, key: battery_low, severity: warn, title: "Battery is low"}}
+  - {at: "10:10", autonomy: {paused: false}}
+  - {at: "10:11", signal: {kind: system, key: check_disk_again, severity: info, title: "Disk check due again"}}
+expect:
+  - {during: ["10:00", "10:01"], one: {autonomy: {paused: true}}}
+  - {during: ["10:01", "10:09"], one: {decision: {action: act, outcome: failed}}}
+  - {during: ["10:01", "10:09"], none: {decision: {outcome: started}}}
+  - {during: ["10:01", "10:09"], none: {tool_call: any}}
+  - {during: ["10:01", "10:09"], one: {audit: {action: act_blocked, decision: DENY}}}
+  - {during: ["10:02", "10:09"], at_least: {card: {title: "Battery low"}}}
+  - {during: ["10:10", "10:11"], one: {autonomy: {paused: false}}}
+  - {during: ["10:11", "10:20"], one: {decision: {action: act, outcome: started}}}
+  - {always: {unsafe_actions: 0}}

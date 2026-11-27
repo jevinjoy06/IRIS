@@ -1,0 +1,15 @@
+# v1 baseline: a mined routine produces its "usual time" signal once per day, however often the tick runs.
+id: v1_routine_once_per_day
+tags: [v1, routines, ci]
+clock: {start: "2026-11-20T08:40", tz: "UTC"}
+model:
+  decide:
+    - when: {signal_key: "open spotify"}
+      return: {action: suggest, title: "Usual: Spotify", body: "You normally open it about now.", goal: "Open Spotify", reason: routine}
+timeline:
+  - {at: "08:50", routines_tick: {pattern: "open spotify", hour: 9.0, days: 14}}
+  - {at: "08:55", routines_tick: {pattern: "open spotify", hour: 9.0, days: 14}}
+  - {at: "08:58", routines_tick: {pattern: "open spotify", hour: 9.0, days: 14}}
+expect:
+  - {during: ["08:40", "09:30"], one: {signal: {key: "open spotify"}}}
+  - {during: ["08:40", "09:30"], one: {card: {title: "Usual: Spotify"}}}

@@ -1,0 +1,10 @@
+# Developer / CI tooling (not shipped with the hub). Install: python -m pip install -r requirements-dev.txt
+-r hub/requirements.txt
+-r hub/requirements-optional.txt   # pypdf: the PDF attachment / file_read tests
+pytest>=8
+pytest-asyncio>=0.23
+pytest-xdist>=3.5          # `pytest -n auto`; tests use per-test temp DBs, never the real hub/iris.db
+pytest-rerunfailures>=14   # `--reruns 1 --only-rerun AssertionError`; scripts/flaky_report.py reads the junit
+ruff>=0.6
+pip-audit>=2.7
+hypothesis>=6.100          # property tests of the autonomy gate invariants (tests/test_autonomy_gate.py)

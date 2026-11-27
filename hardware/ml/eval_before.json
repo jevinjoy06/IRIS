@@ -1,0 +1,131 @@
+{
+  "split": 2,
+  "window": {
+    "clean": {
+      "precision": 0.4648453194053837,
+      "recall": 0.8476190476190476,
+      "false_accept_rate": 0.005357358323613401,
+      "tp": 1157,
+      "fp": 1332,
+      "fn": 208,
+      "tn": 247298
+    },
+    "noisy": {
+      "precision": 0.14496824621397167,
+      "recall": 0.8695970695970696,
+      "false_accept_rate": 0.028158307525238305,
+      "tp": 1187,
+      "fp": 7001,
+      "fn": 178,
+      "tn": 241629
+    },
+    "background": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "false_accept_rate": 0.00034324942791762013,
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "tn": 8737
+    },
+    "all": {
+      "precision": 0.2194756554307116,
+      "recall": 0.8586080586080586,
+      "false_accept_rate": 0.016474308300395257,
+      "tp": 2344,
+      "fp": 8336,
+      "fn": 386,
+      "tn": 497664
+    }
+  },
+  "clip": {
+    "clean": {
+      "N1_R0": {
+        "recall": 0.7897435897435897,
+        "false_accept": 0.013506012950971322,
+        "n_pos": 195,
+        "n_neg": 10810
+      },
+      "N2_R16": {
+        "recall": 0.4205128205128205,
+        "false_accept": 0.0015726179463459759,
+        "n_pos": 195,
+        "n_neg": 10810
+      }
+    },
+    "noisy": {
+      "N1_R0": {
+        "recall": 0.8615384615384616,
+        "false_accept": 0.06216466234967623,
+        "n_pos": 195,
+        "n_neg": 10810
+      },
+      "N2_R16": {
+        "recall": 0.6102564102564103,
+        "false_accept": 0.014986123959296948,
+        "n_pos": 195,
+        "n_neg": 10810
+      }
+    }
+  },
+  "stream_recall": {
+    "clean": {
+      "N1_R0": {
+        "recall": 0.9058,
+        "trials": 1560
+      },
+      "N2_R16": {
+        "recall": 0.6904,
+        "trials": 1560
+      }
+    },
+    "noisy": {
+      "N1_R0": {
+        "recall": 0.9365,
+        "trials": 1560
+      },
+      "N2_R16": {
+        "recall": 0.8096,
+        "trials": 1560
+      }
+    }
+  },
+  "stream": {
+    "speech_clean": {
+      "N1_R0": {
+        "fires": 8520,
+        "hours": 47.66,
+        "per_hour": 178.78
+      },
+      "N2_R16": {
+        "fires": 778,
+        "hours": 47.66,
+        "per_hour": 16.33
+      }
+    },
+    "speech_noisy": {
+      "N1_R0": {
+        "fires": 27455,
+        "hours": 47.66,
+        "per_hour": 576.11
+      },
+      "N2_R16": {
+        "fires": 4815,
+        "hours": 47.66,
+        "per_hour": 101.04
+      }
+    },
+    "background_noise": {
+      "N1_R0": {
+        "fires": 19,
+        "hours": 0.353,
+        "per_hour": 53.78
+      },
+      "N2_R16": {
+        "fires": 0,
+        "hours": 0.353,
+        "per_hour": 0.0
+      }
+    }
+  }
+}

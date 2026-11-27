@@ -1,0 +1,177 @@
+# Files excluded from the fast Linux CI lane (`-m 'not slow'`); read by tests/conftest.py. docs/ci-cost.md explains the rules.
+# Generated from a local measurement (per-file summed test time under xdist). Re-measure and edit freely.
+# Format: one path per line, RELATIVE TO tests/ with forward slashes (`test_agent.py`, `security/test_connector_contract.py`);
+# never a bare basename for a file in a subdirectory (same-named files in different directories would collide).
+# [chaos] randomized/fuzz/property/chaos/soak  [heavy] > 10 s summed test time  [unmeasured] not timed yet (default: slow)
+
+test_agent.py  # heavy 33s/24 tests
+test_alarms.py  # unmeasured
+test_api_autonomy.py  # heavy 13s/19 tests
+test_api_plans.py  # unmeasured
+test_approval_routing.py  # unmeasured
+test_approvals.py  # heavy 39s/33 tests
+test_assignments_merge.py  # unmeasured
+test_audit3_agent_limits.py  # unmeasured
+test_audit3_voice_gate.py  # unmeasured
+test_audit3_ws_fuzz.py  # chaos 58s/73 tests
+test_auth.py  # heavy 29s/57 tests
+test_autonomous_risk.py  # heavy 78s/88 tests
+test_autonomy_budget_killswitch.py  # heavy 31s/40 tests
+test_autonomy_chaos.py  # chaos 16s/17 tests
+test_autonomy_chaos_proc.py  # chaos 21s/8 tests
+test_autonomy_chaos_r21.py  # chaos
+test_autonomy_fuzz.py  # chaos 43s/129 tests
+test_autonomy_gate.py  # heavy 56s/97 tests
+test_autonomy_gate_integration.py  # unmeasured
+test_autonomy_injection_pack.py  # heavy 129s/163 tests
+test_autonomy_killswitch.py  # heavy 13s/18 tests
+test_autonomy_rules_match.py  # unmeasured
+test_autonomy_rules_props.py  # chaos 1s/3 tests
+test_autonomy_rules_wiring.py  # unmeasured
+test_autonomy_runtime.py  # unmeasured
+test_autonomy_sandbox.py  # heavy 151s/13 tests
+test_autonomy_sec_approvals_journal.py  # heavy 14s/20 tests
+test_autonomy_sec_domains.py  # unmeasured
+test_autonomy_soak.py  # chaos 70s/3 tests
+test_autonomy_soak_r22.py  # chaos
+test_autonomy_tweaks_sec.py  # heavy 153s/22 tests
+test_autonomy_undo_task.py  # heavy 11s/9 tests
+test_autonomy_w3_audit.py  # heavy 14s/49 tests
+test_autonomy_w3_h2.py  # heavy 11s/13 tests
+test_autonomy_w3_h3.py  # heavy 12s/22 tests
+test_autonomy_w3_h4.py  # unmeasured
+test_autonomy_w3_wiring.py  # heavy 11s/14 tests
+test_brain.py  # unmeasured
+test_breaker.py  # heavy 27s/14 tests
+test_budgets.py  # heavy 30s/16 tests
+test_capture_route.py  # unmeasured
+test_cards_due_play.py  # unmeasured
+test_checkpoint_rollback.py  # heavy 17s/15 tests
+test_checkpoint_security.py  # heavy 28s/33 tests
+test_checkpoint_store.py  # heavy 12s/15 tests
+test_claims.py  # heavy 26s/30 tests
+test_complex_battery.py  # heavy 185s/169 tests
+test_confirm_policy.py  # heavy 44s/46 tests
+test_confirm_stats.py  # unmeasured
+security/test_connector_contract.py  # heavy 244s/1224 tests
+test_connector_github.py  # heavy 12s/72 tests
+test_connector_google_auth.py  # unmeasured
+test_connector_google_failclosed.py  # unmeasured
+test_connector_google_manifest.py  # unmeasured
+test_connector_google_policy.py  # heavy 55s/68 tests
+test_connector_microsoft_policy.py  # heavy 45s/61 tests
+test_connector_notes.py  # unmeasured
+test_connectors_core.py  # heavy 48s/77 tests
+test_connectors_hardening.py  # unmeasured
+test_context_sensor.py  # unmeasured
+test_continuity.py  # heavy 18s/20 tests
+test_convo2.py  # heavy 22s/26 tests
+test_corrections.py  # heavy 20s/28 tests
+test_courses_store.py  # unmeasured
+test_deploy_local.py  # heavy 10s/12 tests
+test_digest.py  # heavy 12s/13 tests
+test_docs_git.py  # heavy 26s/132 tests
+test_edge_device.py  # unmeasured
+test_endpoints.py  # unmeasured
+test_env_sandbox.py  # unmeasured
+test_executor.py  # heavy 29s/26 tests
+test_explain.py  # heavy 16s/18 tests
+test_fg_idempotency.py  # heavy 45s/48 tests
+test_fq_fixes.py  # unmeasured
+test_fsrs.py  # unmeasured
+test_goal_loop.py  # heavy 67s/69 tests
+test_goals_store.py  # heavy 72s/32 tests
+test_google_integration.py  # unmeasured
+test_gpu_lease.py  # unmeasured
+test_grants.py  # heavy 33s/40 tests
+test_grants_fuzz.py  # chaos 12s/146 tests
+test_grants_plan.py  # unmeasured
+test_handoff.py  # unmeasured
+test_handoff_ws.py  # unmeasured
+test_hub_gpu_yield.py  # unmeasured
+test_hub_main.py  # unmeasured
+test_hubctl_watch.py  # unmeasured
+test_hubfix2.py  # unmeasured
+test_hubfix_risk.py  # unmeasured
+test_hubfix_robust.py  # unmeasured
+test_identity_words.py  # unmeasured
+test_injection_pack.py  # unmeasured
+test_integration_batch6.py  # heavy 22s/26 tests
+test_jargon_lint.py  # unmeasured
+test_journal.py  # heavy 22s/25 tests
+test_knowledge_routing_fq17.py  # unmeasured
+test_labs.py  # unmeasured
+test_live_devices_check.py  # heavy 76s/26 tests
+test_live_ingest_api.py  # heavy 34s/11 tests
+test_live_ingest_fetch.py  # heavy 11s/28 tests
+test_live_ingest_policy.py  # unmeasured
+test_live_ingest_tools.py  # unmeasured
+test_logview.py  # heavy 13s/20 tests
+test_lr2_schema_fixes.py  # unmeasured
+test_lr3_lr4_webneed_triage.py  # unmeasured
+test_mail_batch_confirm.py  # heavy 22s/43 tests
+test_mcp.py  # heavy 33s/49 tests
+test_memory.py  # heavy 42s/65 tests
+test_memory_quality.py  # heavy 11s/32 tests
+test_oauth.py  # heavy 69s/91 tests
+test_oauth_client.py  # heavy 11s/23 tests
+test_off_record.py  # unmeasured
+test_ollama_context.py  # unmeasured
+test_ollama_reliability.py  # unmeasured
+test_packaging_hub.py  # unmeasured
+test_pair.py  # unmeasured
+test_pair_client_hub.py  # heavy 47s/88 tests
+test_pair_code.py  # heavy 88s/125 tests
+test_pair_group.py  # heavy 13s/14 tests
+test_persona.py  # heavy 21s/30 tests
+test_plan_card.py  # unmeasured
+test_plans.py  # heavy 38s/48 tests
+test_plans_injection.py  # heavy 12s/13 tests
+test_plans_integration.py  # heavy 16s/7 tests
+test_plans_props.py  # chaos 98s/3 tests
+test_plays_quickwins.py  # heavy 27s/33 tests
+test_plays_runner.py  # unmeasured
+test_privacy_forget.py  # heavy 13s/19 tests
+test_proactive_delivery.py  # unmeasured
+test_proactive_wiring.py  # heavy 51s/29 tests
+test_promote.py  # heavy 40s/45 tests
+test_proposals.py  # heavy 20s/32 tests
+test_publish_public.py  # heavy 26s/81 tests
+test_quarantine.py  # heavy 22s/18 tests
+test_quiz.py  # heavy 23s/37 tests
+test_registry_coerce.py  # unmeasured
+test_rereview_redos.py  # heavy 13s/83 tests
+test_rereview_routes.py  # heavy 17s/33 tests
+test_research_policy.py  # unmeasured
+test_research_policy_property.py  # chaos
+test_restore_backup.py  # unmeasured
+test_route_check.py  # unmeasured
+test_routes_walker.py  # unmeasured
+test_runner_plan.py  # heavy 14s/16 tests
+test_safety_words.py  # unmeasured
+test_scenes.py  # heavy 38s/33 tests
+test_scheduler_on_change.py  # unmeasured
+test_sec_r4_sandbox.py  # unmeasured
+test_sec_r4d_endpoints.py  # unmeasured
+test_security_audit.py  # unmeasured
+test_server.py  # unmeasured
+test_shellclass_fuzz.py  # chaos 18s/203 tests
+test_sim_core.py  # heavy 25s/13 tests
+test_sim_dsl.py  # heavy 22s/22 tests
+test_sim_real.py  # chaos 0s/16 tests
+test_sim_scenarios.py  # heavy 99s/54 tests
+test_skills_runner.py  # unmeasured
+test_soak_check.py  # chaos 0s/12 tests
+test_soak_record.py  # chaos 2s/8 tests
+test_study_sessions.py  # heavy 10s/14 tests
+test_systools.py  # unmeasured
+test_task_outcome.py  # heavy 21s/20 tests
+test_today.py  # heavy 14s/21 tests
+test_triage_page.py  # unmeasured
+test_triggers.py  # heavy 100s/63 tests
+test_undo.py  # heavy 22s/22 tests
+test_watch_api.py  # heavy 11s/15 tests
+test_watch_checks.py  # heavy 22s/26 tests
+test_web_lookup.py  # heavy 13s/22 tests
+test_web_pair.py  # heavy 48s/58 tests
+test_wiring_sec_batch6.py  # unmeasured
