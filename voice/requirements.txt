@@ -4,12 +4,11 @@
 openwakeword
 onnxruntime
 
-# Transcription — pinned; the git version broke (no setup.py at root).
-# NOTE: this release pins torch==2.4.1 in its metadata, which does not resolve on
-# Python 3.13. If `pip install -r` fails there, install it without deps:
-#   pip install --no-deps useful-moonshine==20241016
-# (its real runtime deps are the keras/einops/librosa/tokenizers lines below).
-useful-moonshine==20241016
+# Transcription (Moonshine) is installed by a SECOND command, because its metadata pins torch==2.4.1, which does not
+# exist for Python 3.13:
+#   python -m pip install -r voice/requirements.txt
+#   python -m pip install --no-deps -r voice/requirements-moonshine.txt
+# Its real runtime deps are the keras/einops/librosa/tokenizers/torch lines here.
 keras
 einops
 librosa

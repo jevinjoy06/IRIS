@@ -7,8 +7,6 @@
   "scripts": {
     "setup": "node scripts/py.mjs scripts/setup.py",
     "sim": "node scripts/py.mjs scripts/sim_run.py --mode stub --tag ci",
-    "sim:nightly": "node scripts/py.mjs scripts/sim_nightly.py --tier t2",
-    "sim:real": "node scripts/py.mjs scripts/sim_nightly.py --tier t3",
     "doctor": "node scripts/py.mjs -m hub doctor",
     "dev": "node scripts/dev-hub.mjs",
     "hub": "node scripts/dev-hub.mjs",
@@ -16,13 +14,12 @@
     "agent": "node scripts/py.mjs clients/laptop/agent.py",
     "laptop": "node scripts/laptop.mjs",
     "all": "node scripts/ensure-deps.mjs && node scripts/run-all.mjs",
-    "e2e": "node scripts/py.mjs scripts/e2e_all.py",
     "test": "node scripts/py.mjs -m pytest -q",
     "package": "npm --prefix clients/laptop run package",
     "package:hub": "node scripts/py.mjs scripts/package_hub.py",
     "sbom": "node scripts/sbom.mjs"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22.12.0"
   }
 }

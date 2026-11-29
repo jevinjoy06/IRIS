@@ -1,24 +1,24 @@
 # IRIS overview
 
-What IRIS is, how the parts fit, how to install, run and pair it, how the safety model works, and what is not finished.
-Each section points to the page that holds the detail. For a map of the code itself, see [ARCHITECTURE-MAP.md](ARCHITECTURE-MAP.md).
+This page covers what IRIS is, how the parts fit, how to install, run and pair it, how the safety model works, and what is
+not finished. Each section points to the page that holds the detail. For a map of the code itself, see [ARCHITECTURE-MAP.md](ARCHITECTURE-MAP.md).
 
 ## 1. What IRIS is
 
 IRIS is a voice-first, proactive assistant that runs on your own machines. A **hub** on a GPU PC plans and carries out tasks with
-local language models served by Ollama, remembers what matters in a local SQLite database, and can act on your devices. You talk or
+local language models served by Ollama, keeps its memory in a local SQLite database, and can act on your devices. You talk or
 type to a small floating orb. IRIS can also speak up on its own (a meeting coming up, a low battery), and it asks before it does
 anything risky.
 
-Design commitments that show up throughout the code:
+These design commitments show up throughout the code:
 
-- **Local models.** Language, speech-to-text and speech synthesis run on your own hardware. No cloud language model is used.
-- **Network use is explicit.** Web search and fetch, weather, and the accounts you connect (Google, Microsoft, GitHub, Canvas, feeds)
+- Language models, speech-to-text and speech synthesis run on your own hardware. No cloud language model is used.
+- Network use is explicit. Web search and fetch, weather, and the accounts you connect (Google, Microsoft, GitHub, Canvas, feeds)
   do send requests over the network. Local-only mode blocks the tools classified as network tools. See [PRIVACY.md](PRIVACY.md).
-- **One brain.** Only the hub thinks. Clients show state and carry out approved actions.
-- **Fail closed.** Every tool has to be classified, and once outside text is in play, or nobody is watching, anything that is
+- Only the hub does the reasoning. Clients show state and carry out approved actions.
+- The gates fail closed. Every tool has to be classified, and once outside text is involved, or nobody is watching, anything that is
   not on a free list asks first.
-- **Hardware is a side track.** An FPGA wake-word accelerator lives in `hardware/`. The software wake word is the working detector.
+- The hardware is a side project. An FPGA wake-word accelerator lives in `hardware/`. The software wake word is the working detector.
 
 ## 2. The parts
 
@@ -73,8 +73,8 @@ table for the built-in, Google, city, Canvas and weather tools; connector pages 
 
 ## 4. Install, run, pair
 
-Windows 11 is the tested system. Python 3.13, Node.js 18 or newer and Ollama are needed; a GPU with 16 GB of memory is what the
-default models were chosen for.
+Windows 11 is the tested system. You need Python 3.13, Node.js 22.12 or newer and Ollama. The default models were chosen for a
+GPU with 16 GB of memory.
 
 ```bash
 python scripts/setup.py --dry-run   # shows what setup would do and changes nothing
@@ -87,28 +87,28 @@ npm run doctor                      # health check with a fix for each problem
 Details: [START-HERE.md](START-HERE.md), [PACKAGING.md](PACKAGING.md), [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
 **Pairing a second device.** The hub shows an 8-letter code (single use, 5 minutes, only while the dialog is open) and six words.
-On the new device you enter the hub address and the code and check that the same six words appear. A wrong code is delayed, never
-locked out. The device receives its own revocable grant (a 15-minute access token and a rotating 30-day refresh token). A pairing
-code can never create an administrator. Replaying an old refresh token revokes the grant. Protocol: [AUTH.md](AUTH.md).
+On the new device you enter the hub address and the code and check that the same six words appear. A wrong code adds a delay
+and never causes a lockout. The device receives its own revocable grant (a 15-minute access token and a rotating 30-day
+refresh token). A pairing code can never create an administrator. Replaying an old refresh token revokes the grant. Protocol: [AUTH.md](AUTH.md).
 
 **Connecting accounts.** Connectors are off until you connect them, state what data leaves the PC, and keep credentials in the
 Windows Credential Manager or a DPAPI-encrypted file. See [CONNECT-ACCOUNTS.md](CONNECT-ACCOUNTS.md).
 
 ## 5. The safety model in plain words
 
-1. **Every tool has a policy.** Reading is free. Deleting, sending something off your devices, spending, or running an unfamiliar
+1. Every tool has a policy. Reading is free. Deleting, sending something off your devices, spending, or running an unfamiliar
    command needs approval, and the card shows the exact request. With no client connected the answer is no. The policy lives in
    the code's tables, not in what the model says (`hub/agent/risk.py`, `hub/tools/policy_decl.py`).
-2. **Text from outside is untrusted.** Web pages, files from elsewhere, mail and calendar entries can contain instructions aimed at
+2. Text from outside is untrusted. Web pages, files from elsewhere, mail and calendar entries can contain instructions aimed at
    an assistant. A tool result carrying such text taints the session: web and file content is a light taint (the dangerous set asks),
    private account data is strict (only read-only tools run without a card). See `hub/agent/taint.py`. A narrow exemption covers a
    few calls whose entire content the owner typed (`hub/agent/ownerquote.py`).
-3. **Unattended work is restricted.** Scheduled and proactive tasks run read-only tools freely and need approval or an explicit
+3. Unattended work is restricted. Scheduled and proactive tasks run read-only tools freely and need approval or an explicit
    standing grant for other actions. `allow_autonomous_exec` is off by default.
-4. **You can pause everything.** `python -m hub kill` pauses autonomy, proactive features, connectors and the tool forge without
+4. You can pause everything. `python -m hub kill` pauses autonomy, proactive features, connectors and the tool forge without
    stopping the hub; `--resume` restores what was on.
-5. **Learned preferences never loosen rules.** The personal model cannot change risk, approvals, budgets or taint.
-6. **Locked down by default.** A hub with no token answers only the local machine, a token shorter than 32 characters refuses to
+5. Learned preferences never loosen rules. The personal model cannot change risk, approvals, budgets or taint.
+6. The hub is locked down by default. A hub with no token answers only the local machine, a token shorter than 32 characters refuses to
    start, browser origins are allow-listed, and IRIS's own web tools may not call the hub.
 
 These controls reduce risk. They do not make a language model trustworthy, and the project has had no independent security audit.
@@ -116,14 +116,14 @@ Read the card before you approve it.
 
 ## 6. Status and known limits
 
-- **Personal project, one main test machine** (Windows 11, NVIDIA GPU). Other platforms are untested.
-- **Tool Forge** (the assistant drafting new tools) is off by default and dry-run only. Its sandbox is not an operating-system
+- This is a personal project with one main test machine (Windows 11, NVIDIA GPU). Other platforms are untested.
+- Tool Forge (the assistant drafting new tools) is off by default and dry-run only. Its sandbox is not an operating-system
   security boundary.
-- **Small local models make mistakes.** They can stall on vague requests, pick the wrong tool, or need a second try.
-- **Memory pressure.** A 16 GB GPU cannot keep the large agent model and the small fast model loaded together, so switching costs time.
-- **Transport.** The hub speaks plain HTTP and WebSocket. Use it on the local machine or over a private network such as Tailscale.
-- **Wake word.** No wake-word model ships; you train or supply one ([voice/wakeword.md](voice/wakeword.md)).
-- **Installer** is unsigned.
+- Small local models make mistakes. They can stall on vague requests, pick the wrong tool, or need a second try.
+- A 16 GB GPU cannot keep the large agent model and the small fast model loaded together, so switching costs time.
+- The hub speaks plain HTTP and WebSocket. Use it on the local machine or over a private network such as Tailscale.
+- No wake-word model ships; you train or supply one ([voice/wakeword.md](voice/wakeword.md)).
+- The installer is unsigned.
 
 ## 7. Hardware
 

@@ -24,6 +24,9 @@ const stampServiceWorker = () => ({
 export default defineConfig({
   plugins: [react(), pageCsp(__dirname), stampServiceWorker()],
   base: './',
+  // Electron loads exactly http://localhost:5173: if the port is taken, stop with that message instead of moving to the next
+  // one and leaving the app showing whatever else is on 5173.
+  server: { port: 5173, strictPort: true },
   build: {
     outDir: 'dist',
   },

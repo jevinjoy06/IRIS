@@ -1,5 +1,8 @@
 # IRIS hardware bring-up: RealDigital Blackboard (Zynq XC7Z007S)
 
+> The Vivado build scripts this page names (`vivado/*.tcl`) are not in the public repository yet; the RTL, constraints,
+> testbenches and the GUI steps are.
+
 The Blackboard is the current target. Companion to `bringup.md` (the guide for the Basys 3, the original target and fallback). Same design, same simulated behaviour, different board I/O. Run sheet for the day: `bench-day-checklist-blackboard.md`. Nothing here has run on the real board or on Vivado: every "(needs hardware)" item is open.
 
 Board: RealDigital Blackboard, part BB-D-Z007-1812, Zynq XC7Z007S in CLG400 (Vivado part `xc7z007sclg400-1`).

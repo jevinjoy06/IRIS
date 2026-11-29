@@ -1,5 +1,8 @@
 # IRIS hardware bring-up checklist
 
+> The Vivado build scripts this page names (`vivado/*.tcl`) are not in the public repository yet; the RTL, constraints,
+> testbenches and the GUI steps are.
+
 The Basys 3 is the original target and is now the fallback; the current target is the Blackboard
 ([bringup-blackboard.md](bringup-blackboard.md)).
 

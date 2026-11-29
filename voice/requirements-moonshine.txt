@@ -1,0 +1,3 @@
+# Install with --no-deps, after voice/requirements.txt (see the note there and docs/voice/dependencies.md).
+# Pinned; the git version broke (no setup.py at root).
+useful-moonshine==20241016

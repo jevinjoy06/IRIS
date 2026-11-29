@@ -4,6 +4,7 @@
 
 import { spawn } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
+import { connect } from 'node:net'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -27,7 +28,12 @@ const envPath = join(root, 'hub', '.env')
 if (!existsSync(envPath)) {
   console.warn('[iris] hub/.env not found - using defaults (see hub/.env.template).')
 }
-const env = { ...loadEnvFile(envPath), ...process.env }
+// Same precedence as the hub itself (hub/paths.py load_env_file), so the banner and the preload talk about the hub that
+// really starts: hub/.env wins, except for the where-this-hub-lives keys and a non-empty token set in the shell.
+const PROCESS_WINS = ['HUB_PORT', 'HUB_HOST', 'IRIS_HOME', 'IRIS_ISOLATED', 'IRIS_ENV', 'PYTHON']
+const env = { ...process.env, ...loadEnvFile(envPath) }
+for (const key of PROCESS_WINS) if (process.env[key] !== undefined) env[key] = process.env[key]
+if ((process.env.IRIS_TOKEN || '').trim()) env.IRIS_TOKEN = process.env.IRIS_TOKEN
 
 // Models to preload: the roles in hub/models.json (fast first, agent LAST so the expensive agent model is the
 // one left resident - same order as hub/models.py warm). The legacy OLLAMA_MODEL is only used when
@@ -105,7 +111,11 @@ async function ensureOllama() {
   console.log('[iris] starting Ollama...')
   const proc = spawn('ollama', ['serve'], { stdio: 'ignore', env: process.env, windowsHide: true })
   proc.on('error', (err) => {
-    console.error(`[iris] could not launch "ollama": ${err.message}. Is it installed and on PATH?`)
+    console.error(
+      `[iris] could not launch "ollama": ${err.message}.\n` +
+        '       IRIS needs Ollama for its language models. Install it from https://ollama.com/download, open a new\n' +
+        '       terminal and run this again.',
+    )
     shutdown(1)
   })
   children.push(proc)
@@ -180,6 +190,31 @@ async function hubUp() {
   }
 }
 
+// Something already listening (another hub, or any other program) would only surface as a socket error after the models
+// were loaded. A connect probe is used because Windows lets a second listener bind beside a wildcard one.
+function portTaken() {
+  return new Promise((resolve) => {
+    const sock = connect({ host: '127.0.0.1', port: Number(port) })
+    const done = (taken) => {
+      sock.destroy()
+      resolve(taken)
+    }
+    sock.setTimeout(1500, () => done(false))
+    sock.once('connect', () => done(true))
+    sock.once('error', () => done(false))
+  })
+}
+
+async function checkPort() {
+  if (!['', '127.0.0.1', 'localhost', '0.0.0.0'].includes(env.HUB_HOST || '') || !(await portTaken())) return
+  const what = (await hubUp()) ? 'an IRIS hub is already running there' : 'another program is using it'
+  throw new Error(
+    `port ${port} is busy: ${what}.\n` +
+      '       Stop it (for a hub: close its window), or pick another port: add HUB_PORT=<number> to hub/.env.\n' +
+      `       Find the program with: netstat -ano | findstr :${port}`,
+  )
+}
+
 async function residentModels() {
   try {
     const res = await fetch(`${ollamaBase}/api/ps`, { signal: AbortSignal.timeout(2000) })
@@ -238,6 +273,7 @@ function startHub() {
 }
 
 try {
+  await checkPort()
   await ensureOllama()
   for (const m of preloadList()) await preloadModel(m)
   startHub()

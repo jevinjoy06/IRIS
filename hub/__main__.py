@@ -64,16 +64,21 @@ if len(sys.argv) > 1 and sys.argv[1] == "version":
     print(get_version())
     sys.exit(0)
 
-from dotenv import load_dotenv
+try:
+    import uvicorn
+    from dotenv import load_dotenv
 
-from hub import paths
+    from hub import paths
+except ImportError as exc:  # a fresh checkout: say what to do instead of printing a traceback
+    print(f"[iris] a Python package the hub needs is missing ({exc.name}). Run: python scripts/setup.py   "
+          f"(or: python -m pip install -r hub/requirements.txt) with the same Python: {sys.executable}",
+          file=sys.stderr, flush=True)
+    sys.exit(1)
 
 production = paths.is_production()
 if production:
     paths.ensure_env_file()  # first run: owner-only .env with a fresh token
 paths.load_env_file()
-
-import uvicorn
 
 from hub import move as _move
 
@@ -99,17 +104,22 @@ if safe_mode.is_active():  # set by `iris-hub watch` after a crash loop
 
 print(f"[iris] hub log file: {logs.log_path()}  (tail it: python -m hub log --follow)", flush=True)
 
-# Production: no auto-reload, no access-log noise. Dev keeps reload for hacking on the hub.
+# Production: no auto-reload, no access-log noise. Dev keeps reload for hacking on the hub, except on Windows, where
+# it is opt-in (IRIS_RELOAD=1) because a reloading hub cannot start subprocesses there: see paths.dev_reload.
 # Dev reload watches ONLY the hub package: by default uvicorn watches the whole working directory, which
 # includes .claude/worktrees (agent checkouts) and clients/, so any edit there restarted the hub and
 # dropped every connected client.
 _hub_dir = os.path.dirname(os.path.abspath(__file__))
 _log_level = "info" if production else None
+_reload = paths.dev_reload()
+if _reload and sys.platform == "win32":
+    print("[iris] IRIS_RELOAD=1: auto-reload is on, so tools that run a program will fail until you unset it",
+          flush=True)
 if _bind["host_override"]:
     # the expert HUB_HOST override: the plain single-host path, exactly as before
     net_bind.set_bound_hosts(_bind["addrs"])
-    uvicorn.run("hub.server:app", host=host, port=port, reload=not production,
-                reload_dirs=None if production else [_hub_dir], log_level=_log_level, proxy_headers=False)
+    uvicorn.run("hub.server:app", host=host, port=port, reload=_reload,
+                reload_dirs=[_hub_dir] if _reload else None, log_level=_log_level, proxy_headers=False)
 else:
     net_bind.set_bound_hosts(_bind["addrs"])
     print(f"[iris] listening on {', '.join(_bind['addrs'])} port {port} ({_bind['reason']})", flush=True)
@@ -117,8 +127,8 @@ else:
     _up = {s.getsockname()[0] for s in _socks}
     _bind["addrs"] = [a for a in _bind["addrs"] if a in _up]  # what is REALLY bound (an address that could not bind is dropped)
     net_bind.set_bound_hosts(_bind["addrs"])
-    _config = uvicorn.Config("hub.server:app", port=port, reload=not production,
-                             reload_dirs=None if production else [_hub_dir], log_level=_log_level,
+    _config = uvicorn.Config("hub.server:app", port=port, reload=_reload,
+                             reload_dirs=[_hub_dir] if _reload else None, log_level=_log_level,
                              proxy_headers=False)  # SA2-06: X-Forwarded-For must never rewrite request.client (every limiter keys on it)
     _server = uvicorn.Server(_config)
     if _config.should_reload:

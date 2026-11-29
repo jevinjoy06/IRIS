@@ -267,9 +267,8 @@ def _environment(compact: bool = False) -> str:
     lines = [
         "## Hub environment",
         f"- OS: {_bounded(platform.system(), 24)} {_bounded(platform.release(), 24)}; shell for execute_command on the hub: "
-        + ("cmd.exe (for PowerShell cmdlets use: powershell -NoProfile -Command \"...\")"
-           if os.name == "nt" else "sh"),
-        f"- Home folder: {_bounded(root)} — file_read/file_write/file_list paths are relative to this",
+        + ("cmd.exe" if os.name == "nt" else "sh"),   # the PowerShell wrapping rule is already in AGENT_GUIDE
+        f"- Home folder: {_bounded(root)} (file_* paths are relative to it)",
         f"- Temp dir (scratch space for throwaway files): {_bounded(temp)}"
         + (f" (file_* path: '{_bounded(temp_rel)}')" if temp_rel else " (outside the file_* sandbox; "
            "use execute_command or run_python there)"),

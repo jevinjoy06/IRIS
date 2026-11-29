@@ -128,3 +128,23 @@ test('SA-AUTH-07: main.js wires the guard, the explicit flag and the scrub befor
   assert.ok(guard > 0 && scrub > guard && load > scrub)
   assert.match(main, /--migrate-legacy-config/)
 })
+
+test('a source checkout set up as the hub skips the installer wizard without migrating any address or token', () => {
+  const d = tmp()
+  const legacy = path.join(d, 'clients', 'laptop', 'config.json')
+  fs.mkdirSync(path.dirname(legacy), { recursive: true })
+  fs.mkdirSync(path.join(d, 'hub'))
+  fs.writeFileSync(legacy, JSON.stringify({ hub_url: 'ws://127.0.0.1:7899/ws', hub_token: 'e2e-token' }))
+  const p = { mode: 'dev', hubBundle: d, configFile: path.join(d, 'real', 'config.json'), legacyConfig: legacy, isolated: false, allowLegacyMigration: false }
+  assert.equal(cfg.loadConfig(p).config.onboarded, false, 'not set up yet: the wizard still shows')
+  fs.writeFileSync(path.join(d, '.iris-role'), 'hub\n')
+  const r = cfg.loadConfig(p).config
+  assert.deepEqual([r.onboarded, r.role, r.hub_url, r.hub_token], [true, 'hub', 'ws://localhost:7865/ws', ''])
+  assert.equal(fs.existsSync(p.configFile), false, 'nothing is written')
+  fs.writeFileSync(path.join(d, 'hub', ['', 'env'].join('.')), '# HUB_PORT=1\nHUB_PORT=7890\n')
+  assert.equal(cfg.sourceHubDefaults(p, {}).hub_url, 'ws://localhost:7890/ws')
+  assert.equal(cfg.sourceHubDefaults(p, { HUB_PORT: '7891' }).hub_url, 'ws://localhost:7891/ws')
+  for (const off of [{ ...p, isolated: true }, { ...p, mode: 'packaged' }]) assert.equal(cfg.sourceHubDefaults(off, {}), null)
+  fs.writeFileSync(path.join(d, '.iris-role'), 'client\n')
+  assert.equal(cfg.sourceHubDefaults(p, {}), null, 'a second device still pairs')
+})

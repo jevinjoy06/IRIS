@@ -1,5 +1,8 @@
 # Bench-day checklist: Blackboard (Zynq XC7Z007S) first bring-up
 
+> The Vivado build scripts this page names (`vivado/*.tcl`) are not in the public repository yet; the RTL, constraints,
+> testbenches and the GUI steps are.
+
 Ordered run sheet. Background, pin map and sources: `bringup-blackboard.md`. The Basys 3 version is `bench-day-checklist.md`. Nothing here has run on the real board; tick each box and note what happened.
 
 ## Bring

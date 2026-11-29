@@ -47,3 +47,18 @@ def test_version_out_of_range(app, name, ver):
         _mod(app, n, ver if n == name else v)
     r = _check(app)
     assert r.returncode == 1 and "does not satisfy" in r.stdout
+
+
+def test_a_first_install_uses_the_lockfile_and_never_rewrites_it():
+    source = SCRIPT.read_text(encoding="utf-8")
+    assert "run(first ? ['ci'] : ['install', '--no-save'])" in source
+    assert "['install', '--no-audit'" not in source
+
+
+def test_an_old_node_is_named_with_the_version_the_app_needs():
+    code = (f"const m = await import({json.dumps(SCRIPT.as_uri())});"
+            "console.log(JSON.stringify([m.nodeProblem('18.20.0'), m.nodeProblem('22.11.9'), m.nodeProblem('22.12.0'),"
+            " m.nodeProblem('24.1.0')]))")
+    r = subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, timeout=30)
+    old18, old22, ok22, ok24 = json.loads(r.stdout)
+    assert "22.12.0" in old18 and "18.20.0" in old18 and old22 and ok22 is None and ok24 is None

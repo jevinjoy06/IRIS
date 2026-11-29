@@ -1,6 +1,7 @@
 # Design decisions
 
-Short records: the choice, why, and what it costs. Each one names where to check it. The overall picture is in [DESIGN.md](DESIGN.md).
+Each short record gives the choice, the reason and the cost, and names where to check it. The overall picture is in
+[DESIGN.md](DESIGN.md).
 
 ## 1. Language models run locally
 
@@ -39,8 +40,8 @@ Short records: the choice, why, and what it costs. Each one names where to check
 
 ## 6. Approval gates that fail closed
 
-- **Choice:** calls classed as deleting, sending or spending need a person. The model's risk label can be raised by code, never lowered. No one to ask means no.
-- **Why:** the model's judgement is an input to the gate, not the gate.
+- **Choice:** calls classed as deleting, sending or spending need a person. Code can raise the model's risk label but never lower it. If there is no one to ask, the answer is no.
+- **Why:** the gate takes the model's judgement as one input and does not leave the decision to the model.
 - **Cost:** interruptions.
 - **See:** `hub/agent/risk.py`, `tests/test_tool_policy.py`.
 
@@ -60,7 +61,7 @@ Short records: the choice, why, and what it costs. Each one names where to check
 
 ## 9. A deterministic tool router
 
-- **Choice:** word matching plus a phrase table picks about 25 tools per request; `find_tools` fetches more. No model chooses.
+- **Choice:** word matching plus a phrase table picks about 25 tools per request; `find_tools` fetches more. No model is involved in the choice.
 - **Why:** the full tool list did not fit the agent model's context, so the model never saw most of it.
 - **Cost:** the phrase table is maintained by hand; a test corpus guards recall.
 - **See:** `hub/tools/router.py`, [TOOL-ROUTER.md](TOOL-ROUTER.md), `tests/test_router.py`.
@@ -90,7 +91,7 @@ Short records: the choice, why, and what it costs. Each one names where to check
 
 - **Choice:** manifests declare tools, scopes, limits and data egress; writes always ask; results are cleaned and marked untrusted; local-only mode denies anything not classified local.
 - **Why:** each new integration should not re-invent its own safety rules.
-- **Cost:** more ceremony to add a connector.
+- **Cost:** adding a connector takes more work.
 - **See:** `hub/connectors/registry.py`, [CONNECTORS.md](CONNECTORS.md).
 
 ## 14. Assistant-written tools stay fenced

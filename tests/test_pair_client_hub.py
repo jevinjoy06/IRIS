@@ -167,7 +167,8 @@ def test_pure_python_ed25519_agrees_with_the_hub_key(local):
     assert oauth_client._ed25519_verify_pure(b64d(pub), b64d(sig), msg)
     assert not oauth_client._ed25519_verify_pure(b64d(pub), b64d(sig), msg + b"x")
     assert not oauth_client._ed25519_verify_pure(b64d(OTHER_KEY), b64d(sig), msg)
-    assert not oauth_client._ed25519_verify_pure(b64d(pub), b64d(sig)[:-1] + b"\x00", msg)
+    raw = b64d(sig)   # flip a bit: overwriting the top byte of s with 0 changes nothing about 1 time in 16
+    assert not oauth_client._ed25519_verify_pure(b64d(pub), raw[:-1] + bytes([raw[-1] ^ 1]), msg)
 
 
 def test_ticket_carries_the_key_and_a_matching_fingerprint(local):

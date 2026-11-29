@@ -85,6 +85,25 @@ function legacyMigrationAllowed(p) {
   return false
 }
 
+// From source: `python scripts/setup.py` marks the checkout with .iris-role. On a hub checkout the installer's first-run
+// wizard is wrong (it would set up a second runtime and a second hub), so with no config of its own the app talks to the hub
+// on this PC and signs in with the loopback local-owner grant. Only the role and HUB_PORT are read from the source tree: no
+// address and no token (SA-AUTH-07 stays: nothing is migrated). Not applied to isolated (IRIS_CONFIG_DIR) runs.
+function sourceHubDefaults(p, env = process.env) {
+  if (p.mode !== 'dev' || p.isolated || !p.hubBundle) return null
+  const read = (...parts) => {
+    try {
+      return fs.readFileSync(path.join(p.hubBundle, ...parts), 'utf8')
+    } catch {
+      return '' // not set up yet: the wizard shows, as before
+    }
+  }
+  if (read('.iris-role').trim() !== 'hub') return null
+  const fromFile = read('hub', '.env').match(/^\s*HUB_PORT\s*=\s*["']?(\d+)/m)
+  const port = String(env.HUB_PORT || (fromFile && fromFile[1]) || '').trim()
+  return { ...DEFAULTS, role: 'hub', onboarded: true, hub_url: /^\d+$/.test(port) ? `ws://localhost:${port}/ws` : DEFAULT_URL }
+}
+
 // Returns { config, migrated, legacyRefused }. Only writes when a legacy migration happened.
 function loadConfig(p) {
   const existing = readJson(p.configFile)
@@ -95,15 +114,17 @@ function loadConfig(p) {
   }
   const legacy = p.legacyConfig && fs.existsSync(p.legacyConfig) ? readJson(p.legacyConfig) : null
   if (legacy && !legacyMigrationAllowed(p)) {
-    console.warn(`[iris] not migrating ${p.legacyConfig} into ${p.configFile}: it is inside the source tree (pass --migrate-legacy-config to do it on purpose)`)
-    return { config: { ...DEFAULTS }, migrated: false, legacyRefused: true }
+    const source = sourceHubDefaults(p)
+    if (source) console.log(`[iris] source checkout set up as the hub: connecting to ${source.hub_url} on this PC`)
+    else console.warn(`[iris] not migrating ${p.legacyConfig} into ${p.configFile}: it is inside the source tree (pass --migrate-legacy-config to do it on purpose)`)
+    return { config: source || { ...DEFAULTS }, migrated: false, legacyRefused: true }
   }
   if (legacy) {
     const config = migrateLegacy(legacy)
     writeJson(p.configFile, config)
     return { config, migrated: true }
   }
-  return { config: { ...DEFAULTS }, migrated: false }
+  return { config: sourceHubDefaults(p) || { ...DEFAULTS }, migrated: false }
 }
 
 // SA-AUTH-05 migration: an owner token must never sit in clear in config.json (%APPDATA% is roaming, synced and backed up). If
@@ -206,6 +227,7 @@ module.exports = {
   isLocalUrl,
   normalizeHubUrl,
   loadConfig,
+  sourceHubDefaults,
   saveConfig,
   scrubClearToken,
   legacyMigrationAllowed,

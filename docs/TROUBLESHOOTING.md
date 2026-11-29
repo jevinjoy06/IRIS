@@ -24,9 +24,16 @@ Banner: "Can't reach the IRIS hub". The app retries by itself.
 
 - Start the hub: `npm run hub` (leave the window open). With the installer, use the tray menu, Start hub.
 - Check it is up: `python packaging/hubctl.py status --json`, or open `http://localhost:7865/status` in a browser.
-- Port in use: "something already answers on ... port" means another hub, often a dev copy, owns port 7865. Stop it, or change `HUB_PORT`. The doctor shows "Port 7865: in use by another program".
+- Port in use: `npm run hub` says "port 7865 is busy" (the installer's hub says "something already answers on ... port") when another hub, often a dev copy, or another program owns the port. Stop it, or set `HUB_PORT` in `hub/.env`. The doctor shows "Port 7865: in use by another program".
 - On a second device, the address in `config.json` must be the hub's Tailscale address, and Tailscale must be running on both machines. Run `tailscale status`.
 - Hub will not start with the installer: read `%LOCALAPPDATA%\IRIS\logs\hub.out.log` and `hub.log`.
+
+## A fresh install from source does not start
+
+- "Node ... is too old": the app needs Node.js 22.12 or newer. Install the current LTS from nodejs.org and open a new terminal.
+- "could not launch ollama": install Ollama from ollama.com/download, then open a new terminal.
+- "a Python package the hub needs is missing": run `python scripts/setup.py` with the same Python that starts the hub.
+- "Port 5173 is already in use" when starting the app: another dev server owns it. Close it and run `npm run client` again.
 
 ## "The hub did not accept this app's token" (token mismatch)
 

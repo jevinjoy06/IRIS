@@ -420,7 +420,8 @@ def get_all() -> dict[str, Any]:
         with memory._connect() as conn:
             rows = conn.execute("SELECT key, value FROM settings").fetchall()
     except sqlite3.Error as e:
-        log.warning("settings read failed, using defaults: %s", e)
+        # a database nobody has initialised yet (the doctor on a fresh install) is normal, not a warning
+        log.log(logging.DEBUG if "no such table" in str(e) else logging.WARNING, "settings read failed, using defaults: %s", e)
         return out
     for row in rows:
         key = row["key"]

@@ -54,8 +54,8 @@ def test_agent_prompt_is_compact(monkeypatch):
     bs = chr(92)
     monkeypatch.setattr(prompts, "_environment", lambda compact=False: chr(10).join([
         "## Hub environment",
-        "- OS: Windows 11; shell for execute_command on the hub: cmd.exe (for PowerShell cmdlets use: powershell -NoProfile -Command \"...\")",
-        f"- Home folder: C:{bs}Users{bs}owner - file_read/file_write/file_list paths are relative to this",
+        "- OS: Windows 11; shell for execute_command on the hub: cmd.exe",
+        f"- Home folder: C:{bs}Users{bs}owner (file_* paths are relative to it)",
         f"- Temp dir (scratch space for throwaway files): C:{bs}Users{bs}owner{bs}AppData{bs}Local{bs}Temp (file_* path: 'AppData/Local/Temp')",
     ]))
     assert len(prompts.agent_system_prompt()) <= 9000
@@ -84,6 +84,29 @@ def test_full_real_prompt_stays_in_budget_in_a_hostile_environment(monkeypatch, 
     env = prompts._environment()
     assert len(env) <= prompts._ENV_BLOCK_MAX and "\n\n" not in env
     assert len(prompts.agent_system_prompt()) <= 9000
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="measures the longer Windows prompt")
+def test_ordinary_windows_host_keeps_full_environment_block(monkeypatch, temp_db):
+    """The fit must not depend on whose machine runs the suite: pin a long but ordinary Windows host (server release,
+    11-letter user name, long time-zone name, search key set) and keep some headroom under the budget."""
+    import platform
+    import tempfile
+
+    from hub.tools import file_system
+
+    bs = chr(92)
+    home = bs.join(["C:", "Users", "runneradmin"])
+    monkeypatch.setattr(file_system, "_ALLOWED_ROOT", Path(home))
+    monkeypatch.setattr(tempfile, "gettempdir", lambda: bs.join([home, "AppData", "Local", "Temp"]))
+    monkeypatch.setattr(platform, "system", lambda: "Windows")
+    monkeypatch.setattr(platform, "release", lambda: "2025Server")
+    monkeypatch.setattr(prompts, "_clock", lambda: "Current local time: Wednesday 2026-11-25 00:23 Central European "
+                                                   "Summer Time (night). Mention it only if asked.")
+    monkeypatch.setenv("TAVILY_API_KEY", "x")
+    text = prompts.agent_system_prompt()
+    assert "- Home folder:" in text
+    assert len(text) <= prompts.AGENT_PROMPT_BUDGET - 40, len(text)
 
 
 def test_human_voice_prompt_keeps_full_environment_block_in_both_tavily_states(monkeypatch):

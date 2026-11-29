@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import json
 import math
+import ntpath
 import os
 import sys
 from urllib.parse import urlsplit
@@ -165,11 +166,13 @@ def _steps(value: object) -> int:
 
 def _ocr_args(path: object, lang: object) -> tuple[str, str]:
     """Validate an OCR request: an absolute local image path (no UNC / device / ADS), allowed extension, language
-    from the allow-list. The file itself is checked again by do_ocr right before use."""
+    from the allow-list. The file itself is checked again by do_ocr right before use.
+    Judged by Windows path rules whatever this process runs on: OCR only runs on Windows devices, and the hub that
+    validates the request first may be Linux."""
     text = _clean(path, "path", 1024)
     if text.startswith(("\\", "//")):
         raise HelperError("UNC and device paths are not allowed")
-    if not os.path.isabs(text):
+    if not ntpath.isabs(text):
         raise HelperError("path must be absolute")
     if ":" in text[2:] or any(c in text for c in '<>"|?*'):
         raise HelperError("path contains characters that are not allowed")

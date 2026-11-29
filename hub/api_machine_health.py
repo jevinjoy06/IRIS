@@ -23,10 +23,11 @@ class CheckBody(BaseModel):
 @router.get("/machines")
 def machines() -> JSONResponse:
     out = []
+    now = machine_health.NOW()  # same clock the tool records with
     for d in devices.list_connected():
         out.append({"device_id": d["device_id"], "name": d["device_name"] or d["device_id"],
                     "is_hub": bool(d["is_hub"]), "can_check": bool(d["can_execute"]),
-                    "disk_trend": machine_health.forecast(machine_health.points(d["device_id"]))})
+                    "disk_trend": machine_health.forecast(machine_health.points(d["device_id"], now))})
     return JSONResponse({"devices": out})
 
 

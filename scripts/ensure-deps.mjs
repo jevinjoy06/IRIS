@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Makes sure every dependency in a package.json really is in node_modules at a satisfying version,
-// and runs `npm install --no-audit --no-fund` when something is missing or stale.
+// Makes sure every dependency in a package.json really is in node_modules at a satisfying version. A first install uses
+// `npm ci` (exactly the lockfile); a repair uses `npm install --no-save`. Neither rewrites a tracked file.
 //
 // Usage: node scripts/ensure-deps.mjs [--check] [dir ...]     (default dir: clients/laptop)
 //   --check   only report (exit 1 if anything is missing/stale); never installs
@@ -15,6 +15,17 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const STAMP = '.iris-deps-hash'
+
+// What the app's tools need (electron and vite say so in their own "engines").
+export const MIN_NODE = '22.12.0'
+
+/** A sentence saying why this Node is too old for the app, or null. */
+export function nodeProblem(version = process.versions.node) {
+  const have = String(version).split('.').map(Number)
+  const need = MIN_NODE.split('.').map(Number)
+  const old = have[0] < need[0] || (have[0] === need[0] && have[1] < need[1])
+  return old ? `IRIS's app needs Node.js ${MIN_NODE} or newer; this is ${version}. Install the current LTS from https://nodejs.org` : null
+}
 
 const parseV = (v) => {
   const m = String(v).match(/^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?/)
@@ -94,9 +105,17 @@ export function ensure(dir, { check = false, log = console.log } = {}) {
   }
   log(`[iris] ${name}: ${problems.length} dependency update(s) needed: ${problems.slice(0, 6).join('; ')}${problems.length > 6 ? '; ...' : ''}`)
   if (check) return false
-  log(`[iris] this is a normal upgrade (package.json moved ahead of node_modules); running npm install in ${name} (this can take a few minutes)...`)
+  const tooOld = nodeProblem()
+  if (tooOld) {
+    console.error(`[iris] ${tooOld}`)
+    return false
+  }
   const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
-  const r = spawnSync(npm, ['install', '--no-audit', '--no-fund'], { cwd: dir, stdio: 'inherit', shell: process.platform === 'win32' })
+  const run = (args) => spawnSync(npm, [...args, '--no-audit', '--no-fund'], { cwd: dir, stdio: 'inherit', shell: process.platform === 'win32' })
+  const first = !existsSync(join(dir, 'node_modules')) && existsSync(join(dir, 'package-lock.json'))
+  log(`[iris] installing the dependencies of ${name} (this can take a few minutes)...`)
+  let r = run(first ? ['ci'] : ['install', '--no-save'])
+  if (first && !r.error && r.status !== 0) r = run(['install', '--no-save']) // lockfile out of step with package.json
   if (r.error || r.status !== 0) {
     console.error(
       `[iris] npm install failed in ${name}${r.error ? ` (${r.error.message})` : ''}.\n` +

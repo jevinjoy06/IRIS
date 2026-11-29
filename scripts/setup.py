@@ -32,6 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pair  # noqa: E402 - sibling module (pairing file helpers)
 
 MIN_TOKEN_CHARS = 32
+APP_NODE = (22, 12)  # electron and vite need it; keep in step with scripts/ensure-deps.mjs MIN_NODE and hub/doctor.py
 DEFAULT_HUB_URL = "ws://localhost:7865/ws"
 # Approximate download sizes in GB (Ollama cannot report this before a pull).
 APPROX_GB = {
@@ -148,6 +149,26 @@ def env_set(text: str, key: str, value: str) -> str:
     return text + ("" if text.endswith("\n") or not text else "\n") + line + "\n"
 
 
+WILDCARD_HOSTS = ("0.0.0.0", "::", "*")
+
+
+def is_wildcard_host(value: str | None) -> bool:
+    return (value or "").split(" #", 1)[0].strip().strip("'\"") in WILDCARD_HOSTS
+
+
+def env_comment_out(text: str, key: str) -> str:
+    return re.sub(rf"^(?=[ \t]*{re.escape(key)}[ \t]*=)", "# ", text, flags=re.M)
+
+
+def fresh_env_text(template_text: str) -> str:
+    """The template as a NEW hub env file: the hub never listens on every network interface unless the owner asks, and
+    the legacy OLLAMA_MODEL key (hub/models.json decides) is not carried over."""
+    text = template_text
+    if is_wildcard_host(env_get(text, "HUB_HOST")):
+        text = env_comment_out(text, "HUB_HOST")
+    return env_comment_out(text, "OLLAMA_MODEL")
+
+
 def is_local_url(url: str) -> bool:
     return (urlparse(url).hostname or "") in ("localhost", "127.0.0.1", "::1")
 
@@ -234,10 +255,10 @@ def check_tools(ctx: Ctx) -> bool:
     node = shutil.which("node")
     nv = version_tuple(run_capture([node, "--version"]) or "") if node else ()
     if not node:
-        out.fail("Node.js not found. Install Node 18+ from nodejs.org (the launcher and app need it).")
+        out.fail("Node.js not found. Install Node 22.12 or newer from nodejs.org (the launcher and app need it).")
         good = False
-    elif nv and nv[0] < 18:
-        out.fail(f"Node {'.'.join(map(str, nv))} is too old; install Node 18 or newer.")
+    elif nv and nv[:2] < ((18, 0) if ctx.args.skip_npm else APP_NODE):
+        out.fail(f"Node {'.'.join(map(str, nv))} is too old; the app needs Node 22.12 or newer (nodejs.org).")
         good = False
     else:
         out.ok(f"Node {'.'.join(map(str, nv)) or '?'}")
@@ -272,6 +293,7 @@ def ensure_python_deps(ctx: Ctx) -> None:
         return
     if ctx.confirm(f"Install the packages in {rel(req)} now?", True):
         out.info("installing packages (this can take a minute)...")
+        sys.stdout.flush()  # keep the line ahead of pip's own output
         if subprocess.run(cmd, check=False).returncode == 0:
             out.ok("packages installed")
         else:
@@ -322,7 +344,7 @@ def setup_hub_env(ctx: Ctx) -> str | None:
 
     if text is None:
         if template.is_file():
-            text = template.read_text(encoding="utf-8")
+            text = fresh_env_text(template.read_text(encoding="utf-8"))
             out.info("creating hub/.env from hub/.env.template")
         else:
             text = ""
@@ -357,6 +379,14 @@ def oauth_pair_agent(ctx: Ctx) -> None:
         out.info("config.json stays in OAuth mode (auth=oauth): the first IRIS start will show the pairing code, "
                  "you approve it once on the hub, and the credential is saved for later.")
         out.info("Approve later: python clients/laptop/agent.py --oauth   (approve the code in the Command Center or at the hub's /oauth/device page)")
+
+
+def warn_wildcard_host() -> None:
+    """An existing hub env file is the owner's: it is not edited, but listening on every interface is pointed out."""
+    env_path = ROOT / "hub" / ".env"
+    if env_path.is_file() and is_wildcard_host(env_get(env_path.read_text(encoding="utf-8"), "HUB_HOST")):
+        out.warn("hub/.env sets HUB_HOST to every network interface: anyone on your network can reach the hub.")
+        out.info("Unless you need that: python scripts/set_env.py --unset HUB_HOST   (then restart the hub)")
 
 
 def offer_remove_legacy_model(ctx: Ctx) -> None:
@@ -516,8 +546,6 @@ def npm_install(ctx: Ctx) -> None:
     # ensure-deps checks EVERY dependency (not just that node_modules exists), so a package.json that
     # gained packages since the last install is repaired instead of skipped.
     sys.stdout.flush()
-    out.info("Note: a message like 'vite 5.x does not satisfy ^8.x' just means the lockfile moved on; "
-             "npm install below upgrades it. That is normal, not an error.")
     if subprocess.run([node, str(script), *map(str, targets)], check=False).returncode == 0:
         out.ok("app dependencies are installed and up to date")
     else:
@@ -600,8 +628,8 @@ def check_voice_deps(ctx: Ctx) -> None:
     if drifted:
         out.warn("voice packages differ from the tested versions: " + "; ".join(drifted))
     out.info("To fix: python -m pip install -r voice/requirements.txt")
-    out.info("If pip complains about torch==2.4.1 (Python 3.13): python -m pip install --no-deps useful-moonshine==20241016")
-    out.info("then install the rest. Tested versions are listed in voice/requirements.lock.txt. Text chat works without them.")
+    out.info("then:   python -m pip install --no-deps -r voice/requirements-moonshine.txt")
+    out.info("Tested versions are listed in voice/requirements.lock.txt. Text chat works without them.")
 
 
 def run_doctor(ctx: Ctx) -> tuple[int, bool]:
@@ -807,6 +835,7 @@ def main(argv: list[str] | None = None) -> int:
     token = setup_hub_env(ctx)
     if not args.client_only:
         offer_remove_legacy_model(ctx)
+        warn_wildcard_host()
     setup_clients(ctx, token or "")
     if args.oauth:
         oauth_pair_agent(ctx)
@@ -820,6 +849,9 @@ def main(argv: list[str] | None = None) -> int:
     write_role_marker(ctx)
     code, unreachable = (0, False) if args.skip_doctor else run_doctor(ctx)
     print()
+    if ctx.dry:
+        out.ok("Dry run finished: nothing was changed. Run it again without --dry-run to set IRIS up.")
+        return code
     if code == 0 and unreachable:
         out.ok("Setup complete; the hub is not reachable right now.")
         out.info("Start it on the desktop (npm run hub), then re-run: python -m hub doctor")

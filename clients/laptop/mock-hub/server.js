@@ -723,4 +723,5 @@ wss.on('connection', (ws, req) => {
   ws.on('close', () => { clients.delete(c); clearTimeout(authTimer) })
 })
 
-server.listen(PORT, () => console.log(`[mock-hub] ws://localhost:${PORT}/ws  rest http://localhost:${PORT}/api/*  speed x${SPEED}${TOKEN ? '  (token required)' : ''}`))
+// This PC only (MOCK_HOST=0.0.0.0 to open it to a phone on your network): no firewall prompt for a demo.
+server.listen(PORT, process.env.MOCK_HOST || '127.0.0.1', () => console.log(`[mock-hub] ws://localhost:${PORT}/ws  rest http://localhost:${PORT}/api/*  speed x${SPEED}${TOKEN ? '  (token required)' : ''}`))

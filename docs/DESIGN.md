@@ -1,13 +1,13 @@
 # IRIS design
 
-The shape of the system and the trade-offs behind it. Short records of individual choices are in [DECISIONS.md](DECISIONS.md);
-the code map is in [ARCHITECTURE-MAP.md](ARCHITECTURE-MAP.md).
+This page describes how the system is put together and the trade-offs behind it. Short records of individual choices are in
+[DECISIONS.md](DECISIONS.md); the code map is in [ARCHITECTURE-MAP.md](ARCHITECTURE-MAP.md).
 
 ## Goals and constraints
 
 - A personal assistant that plans multi-step work, recovers from failures, notices things and can act on your devices.
 - Models run on hardware you own. The reference machine has a 16 GB GPU, and that limit shapes much of the design.
-- It can run commands and touch accounts, so the model's output is never what grants permission.
+- It can run commands and touch accounts, so the model's output never grants permission.
 - Usable by voice or text, from more than one device.
 
 ## Shape
@@ -50,12 +50,12 @@ has to be reachable.
 ## A turn
 
 1. A message arrives over an authenticated WebSocket.
-2. The small `fast` model triages it: plain reply, or task. Any doubt or error counts as a task, because treating a task as chat
+2. The small `fast` model triages it as a plain reply or a task. Any doubt or error counts as a task, because treating a task as chat
    invites invented results, while the reverse costs one extra round.
 3. A reply streams straight back. A task goes to the runner, which loops: think, call tools, observe, adjust.
 4. The runner is bounded by a step budget and a wall-clock budget. A failed call is returned to the model word for word with a note
    to try something else, an identical failed call is not run twice, and an action with a side effect gets a nudge to verify it.
-5. Every step is published as an activity event, which is what the app shows live and what is stored for later.
+5. Every step is published as an activity event. The app shows these events live, and they are stored for later.
 
 ## Fitting a small context
 
@@ -105,13 +105,13 @@ than forcing a swap. [OLLAMA-RELIABILITY.md](OLLAMA-RELIABILITY.md).
 ## Storage
 
 One SQLite database holds conversations, facts, procedures, activity and schedules, with schema versions and migrations in one
-module. It keeps backup and deletion simple; the price is that this module is the most connected file in the code base.
+module. This keeps backup and deletion simple, but it also makes that module the most connected file in the code base.
 
 ## Hardware path
 
 The FPGA track rebuilds the wake-word step in logic: I2S microphone input, a fixed-point front end, a 40-64-2 network on a single
 multiply-accumulate unit, a gate that requires consecutive detections, and one byte over a serial line to the voice pipeline.
-Python reference models and Verilog testbenches are compared bit for bit. It targets the RealDigital Blackboard (Zynq-7007S), with the Basys 3 as
-the original target and fallback. It is verified in simulation only, uses the stand-in word
+Python reference models and Verilog testbenches are compared bit for bit. The track targets the RealDigital Blackboard
+(Zynq-7007S), with the Basys 3 as the original target and fallback. It is verified in simulation only, uses the stand-in word
 "marvin", and scores below the software detector on their (different) tests.
 [../hardware/docs/architecture.md](../hardware/docs/architecture.md).

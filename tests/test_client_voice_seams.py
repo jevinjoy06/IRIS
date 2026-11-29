@@ -38,3 +38,19 @@ def test_pipeline_claim_uses_the_wired_provider(monkeypatch):
     import numpy as np
     claim = p._build_claim(0.9, np.zeros(1280, dtype=np.float32))
     assert claim["last_input_age_s"] == 7.0
+
+
+def test_voice_without_its_packages_says_what_to_do(monkeypatch):
+    import sys
+    from pathlib import Path
+
+    import pytest
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "clients" / "laptop"))
+    import main as client
+
+    monkeypatch.setitem(sys.modules, "voice.pipeline", None)  # what a machine without numpy / sounddevice sees
+    with pytest.raises(SystemExit) as stop:
+        client.run_voice({"hub_url": "ws://localhost:7865/ws"})
+    text = str(stop.value)
+    assert "Voice cannot start" in text and "requirements-moonshine.txt" in text and "text chat" in text

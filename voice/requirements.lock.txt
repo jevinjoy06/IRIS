@@ -5,11 +5,10 @@
 # written without network access. hub/requirements.lock.txt is the hash-pinned pip-compile lock for the hub.
 # Regenerate with network access:  pip-compile --output-file=voice/requirements.lock.txt voice/requirements.txt
 #
-# Install (Python 3.13): moonshine's metadata pins torch==2.4.1, which does not resolve there, so install it
+# Install (Python 3.13): moonshine's metadata pins torch==2.4.1, which does not resolve there, so it is installed
 # without its metadata deps; every real runtime dep of it is listed below.
-#   python -m pip install -r voice/requirements.txt          (if this fails on torch 2.4.1:)
-#   python -m pip install --no-deps useful-moonshine==20241016
-#   python -m pip install <the other pins in this file>
+#   python -m pip install -r voice/requirements.txt
+#   python -m pip install --no-deps -r voice/requirements-moonshine.txt
 # scripts/setup.py checks the installed set against this file and prints the fix.
 openwakeword==0.6.0
 onnxruntime==1.31.1

@@ -18,8 +18,9 @@ IRIS is an assistant you talk to or type to. It runs on your own computer. The t
 | Need | Notes |
 | --- | --- |
 | Windows 11 | Other systems are untested. |
+| Python 3.13, Node.js 22.12 or newer, Git | From source only; the installer brings its own Python. From python.org, nodejs.org and git-scm.com. |
 | A PC with an NVIDIA GPU, 16 GB VRAM | For the default models. A smaller GPU or no GPU still works, but slowly. |
-| About 25 GB of free disk | For the models. |
+| About 25 GB of free disk | For the models. Allow another 1 to 2 GB for the code and its packages. |
 | Ollama | Free, from ollama.com. IRIS never installs it silently. |
 | Tailscale | Only if you want a second device. Free, from tailscale.com. |
 | A Google or Microsoft account | Optional. Only for calendar and mail. See [CONNECT-ACCOUNTS.md](CONNECT-ACCOUNTS.md). |
@@ -41,7 +42,15 @@ It installs for your user account and does not need admin rights. On first run t
 
 ### Option B: from source
 
-You need Python 3.13 (python.org), Node.js 18 or newer (nodejs.org) and Ollama. Open a terminal in the IRIS folder and run:
+You need Python 3.13 (python.org), Node.js 22.12 or newer (nodejs.org) and Ollama. Download the source and open a terminal
+in the IRIS folder:
+
+```bash
+git clone https://github.com/jevinjoy06/IRIS.git
+cd IRIS
+```
+
+Then run:
 
 ```bash
 python scripts/setup.py     # token, configs, models, dependencies, then a health check
@@ -51,7 +60,11 @@ npm run client              # opens the IRIS app
 
 `npm run all` starts the hub and the app together.
 
-`setup.py` asks before it downloads anything large. Add `--yes` to accept everything, or `--dry-run` to see what it would do without changing anything. It is safe to run again. If `python` is not found, use `py scripts/setup.py`.
+`setup.py` asks before it downloads anything large. Add `--yes` to accept everything, or `--dry-run` to see what it would do without changing anything. It is safe to run again. If `python` is not found, use `py -3.13 scripts/setup.py`.
+
+`npm run client` goes in a second terminal. The first time, it downloads Electron (the app's runtime, a bit over 100 MB). On a PC where `setup.py` set up the hub, the app opens already connected to that hub; the installer's first-run questions do not appear.
+
+If `npm run hub` says the port is busy, another hub or program owns port 7865: stop it, or add `HUB_PORT=<number>` to `hub/.env` and start both again.
 
 ## First run
 
@@ -92,12 +105,15 @@ Every tool IRIS can use, and whether it asks first, is listed in [TOOLS.md](TOOL
 
 ### Wake word and voice (optional)
 
-The wake phrase is **"hey iris"**. Speech runs on your machine: the wake word model is `voice/models/iris.onnx` (not included in this repository: copy or train one, see [voice/wakeword.md](voice/wakeword.md)), transcription uses Moonshine and speech uses Kokoro. Voice is not part of the Electron app. It is a separate program:
+Everything else works without voice. The wake phrase is **"hey iris"**. Speech runs on your machine: the wake word model is `voice/models/iris.onnx` (not included in this repository: copy or train one, see [voice/wakeword.md](voice/wakeword.md)), transcription uses Moonshine and speech uses Kokoro. Voice is not part of the Electron app. It is a separate program:
 
 ```bash
 pip install -r voice/requirements.txt
+pip install --no-deps -r voice/requirements-moonshine.txt
 python clients/laptop/main.py --voice
 ```
+
+The second command is separate because that package's metadata asks for a PyTorch version that does not exist for Python 3.13. Spoken replies also need `kokoro-v1.0.onnx` and `voices-v1.0.bin` in `voice/models/` (about 340 MB, from github.com/thewh1teagle/kokoro-onnx/releases), and the transcription model downloads on first use. If something is missing, voice mode says what and stops; text chat keeps working.
 
 `setup.py` creates `voice/config.json` from the template. `npm run doctor` shows whether the voice models are present. A spoken request that needs approval says "That needs your approval on screen." Approvals are never given by voice.
 
@@ -146,7 +162,7 @@ py scripts/setup.py --client-only
 npm run laptop
 ```
 
-`setup.py` takes the file from the Tailscale inbox, asks for the 6-digit code, shows the hub address, writes the configs and deletes the file. `npm run laptop` runs the app and the device agent together. A device that only connects does not need Ollama, models or a GPU.
+`setup.py` takes the file from the Tailscale inbox, asks for the 6-digit code, shows the hub address, writes the configs and deletes the file. `npm run laptop` runs the app and the device agent together. The file sets up the device agent and the command-line client; the app asks for a pairing code of its own the first time (step 2 above). A device that only connects does not need Ollama, models or a GPU.
 
 ## Where your data lives
 

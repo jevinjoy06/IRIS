@@ -1,5 +1,6 @@
 """Pytest configuration and shared fixtures."""
 import os
+import sqlite3
 import sys
 import tempfile
 from pathlib import Path
@@ -29,6 +30,22 @@ for _name in ("webrtcvad", "openwakeword", "openwakeword.model", "sounddevice"):
 from hub import memory, ollama_guard
 
 ollama_guard.install_if_enabled()  # IRIS_FORBID_OLLAMA=1 (CI/staging): any connect to :11434 raises RealOllamaForbidden
+
+_connect_durable = memory._connect
+
+
+def _connect_without_fsync():
+    """Test databases are throwaway: do not wait for the disk on every statement. Creating the schema commits each
+    table on its own, which was most of the suite's run time (far more on a CI runner's disk)."""
+    conn = _connect_durable()
+    try:
+        conn.execute("PRAGMA synchronous=OFF")
+    except sqlite3.DatabaseError:
+        pass  # a deliberately damaged database: the test reads the error from its own first query
+    return conn
+
+
+memory._connect = _connect_without_fsync
 
 
 @pytest.fixture
@@ -266,6 +283,16 @@ def _no_real_process_control(monkeypatch):
     monkeypatch.setattr(ollama_health, "_spawn", _boom)
     yield
     ollama_health.reset()
+
+
+@pytest.fixture(autouse=True)
+def _no_leftover_confirmation_hooks():
+    """The server lifespan installs process-global approval hooks and never removes them. Left in place, the
+    "nobody is here" probe stretches a later test's short confirmation timeout to 600 s."""
+    from hub import pending_confirmations
+    pending_confirmations.set_router(None)
+    pending_confirmations.set_card_route(None)
+    yield
 
 
 @pytest.fixture(autouse=True)

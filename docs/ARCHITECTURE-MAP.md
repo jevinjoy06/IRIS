@@ -9,8 +9,8 @@ and [DECISIONS.md](DECISIONS.md).
 ## How this map was made
 
 The numbers come from a knowledge graph built with [graphify](https://pypi.org/project/graphifyy/) 0.9.119 over the files in this
-repository, code and Markdown structure only: no language model, no API key. Test folders, lock files, PCB data and weight
-files were left out. The compact result is committed as [graph/graph-summary.json](graph/graph-summary.json); the full graph
+repository. The graph covers code and Markdown structure only, and building it used no language model and no API key.
+Test folders, lock files, PCB data and weight files were left out. The compact result is committed as [graph/graph-summary.json](graph/graph-summary.json); the full graph
 (about 18 MB) is not.
 
 | | |
@@ -24,7 +24,7 @@ clients talk to the hub over WebSocket and REST, which a code graph does not see
 
 ## Request path
 
-The path a request takes, checked against the imports in the named files.
+This is the path a request takes, checked against the imports in the named files.
 
 ```mermaid
 flowchart TD
@@ -123,8 +123,8 @@ graphify groups densely connected nodes. The names below were chosen from each g
 
 ## What the map shows
 
-- **Tool families do not depend on each other.** They meet only in the registry, the policy tables and the risk gate, which is why a
+- Tool families do not depend on each other. They meet only in the registry, the policy tables and the risk gate, so a
   family can be added without touching the rest.
-- **The risk gate sits between every source of actions and the tools.** Chat tasks, scheduled work, proactive plays and
+- The risk gate sits between every source of actions and the tools. Chat tasks, scheduled work, proactive plays and
   assistant-drafted tools all pass through it.
-- **Storage is a single choke point.** New tables go through the migration path in `hub/memory.py`.
+- Storage goes through a single point. New tables use the migration path in `hub/memory.py`.

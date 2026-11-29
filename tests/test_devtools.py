@@ -4,8 +4,10 @@ tool wrapper (hub/tools/devtools.py) and the device agent's `devtool` message.
 All Win32 calls are mocked: nothing here presses a key, opens a browser or locks a screen."""
 import asyncio
 import json
+import posixpath
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -343,6 +345,14 @@ def test_ocr_build_argv_ok_and_roundtrip():
     assert H.build_argv("ocr_text", {"path": OCR_IMG}) == ["ocr", OCR_IMG, "auto"]
     argv = H.build_argv("ocr_text", {"path": OCR_IMG, "language": "en-US"})
     assert H.argv_to_call(argv) == ("ocr_text", {"path": OCR_IMG, "language": "en-US"})
+
+
+def test_ocr_path_is_judged_as_a_windows_path_even_on_a_posix_hub(monkeypatch):
+    monkeypatch.setattr(H, "os", SimpleNamespace(path=posixpath))   # the helper sees a Linux hub's os.path
+    assert H.build_argv("ocr_text", {"path": OCR_IMG}) == ["ocr", OCR_IMG, "auto"]
+    for bad in ("/home/me/a.png", "C:a.png", "rel/a.png"):
+        with pytest.raises(H.HelperError):
+            H.build_argv("ocr_text", {"path": bad})
 
 
 @pytest.mark.parametrize("args", [

@@ -285,12 +285,25 @@ async def _run_text_session(hub_url: str, token, config: dict) -> None:
                     break
 
 
+def voice_unavailable(reason: str) -> str:
+    return (f"Voice cannot start: {reason}\n"
+            "Voice is optional; the hub and the app work without it, and so does text chat:\n"
+            "    python clients/laptop/main.py\n"
+            "To set voice up (docs/START-HERE.md, \"Wake word and voice\"):\n"
+            "    python -m pip install -r voice/requirements.txt\n"
+            "    python -m pip install --no-deps -r voice/requirements-moonshine.txt\n"
+            "and put a wake-word model at voice/models/iris.onnx (docs/voice/wakeword.md).")
+
+
 def run_voice(config: dict) -> None:
     # Ensure project root is importable
     if str(PROJECT_ROOT) not in sys.path:
         sys.path.insert(0, str(PROJECT_ROOT))
 
-    from voice.pipeline import Pipeline
+    try:
+        from voice.pipeline import Pipeline, WakeModelNotFoundError
+    except ImportError as exc:
+        raise SystemExit(voice_unavailable(f"a voice package is missing ({exc.name})")) from None
     voice_cfg = load_voice_config(config["hub_url"], config.get("hub_token", ""))
     from voice import hub_auth   # R4-03c: voice signs in with its own grant; the shared token is the fallback
     auth = hub_auth.resolve(voice_cfg)
@@ -301,7 +314,12 @@ def run_voice(config: dict) -> None:
     except ImportError:  # imported as a package
         from . import agent as device_agent
     device_agent.wire_voice_seams(voice_cfg)   # idle-time report for wake arbitration + earcon speaker
-    Pipeline(voice_cfg).run()
+    try:
+        Pipeline(voice_cfg).run()
+    except WakeModelNotFoundError as exc:
+        raise SystemExit(voice_unavailable(str(exc))) from None
+    except ImportError as exc:  # openwakeword and friends are imported when the pipeline starts
+        raise SystemExit(voice_unavailable(f"a voice package is missing ({exc.name})")) from None
 
 
 if __name__ == "__main__":

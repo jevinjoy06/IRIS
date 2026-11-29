@@ -26,13 +26,15 @@ jobs:
       - run: ruff check hub scripts packaging tests
 
   pytest:
-    name: pytest (${{ matrix.os }})
+    name: pytest (${{ matrix.os }} ${{ matrix.shard }}/3)
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
+        # Whole test files per shard (--shard I/N in tests/conftest.py, deterministic).
+        shard: [1, 2, 3]   # keep in sync with the /3 in `name:` and in the --shard flag below
     # IRIS is developed on Windows; the ubuntu leg is informational.
     continue-on-error: ${{ matrix.os != 'windows-latest' }}
     steps:
@@ -49,7 +51,10 @@ jobs:
         shell: bash
         env:
           IRIS_FORBID_OLLAMA: "1"
-        run: python -m pytest -q -p no:cacheprovider -n auto --reruns 1 --only-rerun "AssertionError|TimeoutError"
+        run: >-
+          python -m pytest -q -p no:cacheprovider -n auto --shard "${{ matrix.shard }}/3"
+          -rfER --durations=25 -o faulthandler_timeout=600
+          --reruns 1 --only-rerun "AssertionError|TimeoutError"
 
   client:
     runs-on: windows-latest

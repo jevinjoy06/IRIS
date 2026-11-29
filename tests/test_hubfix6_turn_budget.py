@@ -11,6 +11,7 @@ import pytest
 
 from hub import events, models
 from hub.agent import runner, triage
+from hub.persona import lines
 
 MSGS = [{"role": "user", "content": "hi"}]
 
@@ -91,7 +92,7 @@ async def test_triage_then_agent_share_one_budget(monkeypatch):
     took = time.monotonic() - t0
     assert took <= 3.0 + 0.7, took
     assert res.error.startswith("model_stalled"), res.error
-    assert "stopped answering" in res.answer
+    assert res.answer in {v.text for v in lines.variants("fail.stalled")}, res.answer   # the wording rotates
     failed = [k for a, k in seen if a and a[0] == "task_failed"]
     assert len(failed) == 1 and failed[0]["data"]["reason"] == "model_stalled"
     assert t.closed == t.chats and t.chats >= 2

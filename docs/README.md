@@ -1,6 +1,6 @@
 # IRIS documentation
 
-New here? Start with the [overview](IRIS-OVERVIEW.md). To use it, read [START-HERE.md](START-HERE.md).
+If you are new, start with the [overview](IRIS-OVERVIEW.md). To use IRIS, read [START-HERE.md](START-HERE.md).
 
 ## Design
 

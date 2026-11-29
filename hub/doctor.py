@@ -181,12 +181,16 @@ def check_node(root: Path) -> list[Check]:
     node = shutil.which("node")
     out = []
     if not node:
-        out.append(Check("Node.js", FAIL, "not found on PATH", "Install Node 18+ from nodejs.org (needed for the launcher and the app)."))
+        out.append(Check("Node.js", FAIL, "not found on PATH", "Install Node 22.12 or newer from nodejs.org (needed for the launcher and the app)."))
     else:
         text = (_run([node, "--version"]) or "").strip()
-        m = re.match(r"v(\d+)", text)
-        if m and int(m.group(1)) < 18:
-            out.append(Check("Node.js", FAIL, f"{text} is too old", "Install Node 18 or newer."))
+        m = re.match(r"v(\d+)(?:\.(\d+))?", text)
+        have = (int(m.group(1)), int(m.group(2) or 0)) if m else None
+        if have and have < (18, 0):
+            out.append(Check("Node.js", FAIL, f"{text} is too old", "Install Node 22.12 or newer from nodejs.org."))
+        elif have and have < (22, 12):
+            out.append(Check("Node.js", WARN, f"{text} runs the launcher, but the app needs 22.12 or newer",
+                             "Install the current LTS from nodejs.org."))
         else:
             out.append(Check("Node.js", PASS, text or "present"))
     client = root / "clients" / "laptop"
@@ -651,6 +655,10 @@ def check_remote_access(env: dict[str, str]) -> list[Check]:
     wanted = net_bind.compute_bind_set({**os.environ, **env})
     bound = sorted(net_bind.bound_hosts())
     shown = ", ".join(bound or wanted["addrs"])
+    if wanted["host_override"] and set(wanted["addrs"]) & net_bind.FORBIDDEN:
+        return [Check("Tailscale remote access", WARN, "HUB_HOST makes the hub listen on every network interface: "
+                      "anyone on your network can reach it",
+                      "Remove it: python scripts/set_env.py --unset HUB_HOST, then restart the hub")]
     if wanted["host_override"]:
         return [Check("Tailscale remote access", INFO, f"HUB_HOST override in use, listening on {shown}",
                       "Remove HUB_HOST to use the 'Let my other devices reach IRIS' switch instead.")]
@@ -827,7 +835,7 @@ def check_voice(root: Path) -> list[Check]:
             absent.append(f"{mod} ({what})")
     if absent:
         out.append(Check("Voice libraries", WARN, "not installed: " + ", ".join(absent),
-                         "Optional. Run: python -m pip install -r voice/requirements.txt"))
+                         "Optional. Run: python -m pip install -r voice/requirements.txt, then: python -m pip install --no-deps -r voice/requirements-moonshine.txt"))
     else:
         out.append(Check("Voice libraries", PASS, "TTS, ASR and wake-word libraries importable"))
     return out
@@ -853,6 +861,8 @@ def check_confirmations(root: Path, env: dict[str, str]) -> list[Check]:
         from hub.agent import confirm_stats
         detail, hint = confirm_stats.doctor_summary(db)
     except Exception as e:  # noqa: BLE001 - diagnostics must never crash the doctor
+        if "no such table" in str(e):
+            return [Check("confirmations", INFO, "no hub database yet")]
         return [Check("confirmations", INFO, f"could not read confirmation stats: {e}")]
     return [Check("confirmations", WARN if hint else INFO, detail, hint)]
 
@@ -866,6 +876,8 @@ def check_ask_rate(root: Path, env: dict[str, str]) -> list[Check]:
         from hub.agent import ask_stats
         return [Check("chattiness", INFO, ask_stats.doctor_line(db))]
     except Exception as e:  # noqa: BLE001 - diagnostics must never crash the doctor
+        if "no such table" in str(e):
+            return []
         return [Check("chattiness", INFO, f"could not read ask stats: {type(e).__name__}")]
 
 
@@ -1080,6 +1092,8 @@ def check_staging_isolation(env: dict[str, str], data_dir: Path | None = None,
 def run_checks(root: Path | None = None, env: dict[str, str] | None = None, role: str | None = None,
                hub_optional: bool = False) -> list[Check]:
     root = root or default_root()
+    # check_token needs to know what really comes from the shell: load_env merges the env file into its result
+    shell_env = dict(os.environ) if env is None else env
     env = load_env(root) if env is None else env
     detected, why = detect_role(root, role)
     if detected == "client":
@@ -1088,7 +1102,7 @@ def run_checks(root: Path | None = None, env: dict[str, str] | None = None, role
     results += check_python()
     results += check_python_deps()
     results += check_node(root)
-    results += check_token(root, env)
+    results += check_token(root, shell_env)
     results += check_oauth(root, env)
     results += check_port(env)
     oll, _installed = check_ollama(root, env)

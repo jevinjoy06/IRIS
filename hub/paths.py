@@ -47,6 +47,15 @@ def is_production(env: dict[str, str] | None = None) -> bool:
     return env_name(env) in ("production", "staging")
 
 
+def dev_reload(env: dict[str, str] | None = None, platform: str | None = None) -> bool:
+    """Should ``python -m hub`` restart itself when the source changes? Never in production. In dev: yes, except on
+    Windows, where it must be asked for with ``IRIS_RELOAD=1``: uvicorn runs a reloading app on a SelectorEventLoop
+    there, which cannot start subprocesses, so every tool that runs a program (battery, processes, git ...) fails."""
+    if is_production(env):
+        return False
+    return (platform or sys.platform) != "win32" or _env("IRIS_RELOAD", env).lower() in _TRUTHY
+
+
 def default_port(env: dict[str, str] | None = None) -> int:
     """Production/dev hub 7865; the staging hub 7866 so both can run side by side."""
     return 7866 if is_staging(env) else 7865
