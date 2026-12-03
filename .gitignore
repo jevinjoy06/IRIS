@@ -66,3 +66,50 @@ hardware/vivado/out/
 
 # App build outputs
 clients/laptop/build-resources/
+
+# Runtime state. A dev hub's data directory IS hub/, so `git add -A` must not pick any of it up.
+# tests/test_package_leak.py creates each file and checks this list.
+*.tmp
+*.db.*
+*.sqlite*
+*.oauth_secret*
+*.sec
+*.irisbundle
+hub/config.json
+hub/*.zip
+hub/hub_id
+hub/hub_id.pre-import*
+hub/hub_signing.*
+hub/hub.pid
+hub/network.json
+hub/kill_state.json
+hub/moved.json
+hub/notes_vault.json
+hub/livecams_owner.json
+hub/live_ingest_permissions.json
+hub/forge_trusted_hubs.json
+hub/embed_model.pins
+hub/artifacts/
+hub/bin/
+hub/checkpoints/*/
+hub/data/
+hub/iris_attachments/
+hub/iris-checkpoints/
+hub/logs/
+hub/models/
+hub/owner_skills/
+hub/recovery-notes/
+hub/reports/
+hub/runtime/
+hub/secrets/
+hub/secrets-staging/
+# written by the clients and the voice pipeline
+clients/**/config.json
+oauth-*.json
+oauth-*.bin
+window-state.json
+live_hosts.json
+live_active.json
+alarms.json
+voice_drafts.jsonl
+route_corpus.jsonl

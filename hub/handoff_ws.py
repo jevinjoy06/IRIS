@@ -7,7 +7,7 @@ Out (hub -> receiving device's chat socket):
   ``handoff_file_chunk``  {id, index, seq, data}   base64, <= CHUNK_BYTES raw so a frame stays under MAX_FRAME_CHARS
   ``handoff_file_end``    {id, index}
   ``handoff_result``      {id, status}             to the offering device as well
-In (from the receiving device only): ``handoff_accept`` {id}, ``handoff_decline`` {id}.
+In (from the receiving device only): ``handoff_accept`` {id}, ``handoff_decline`` {id}. A voice socket may only decline.
 
 The offer is the owner's confirmation card: nothing is sent until the target accepts. Files are re-validated and
 re-hashed at send time (allowlisted roots, protected paths, 25 MB, SHA-256 must still match). Accepting also moves the
@@ -22,7 +22,7 @@ import logging
 from pathlib import Path
 from typing import Any
 
-from hub import conversation, devices, handoff
+from hub import conversation, devices, handoff, pending_confirmations
 
 log = logging.getLogger("iris.handoff")
 
@@ -95,6 +95,9 @@ def _move_audio(ws: Any) -> None:
 
 
 async def _answer(ws: Any, data: dict, accept: bool) -> None:
+    if accept and pending_confirmations.voice_originated(ws, data):      # voice can only deny
+        await _send(ws, {"type": "error", "text": "a handoff cannot be accepted by voice; accept it on screen"})
+        return
     offer_id = data.get("id")
     device = devices.get_device_id_for_chat_ws(ws)
     if not isinstance(offer_id, str) or not device:

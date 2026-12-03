@@ -1,7 +1,7 @@
 {
   "name": "iris",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "IRIS root scripts - set up, diagnose and launch the hub, app and device agent",
   "type": "module",
   "scripts": {

@@ -4,11 +4,31 @@ Two modes: **Ambient** (orb, caption, step ribbon, approval and proactive cards)
 (sidebar + views). Switch with `Ctrl+Space` or the window-bar button. Settings > "Open in" chooses the start mode.
 
 ## Views
-Tasks (filter by word and outcome) · Conversations (search, pin, export md/json, per-message copy / retry /
-edit and resend) · Devices · Proactive (notification center: grouped, snooze 1h, "why am I seeing this?") ·
-Memory (provenance badges, edit, forget with undo-on-failure) · System · Models (shows a stalled/degraded
-Ollama with the hub's exact fix text) · Log · Settings (Open in, Theme, Text size, Devices & access, MCP,
-Autonomy).
+The sidebar is defined in `clients/laptop/src/lib/nav.js`. A place can hold several views as tabs.
+
+| Group | Place | Tabs and contents |
+|---|---|---|
+| Always shown | Today | Today; What IRIS noticed (proactive cards: grouped, snooze 1 h, "why am I seeing this?") |
+| Always shown | Ask | Conversations (search, pin, export md/json, per-message copy / retry / edit and resend) |
+| Always shown | Needs you | The approval queue |
+| Always shown | Tasks | Tasks (filter by word and outcome); Goals |
+| Always shown | Memory | What IRIS knows (edit, forget); Captured; Privacy |
+| Always shown | Connections | Connected accounts |
+| More: Automations | Scheduled | Upcoming; Routines; Skills; Watches; Automations |
+| More: Automations | Home & devices | Devices; Health |
+| More: Feeds and school | Live | Live; Live feeds |
+| More: Feeds and school | School (only with course data) | Assignments; Courses; Flashcards |
+| More: Feeds and school | Mail (only with a mail account) | Mail |
+| More: Safety | Permissions | Opens Settings at Autonomy |
+| Advanced | Tool Workshop (Labs, owner) | Forged tools |
+| Advanced | Health (owner) | Hub system telemetry |
+| Advanced | Models & access (owner) | Models (shows a stalled or degraded Ollama with the hub's fix text); Activity (the log) |
+| Bottom | Settings | Settings; Help; About |
+
+Features behind **Labs** stay hidden until it is on: Live and Live feeds, Routines, School, the MCP settings section and
+the Tool Workshop. The command palette lists the places and tabs, and old view names such as "Log" or "Proactive" still
+find them. Settings is grouped into General, Connection and access, Permissions (Autonomy) and Advanced (vocabulary,
+Labs).
 
 ## Shortcuts
 | Key | Does |
@@ -37,10 +57,10 @@ Google, try a prompt. Driven by `/api/doctor`, `/api/google/status` and the devi
 light palette keeps AA contrast (e2e checks headings and muted text). The orb sits on a dark disc in light mode.
 
 ## Autonomy (experimental)
-Settings > Autonomy: live hub state (`GET /api/autonomy/state`). Dial per domain (L0-L3; deleting, sending, spending and home security capped at L2; arrow keys move the dial), standing permissions (Revoke), pause/resume all, and the audit log (recent entries, "Verify log integrity"). Writes need the admin scope; a refusal is shown in plain words and the control snaps back. Audit text is shown as inert plain text. The store also carries slices for goals, approvals, digest, quarantine and undo (UI in a later chunk).
+Settings > Autonomy: live hub state (`GET /api/autonomy/state`). Dial per domain (L0-L3; deleting, sending, spending and home security capped at L2; arrow keys move the dial), standing permissions (Revoke), pause/resume all, and the audit log (recent entries, "Verify log integrity"). Writes need the admin scope; a refusal is shown in plain words and the control snaps back. Audit text is shown as inert plain text.
 
 ## Goals (experimental)
-Command Center > Goals, five tabs. **Goals**: status, budgets used (episodes, steps, actions, tokens, GPU s), Pause / Resume / Cancel, evidence and notes, "Why did you do that?" and "Undo last action" where the hub offers them. **Approvals**: each pending call with its exact tool, arguments and frozen-args hash; always-confirm risks (send, delete, spend, home security) are marked; there is no approve-all, and an approval or goal that came from untrusted content cannot be approved in one tap (type the hash tail or goal token). **Digest**: evening and morning, five sections, Undo inside its window. **Memory review**: quarantined facts with source and confidence, Keep or Discard. **Automations**: proposed vs enabled rules; enabling always needs the exact rule name typed. Untrusted text is shown as inert plain text (no links, no markdown). Write controls are hidden when the device is not admin (learned from an admin-only read and any 403; the hub still enforces). Settings > Autonomy keeps the background-goals on/off switch with its warning. Client contract not yet on the hub: GET /api/digest/latest, GET /api/explain, POST /api/undo (the UI hides or explains when absent). Tests: test/refresh-ui.test.mjs, e2e flow 10-goals-refresh.
+Command Center > Tasks > Goals, six tabs. **Goals**: status, budgets used (episodes, steps, actions, tokens, GPU s), Pause / Resume / Cancel, evidence and notes, "Why did you do that?" and "Undo last action" where the hub offers them. **Approvals**: each pending call with its exact tool, arguments and frozen-args hash; always-confirm risks (send, delete, spend, home security) are marked; there is no approve-all, and an approval or goal that came from untrusted content cannot be approved in one tap (type the hash tail or goal token). **Digest**: evening and morning, five sections, Undo inside its window. **Memory review**: quarantined facts with source and confidence, Keep or Discard. **Automations**: proposed vs enabled rules; enabling always needs the exact rule name typed. **Watches**: recurring checks. Untrusted text is shown as inert plain text (no links, no markdown). Write controls are hidden when the device is not admin (learned from an admin-only read and any 403; the hub still enforces). Settings > Autonomy keeps the background-goals on/off switch with its warning. With a hub that lacks `GET /api/digest/latest`, `GET /api/explain` or `POST /api/undo`, the UI hides the control or says so. Tests: test/refresh-ui.test.mjs, e2e flow 10-goals-refresh.
 
 ## Drag and drop
 Drop a file on the window: small text files are inlined into the message box, others are referenced by name.

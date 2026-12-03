@@ -75,4 +75,3 @@ Set `GITHUB_MCP_TOKEN` (a fine-grained token with the least access you need) in 
 - REST (auth required): `GET /api/mcp`, `PATCH /api/mcp` `{"enabled": bool}`, `POST /api/mcp/{name}/reconnect`, `PATCH /api/mcp/{name}` `{"enabled": bool}` (persisted atomically to mcp.json).
 - Failed servers reconnect with exponential backoff (2s up to 5min). Dead links are detected by call failures and periodic pings.
 - Prompts and resources are listed (counts shown) but not exposed to the model.
-- Tests: `tests/test_mcp.py` with the local server `tests/mcp_echo_server.py`.

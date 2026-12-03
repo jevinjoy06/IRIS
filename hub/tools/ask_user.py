@@ -2,8 +2,9 @@
 
 The question is sent as a normal assistant reply (``token`` + ``done``, plus
 TTS audio when available) so every existing client shows/speaks it. The
-user's *next* ``message`` on that socket is routed here (server.py calls
-``deliver``) instead of starting a new turn, which is what unblocks the task.
+next ``message`` with words from the asking socket, the owner or the voice
+pipeline (server.py ``_task_answer`` decides, then calls ``deliver``) is routed
+here instead of starting a new turn, which is what unblocks the task.
 """
 from __future__ import annotations
 

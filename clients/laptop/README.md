@@ -22,10 +22,13 @@ ribbon of the current task's steps resolving to a check or a cross, inline
 Approve/Deny for risky actions (risk, reason, device), and proactive cards that slide
 in with their reason and action buttons. Info cards dismiss themselves.
 
-**Command Center**: Tasks (live + history with step timelines), Devices (live window,
-process, idle), Proactive feed with reasons, Memory (facts and procedures), System
-telemetry, Models (role to model, health), Settings (quiet mode). Endpoints the hub
-does not have yet show an empty state, never an error.
+**Command Center**: a sidebar with Today, Ask, Needs you (the approval queue), Tasks
+(with Goals), Memory (with Captured and Privacy) and Connections; a **More** group
+(Scheduled, Home & devices, Live, School, Mail, Permissions); an **Advanced** group
+(Tool Workshop, hub Health, Models and activity log); and Settings (with Help and
+About). Some places appear only with data, the owner sign-in or Labs; see
+[docs/UI.md](../../docs/UI.md). Endpoints the hub does not have yet show an empty state,
+never an error.
 
 ## Hotkeys
 

@@ -17,7 +17,8 @@ redistributing it is not permitted. Dependencies keep their own licences: [THIRD
 
 IRIS is a personal assistant made of a hub and its clients. The hub runs on a PC with a GPU. It plans multi-step tasks
 with language models served by Ollama, keeps its memory in SQLite, and acts through tools. Calls classed as deleting, sending or
-spending stop at an approval card, and text from web pages, files and mail is treated as untrusted. The clients are a desktop app
+spending stop at an approval card, and text from web pages, files and mail is treated as untrusted. Not every action asks: see
+[what runs without a card](docs/IRIS-OVERVIEW.md#5-the-safety-model-in-plain-words). The clients are a desktop app
 (an orb you talk or type to), a command-line voice client and a device agent, and each is paired with its own revocable
 credential. The hardware side of the project implements a small wake-word network in Verilog.
 
@@ -37,13 +38,13 @@ Screenshots come from the web build against a scripted mock hub with invented da
 | At a glance | | Check it with |
 | --- | --- | --- |
 | Tools | 383 definitions: 326 built in, 57 from connectors | `python scripts/tools_inventory.py --summary` |
-| Python tests | 5,441 passed, 15 skipped, from 196 test files | `python -m pytest -q -n auto` |
-| App tests | 902 passed, 1 skipped, from 97 test files | `cd clients/laptop && npm ci && npm test` |
+| Python tests | 6,860 passed, 27 skipped, from 213 test files | `python -m pytest -q -n auto` |
+| App tests | 905 passed, 1 skipped, from 98 test files | `cd clients/laptop && npm ci && npm test` |
 | Verilog | 16 testbenches: all passed with the full stimulus set; 14 run from this repository as is | `bash hardware/sim/run_all.sh` |
 | FPGA size (Yosys estimate) | Blackboard (XC7Z007S): 4,729 LUTs; Basys 3 (XC7A35T): 4,704; both 9 DSP48E1, 5 RAMB18 | `bash hardware/sim/synth_check.sh blackboard`, then without the argument |
 
-Figures were measured on 2026-11-26 on Windows 11 with Python 3.13 and Node 24, on the files in this repository (the app
-tests again on 2026-11-28).
+Figures were measured on 2026-11-26 on Windows 11 with Python 3.13 and Node 24, on the files in this repository (the Python
+and app tests again on 2026-12-01).
 
 ## Architecture
 

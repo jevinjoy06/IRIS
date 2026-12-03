@@ -13,6 +13,7 @@ const { createCompanions } = require('./lib/companions')
 const { helperSpecs, startHelpers, WANT_HELPERS } = require('./lib/helpers')
 const { OAuthSession, parsePairInput, normalizeHubUrl, hubFingerprint, hostIsPrivatePath, urlHost, REPIN_PHRASE } = require('./oauth_core')
 const { pairingWords } = require('./lib/safety_words')
+const { localKeys } = require('./lib/localowner')
 const { makeOAuthStore } = require('./lib/oauth_store')
 const { fetchCompat } = require('./lib/compat')
 const { parseDeepLink } = require('./lib/deeplink')
@@ -383,11 +384,29 @@ function ensureOnboarded({ app, P, cfgLib, appConfig }) {
           start_at_login: Boolean(startAtLogin),
         })
         if (startAtLogin) setStartAtLogin(app, true)
+        session = null // sign in afresh to the hub just configured
         return { ok: true, message: st.message }
       } catch (err) {
         return { ok: false, error: err.message }
       }
     })
+
+    // The hub's setup and pairing routes need its owner. On the hub PC this app is the hub's own local app, exactly as
+    // the main window is after setup: its own revocable grant, never the hub's token. Only for a hub on this PC.
+    const hubAuth = async () => {
+      if (!session && config.role === 'hub' && !config.hub_token && cfgLib.isLocalUrl(config.hub_url)) {
+        session = new OAuthSession({
+          ...localKeys(P),
+          localOwner: true,
+          scope: 'client admin',
+          hubUrl: config.hub_url,
+          deviceName: config.device_name || os.hostname(),
+          store: makeOAuthStore({ dir: P.configDir, hubUrl: config.hub_url, safeStorage }),
+        })
+      }
+      const token = session ? await session.getAccessToken() : config.hub_token
+      return token ? { Authorization: `Bearer ${token}` } : {}
+    }
 
     // R2-12 W2: the wizard's only hub calls. Method + path must match this list exactly; nothing else is proxied.
     const SETUP_CALLS = new Set(['GET /api/setup/checklist', 'POST /api/setup/facts', 'PATCH /api/settings', 'GET /api/setup/remote_access', 'POST /api/setup/remote_access'])
@@ -395,13 +414,18 @@ function ensureOnboarded({ app, P, cfgLib, appConfig }) {
       const method = String(req && req.method).toUpperCase()
       const p = String(req && req.path)
       if (!SETUP_CALLS.has(`${method} ${p}`)) return { ok: false, error: 'not allowed' }
+      // these calls carry admin rights: the one settings write is the owner's name, rebuilt here, so nothing else passes
+      let body = (req && req.body) || {}
+      if (method === 'PATCH') {
+        if (typeof body.owner_name !== 'string') return { ok: false, error: 'not allowed' }
+        body = { owner_name: body.owner_name }
+      }
       try {
         const base = cfgLib.normalizeHubUrl(config.hub_url).replace(/^ws/, 'http').replace(/\/ws\/?$/, '')
-        const token = session ? await session.getAccessToken() : config.hub_token
         const res = await fetch(base + p, {
           method,
-          headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-          body: method === 'POST' ? JSON.stringify(req.body || {}) : method === 'PATCH' ? JSON.stringify(req.body || {}) : undefined,
+          headers: { 'Content-Type': 'application/json', ...(await hubAuth()) },
+          body: method === 'GET' ? undefined : JSON.stringify(body),
           signal: AbortSignal.timeout(20000),
         })
         if (!res.ok) return { ok: false, error: `the hub answered ${res.status}` }
@@ -416,8 +440,7 @@ function ensureOnboarded({ app, P, cfgLib, appConfig }) {
     let pairTicket = null
     const hubCall = async (method, p) => {
       const base = cfgLib.normalizeHubUrl(config.hub_url).replace(/^ws/, 'http').replace(/\/ws\/?$/, '')
-      const token = session ? await session.getAccessToken() : config.hub_token
-      const res = await fetch(base + p, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: method === 'POST' ? '{}' : undefined, signal: AbortSignal.timeout(15000) })
+      const res = await fetch(base + p, { method, headers: { 'Content-Type': 'application/json', ...(await hubAuth()) }, body: method === 'POST' ? '{}' : undefined, signal: AbortSignal.timeout(15000) })
       return { status: res.status, body: res.ok ? await res.json() : null }
     }
     const dropTicket = async () => {

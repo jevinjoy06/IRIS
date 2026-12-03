@@ -36,7 +36,7 @@ The token never appears: bearer headers, `token=` values, the configured `IRIS_T
 
 ## Reading it, three ways
 
-### 1. The Log view (Command Center, "Log")
+### 1. The log view (Command Center, Advanced, "Models & access", "Activity" tab; owner sign-in)
 
 Left: conversations (search, outcome dots, counts, permission prompts). Right: the transcript as a timeline. Your messages and IRIS's
 are bubbles; tool calls are one-liners (`execute_command · failed · 30.0 s timeout`) that expand to arguments and the result

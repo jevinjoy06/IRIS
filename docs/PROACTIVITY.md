@@ -14,9 +14,15 @@ The model never decides whether to speak.
 | End of day (A2/D6) | `eod` | After 18:00 once you have been idle 10 min (or "wrap up"): tasks, commits, stale uncommitted work in `repos_watch`, first event tomorrow. |
 | Battery low (E1) | `battery_low` | Per-device, from context frames (`battery_percent`, `plugged`); hysteresis 15/20 %; critical at 5 %. |
 | Device offline (E3) | `device_offline` | A device that was active (idle < 5 min) vanished and stayed gone 10 min. Sleeping devices are silent. |
+| Flashcards due (B7) | `cards_due` | At most one nudge a day when enough reviewed cards are due, you are active and no study block is running. |
+| Mail digest | `mail_digest` | Off by default. One morning card with counts of urgent and needs-reply mail and up to two sender names. |
+| Lecture capture offer | `lecture_capture` | Off by default. After a class for one of your courses ends, offers to summarise your notes (at most two offers a day). |
 
 ## Delivery rules
 
+* `hub/autonomy/attention.py` (the attention router) decides how loud each nudge may be. Besides the rules below it uses
+  presence (when you are away, asleep, in a meeting or in fullscreen, most items are held or quietened) and taint (a nudge
+  marked as third-party text is never spoken or shown as a toast).
 * Cards from plays are **sticky**: they stay until you act. Plain info cards from the policy engine auto-dismiss only
   after 8 s of *focused, visible* time. `warn`/`suggest`/toast cards while the window is unfocused raise an OS
   notification (`iris:notify`, click focuses the card). `high/medium/low` urgency labels map to warn/info/info.
@@ -42,7 +48,7 @@ never fetched.
 
 * `hub/proactive/clock.py` injectable `Clock` / `FakeClock`; everything in plays takes it.
 * `hub/proactive/plays/`: `base` (contract), `runner`, `state` (read facade), `store` (tables), `learning`, `deliver`
-  (router), `compose` (templates; optional `plays_polish` that never changes numbers), one module per play.
+  (adapter to the attention router), `compose` (templates; optional `plays_polish` that never changes numbers), one module per play.
 * Calendar sources are pluggable: `plays.state.register_calendar_source(name, fn(start, end) -> events)`. Google registers
   itself when authorized; connectors (Canvas/ICS, Outlook) register the same way and C1/A1/A2 pick them up. Event shape:
   `{id, title, start, end, location, meet_link, all_day, declined?}`.
@@ -51,6 +57,6 @@ never fetched.
   `proactive_speech_per_day`, `proactive_cards_per_day`, `proactive_speak`, `proactive_toast`, `proactive_gpu_s_per_day`,
   `places`, `repos_watch`, `courses`, `briefing_window`, `eod_window`, `premeeting_lead_min`; `quiet_hours` now defaults
   to `23:00-07:30`.
-* Not built yet (later chunks): attention router (P02), prepared store, proactivity panel (P04), REST `/api/plays`.
+* Not built yet (later chunks): prepared store, proactivity panel (P04), REST `/api/plays`.
 
 UI capture script: `clients/laptop/mock-hub/proactive-shots.js` (mock hub endpoint `POST /__mock/card`).

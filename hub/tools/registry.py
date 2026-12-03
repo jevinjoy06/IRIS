@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 
 from hub.tools import file_system, web_search, clipboard, system_info, notifications, timers, window_control
 from hub.tools import ask_user, look, run_python, web_fetch, file_search
-from hub.tools import shell, devtools, browse, github_read, extra, http_request, research_tools
+from hub.tools import shell, devtools, browse, github_read, extra, http_request, research_tools, result_taint
 from hub.tools.remote_exec import execute_remote, CONFIRMATION_TIMEOUT_SECONDS
 from hub.agent import risk as risk_gate, ownerquote
 from hub.research.policy import guard as subject_guard
@@ -735,6 +735,12 @@ def _friendly_error(tool_name: str, e: BaseException) -> dict:
     return {"ok": False, "error": f"{tool_name} crashed: {shell.describe_exception(e)}"}
 
 
+def _refused_with_lookup(tool_name: str, result: dict) -> str:
+    """A refusal made before the card, after looking something up: its text can quote that thing, so it is marked like
+    any other error. (Refusals worded by the hub alone return directly.)"""
+    return json.dumps(result_taint.apply(tool_name, result), default=str)
+
+
 def dispatch(tool_name: str, tool_input: dict) -> str:
     """Execute a tool and return a JSON string result (sync dispatch).
 
@@ -773,7 +779,9 @@ def dispatch(tool_name: str, tool_input: dict) -> str:
             result = _memory_write(tool_input)
         elif tool_name == "memory_forget":
             removed = memory.forget_facts(str(tool_input.get("query", "")))
-            result = {"ok": True, "removed": [f["content"] for f in removed]} if removed else {
+            facts = [f["content"] for f in removed if f["tier"] != "held"]
+            held = len(removed) - len(facts)      # held items are counted, never quoted: their text is untrusted
+            result = {"ok": True, "removed": facts, **({"held_removed": held} if held else {})} if removed else {
                 "ok": False, "error": "no saved fact matches that"}
         elif tool_name == "memory_recall":
             facts = memory.recall_facts(str(tool_input.get("query", "")), tool_input.get("limit", 10))
@@ -932,8 +940,10 @@ async def _async_dispatch(
             # Look up what is being changed (event, task, message recipients...) so the card shows the real
             # object. If we cannot, refuse BEFORE asking: the user must never approve something unseen.
             pv = await _gconn.preview(tool_name, tool_input)
-            if not pv.get("ok"):
-                return json.dumps({"ok": False, "risk": level, "error": pv.get("error") or "could not prepare the approval card"})
+            if not pv.get("ok"):          # may quote the provider's message: strict, like every other Google error
+                return _refused_with_lookup(tool_name, {
+                    "ok": False, "risk": level, "error": pv.get("error") or "could not prepare the approval card",
+                    "untrusted": True, "untrusted_source": "private"})
             preview_text = pv.get("text") or ""
         if level != "none" and _batch_module(tool_name) is not None:
             # freeze exactly which rows the card will show (ids + hashes) into the args; refuse if any is not eligible
@@ -941,14 +951,14 @@ async def _async_dispatch(
             if inspect.isawaitable(batch_err):
                 batch_err = await batch_err
             if batch_err:
-                return json.dumps({"ok": False, "risk": level, "error": batch_err})
+                return _refused_with_lookup(tool_name, {"ok": False, "risk": level, "error": batch_err})
         if tool_name == "checkpoint_rollback":
             # The card is the PREVIEW of the chosen snapshot (and paths); a snapshot that cannot be previewed is refused
             # before anything is asked, and the rollback later runs against the hash of the preview shown here.
             from hub.tools import checkpoint_tools
             _rb_err, rollback_hash = await asyncio.to_thread(checkpoint_tools.prepare, tool_input)
             if _rb_err:
-                return json.dumps({"ok": False, "risk": level, "error": _rb_err})
+                return _refused_with_lookup(tool_name, {"ok": False, "risk": level, "error": _rb_err})
         if level != "none" and tool_name not in GOOGLE_CONNECTOR_NAMES and _is_connector_tool(tool_name):
             await _connector_prepare(tool_name, tool_input)     # optional async lookup (e.g. who a reply goes to)
         if level != "none" and tool_name not in ("http_request",) and not tool_name.startswith("mcp__"):
@@ -1067,7 +1077,8 @@ async def _async_dispatch(
         log.warning("tool %s raised: %r", tool_name, e)
         result = _friendly_error(tool_name, e)
 
-    return json.dumps(result, default=str)
+    # Every executed result passes here: text somebody else could have chosen is marked from ONE table.
+    return json.dumps(result_taint.apply(tool_name, result), default=str)
 
 
 _GOOGLE_LIMITS = None

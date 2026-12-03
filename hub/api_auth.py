@@ -412,6 +412,20 @@ def can_write_autonomy(principal: "Principal | None") -> bool:
     return principal is not None and principal.allows("admin") and getattr(principal, "kind", "") in AUTONOMY_WRITER_KINDS
 
 
+def can_read_sensitive(principal: "Principal | None") -> bool:
+    """READ access to sensitive memory text: every writer, plus the hub PC's own local sign-in (``via == "local"``),
+    which is not a writer. It gates reads only: never use it to allow a change of any kind."""
+    return can_write_autonomy(principal) or (principal is not None and principal.via == "local"
+                                             and principal.allows("admin"))
+
+
+async def require_sensitive_read(request: Request) -> None:
+    """Dependency for a read that carries sensitive text (the privacy export): admin scope AND ``can_read_sensitive``."""
+    await require_admin_auth(request)
+    if not can_read_sensitive(getattr(request.state, "principal", None)):
+        raise HTTPException(status_code=403, detail="This credential cannot read sensitive memory")
+
+
 async def require_autonomy_writer(request: Request) -> None:
     """The ONE dependency for every autonomy write route: admin scope AND a writer credential kind."""
     await require_admin_auth(request)

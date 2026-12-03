@@ -45,8 +45,8 @@ CLAIM = {"device": "laptop", "score": 0.9, "rms_dbfs": -30.0, "last_input_age_s"
 def test_claim_granted():
     ws = FakeWS([{"type": "wake_grant", "granted": True}])
     assert run(claim_wake("ws://x", "tok", CLAIM, connect=_connect(ws))) is True
-    assert ws.sent[0] == {"type": "auth", "token": "tok"} and ws.sent[1]["type"] == "wake_claim"
-    assert ws.sent[1]["device"] == "laptop"
+    assert ws.sent[0] == {"type": "auth", "token": "tok"} and ws.sent[1] == {"type": "hello", "role": "voice_idle"}
+    assert ws.sent[2]["type"] == "wake_claim" and ws.sent[2]["device"] == "laptop"
 
 
 def test_claim_denied():

@@ -123,7 +123,7 @@ def _quick_check(db: Path) -> bool | None:
     if not db.is_file():
         return None
     try:
-        conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=2)
+        conn = sqlite3.connect(paths.sqlite_ro_uri(db), uri=True, timeout=2)
         try:
             return conn.execute("PRAGMA quick_check").fetchone()[0] == "ok"
         finally:

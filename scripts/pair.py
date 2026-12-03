@@ -16,6 +16,7 @@ Standard library only.
 from __future__ import annotations
 
 import argparse
+import atexit
 import datetime as dt
 import hashlib
 import hmac
@@ -317,6 +318,9 @@ def find_pair_files(now: dt.datetime | None = None) -> tuple[list[tuple[Path, di
     if not exe:
         return [], ["Tailscale is not available here, so the inbox cannot be read. Use --token-file PATH instead."]
     tmp_dir = Path(tempfile.mkdtemp(prefix="iris-inbox-"))
+    # `file get` takes the files out of the inbox, so no later run reads this folder again, and they hold the hub token:
+    # they must not outlive this process, however it ends (refused code, declined, failed setup step, Ctrl+C).
+    atexit.register(_discard_inbox, tmp_dir)
     try:
         _run([exe, "file", "get", "--conflict=overwrite", str(tmp_dir)], 20)
     except (OSError, subprocess.SubprocessError):
@@ -338,6 +342,14 @@ def find_pair_files(now: dt.datetime | None = None) -> tuple[list[tuple[Path, di
         shutil.rmtree(tmp_dir, ignore_errors=True)
     found.sort(key=lambda it: it[1]["_created"], reverse=True)
     return found, notes
+
+
+def _discard_inbox(tmp_dir: Path) -> None:
+    """Remove one inbox folder made by find_pair_files (pairing files are overwritten first). Safe to repeat."""
+    for f in tmp_dir.glob("*"):
+        if f.is_file():
+            secure_delete(f)
+    shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
 def cleanup_inbox_copies(found: list[tuple[Path, dict]]) -> None:

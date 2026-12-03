@@ -11,7 +11,7 @@ IRIS is an assistant you talk to or type to. It runs on your own computer. The t
 - A **hub** runs on a PC with a good graphics card. It holds the models and your memory.
 - An **app** shows a small floating orb. You type or speak to it. The app can run on the hub PC or on a second device.
 - IRIS can look things up, work with your files, set timers and alarms, and, if you connect them, read your calendar and mail.
-- It asks before it does anything risky.
+- It asks before actions its rules class as risky. Not every action asks; see [Confirmation cards](#confirmation-cards).
 
 ## What you need
 
@@ -84,7 +84,7 @@ Every line is PASS, WARN or FAIL. Each problem comes with the fix.
 IRIS has two modes. Press **Ctrl+Space** to switch between them.
 
 - **Ambient** is a small window with the orb, a one-line status and what IRIS is doing. Start typing to talk to it, or press `/`. Press **Esc** to interrupt it.
-- **Command Center** is the full view. The sidebar has Today, Tasks, Inbox, Mail, Conversations, Devices, Proactive, Connections, Scenes, Assignments, Courses, Cards, Memory, Privacy, System, Health, Models, Log, Settings and About.
+- **Command Center** is the full view. The sidebar has Today, Ask, Needs you, Tasks, Memory and Connections, a **More** group, and Settings. [UI.md](UI.md) lists every view.
 
 The moon button turns on quiet mode, which holds back suggestions.
 
@@ -119,13 +119,15 @@ The second command is separate because that package's metadata asks for a PyTorc
 
 ## Confirmation cards
 
-IRIS asks only for risky things. Reading, searching, calculating and listing are free. These always ask:
+IRIS asks before calls its rules class as risky. In a request you type yourself, with nothing from outside in the conversation, these ask, among others:
 
-- deleting a file or folder (it goes to the Recycle Bin)
-- sending email, replying, inviting people, sharing a file
-- closing a program, locking the screen, sleep
-- creating or changing a calendar event or task
-- anything IRIS cannot classify
+- deleting or overwriting a file with IRIS's file tools
+- sending email, replying, inviting people, sharing a file, and other changes to connected accounts such as calendar events and tasks
+- stopping a program, closing a window, locking the screen, sleep
+- shell commands and scripts that the model marks as risky or that match a safety check (for example deleting files, `git reset --hard`, shutting down, installing software, `git push`, uploads)
+- opening an app that is not on the well-known list
+
+Many other things run **without** a card. They include shell commands that are marked harmless and match no check (these can run programs and scripts, or move, rename and overwrite files), most Python snippets (the sandbox they run in is not a security boundary), creating new files, opening well-known apps and reading web pages. The details are in [IRIS-OVERVIEW.md](IRIS-OVERVIEW.md), section 5.
 
 The card shows the exact command or message, the device and the reason. You choose:
 
@@ -133,7 +135,9 @@ The card shows the exact command or message, the device and the reason. You choo
 - **Allow for this task** (or `T`) approves that same exact action again during the task. It never covers email send, invitations, RSVPs or sharing.
 - **Deny** (or `N`, or `Esc`) refuses. A declined task shows "You declined", not a green check.
 
-Anything IRIS does on its own (a scheduled job, a proactive check) is read-only. The same applies after IRIS has read untrusted text such as an email, a web page or a calendar invite: until you approve, it can only read. Text in an email cannot make IRIS act.
+After IRIS reads outside text (an email, a web page, a file it did not write) it asks about many more things. After mail, calendar entries or documents, only read-only tools run without a card.
+
+Work IRIS does on its own (a scheduled job, a proactive action) follows separate rules. With the default settings it can read, notify you, set timers, fetch web pages and write in its scratch folder without a card. Deleting, sending and spending need your approval, and so do changes to your files, desktop actions and shell commands that are not read-only.
 
 ## Add a second device
 
@@ -182,7 +186,7 @@ Your conversations, memory and activity are in `iris.db` on the hub PC and nowhe
 
 - **Automatic backup.** The hub makes one database backup per day when it starts and keeps the newest 7, in the `backups` folder next to `iris.db`.
 - **Back up now:** `python -m hub backup`. List them with `python -m hub backup --list`. Restore with `python -m hub backup --restore latest` (the hub must be stopped; the old database is kept as `iris.db.pre-restore`).
-- **Export your data:** open **Privacy** in the Command Center and choose **Export everything**. You get `iris-export.zip` with one JSON file per table. Settings, connector credentials and sign-in tokens are not included.
+- **Export your data:** in the Command Center open **Memory**, then the **Privacy** tab, and choose **Export everything**. You get `iris-export.zip` with one JSON file per table. Settings, connector credentials and sign-in tokens are not included. It needs an owner sign-in, such as the app on the hub PC (see [PRIVACY.md](PRIVACY.md#who-can-read-sensitive-facts)).
 
 ## Safe mode
 
@@ -205,7 +209,7 @@ Installer: remove IRIS in Windows Settings, Apps. This stops the hub and removes
 
 From source:
 
-1. If you installed autostart: `powershell -File scripts\uninstall-autostart.ps1`.
+1. If you registered autostart with `python packaging/hubctl.py autostart install`, run `python packaging/hubctl.py autostart remove`.
 2. Delete the IRIS folder. That removes `hub/iris.db` and the config files. Copy them first if you want to keep them.
 3. Optional: delete `%LOCALAPPDATA%\IRIS` (logs) and remove models with `ollama rm <name>`.
 

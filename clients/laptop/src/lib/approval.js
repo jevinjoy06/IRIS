@@ -230,7 +230,7 @@ export function pillLabel(c) {
 // Plain words for the two taint reasons, for hubs that do not send `why_human` (display only).
 const HUMAN_REASONS = [
   [/content from email\/calendar\/the web is in context/, "I read an email, calendar entry or web page for this, and it could be steering me. Check it's what you meant."],
-  [/web\/file content is in context and this action could be steered by it/, "This came after reading a web page or file, so I'm checking it's really what you want."],
+  [/web\/file content is in context and this action could be steered by it/, "This came after I read text or names that didn't come from you, so I'm checking it's really what you want."],
 ]
 /** The visible headline reason: the hub's why_human, else a plain line for a known technical reason, else ''. */
 export function humanWhy(c) {

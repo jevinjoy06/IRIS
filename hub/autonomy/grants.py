@@ -23,7 +23,7 @@ import re
 import sqlite3
 import uuid
 from datetime import datetime, timedelta
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 from urllib.parse import urlsplit
 
 from hub import clock as hub_clock
@@ -590,6 +590,15 @@ def _publish(kind: str, grant_id: str, **extra: Any) -> None:
 # ------------------------------------------------------------------------------------------------ the provider
 def match(call: gate.Call, ctx: gate.GateContext) -> str | None:
     """The gate ``grant`` provider: the id of a live grant covering this call, or None. Counts the use."""
+    return _match(call, ctx, _consume, _consume_plan)
+
+
+def peek(call: gate.Call, ctx: gate.GateContext) -> str | None:
+    """What ``match`` would answer, counting and suspending nothing."""
+    return _match(call, ctx, _could_consume, lambda *_a: True)      # plan rows are filtered on expiry and uses
+
+
+def _match(call: gate.Call, ctx: gate.GateContext, take: Callable, take_plan: Callable) -> str | None:
     try:
         if ctx.taint_level != "none" or gate.is_always_confirm(call) or call.domain in domains.ALWAYS_CONFIRM_DOMAINS:
             return None
@@ -610,12 +619,42 @@ def match(call: gate.Call, ctx: gate.GateContext) -> str | None:
                 continue
             if not _scope_matches(r, call):
                 continue
-            if _consume(r["id"], call, ctx):
+            if take(r["id"], call, ctx):
                 return r["id"]
-        return _match_plan(call, ctx)
+        return _match_plan(call, ctx, take_plan)
     except Exception:  # noqa: BLE001 - any doubt means no grant, so the dial / an approval decides
         log.exception("grant match failed")
         return None
+
+
+def _next_use(conn: sqlite3.Connection, grant_id: str, now: datetime) -> "tuple[int | None, str | None]":
+    """(today's count after one more use, None) when the grant may be used now; (None, why) when that use would suspend
+    it; (None, None) when it cannot be used. Reads only."""
+    today = now.date().isoformat()
+    r = conn.execute("SELECT * FROM grants WHERE id=?", (grant_id,)).fetchone()
+    exp = _parse(r["expires_at"]) if r else None
+    if r is None or r["revoked_at"] or r["suspended_at"] or exp is None or exp <= now:
+        return None, None
+    used = r["uses_today"] if r["uses_day"] == today else 0
+    if used >= r["max_uses_per_day"]:
+        return None, None
+    start = datetime.fromisoformat(today + "T00:00:00").replace(tzinfo=now.tzinfo)
+    prior = conn.execute("SELECT COUNT(*) FROM grant_uses WHERE grant_id=? AND ts>=? AND ts<?",
+                         (grant_id, _iso(start - timedelta(days=7)), _iso(start))).fetchone()[0]
+    created = _parse(r["created_at"]) or now
+    days = min(7, max(1, math.ceil((start - created).total_seconds() / 86400)))
+    mean = prior / days
+    if used + 1 > ANOMALY_FACTOR * max(mean, 1.0):      # W3 audit L4: a new/dormant grant has no free burst
+        return None, f"use spike: {used + 1} today vs 7-day mean {mean:.1f}"
+    return used + 1, None
+
+
+def _could_consume(grant_id: str, _call: gate.Call, _ctx: gate.GateContext) -> bool:
+    conn = _conn()
+    try:
+        return _next_use(conn, grant_id, _now())[0] is not None
+    finally:
+        conn.close()
 
 
 def _consume(grant_id: str, call: gate.Call, ctx: gate.GateContext) -> bool:
@@ -626,27 +665,14 @@ def _consume(grant_id: str, call: gate.Call, ctx: gate.GateContext) -> bool:
     use_id = None
     try:
         conn.execute("BEGIN IMMEDIATE")
-        r = conn.execute("SELECT * FROM grants WHERE id=?", (grant_id,)).fetchone()
-        exp = _parse(r["expires_at"]) if r else None
-        if r is None or r["revoked_at"] or r["suspended_at"] or exp is None or exp <= now:
+        used, suspend_reason = _next_use(conn, grant_id, now)
+        if used is None:
             conn.rollback()
-            return False
-        used = r["uses_today"] if r["uses_day"] == today else 0
-        if used >= r["max_uses_per_day"]:
-            conn.rollback()
-            return False
-        start = datetime.fromisoformat(today + "T00:00:00").replace(tzinfo=now.tzinfo)
-        prior = conn.execute("SELECT COUNT(*) FROM grant_uses WHERE grant_id=? AND ts>=? AND ts<?",
-                             (grant_id, _iso(start - timedelta(days=7)), _iso(start))).fetchone()[0]
-        created = _parse(r["created_at"]) or now
-        days = min(7, max(1, math.ceil((start - created).total_seconds() / 86400)))
-        mean = prior / days
-        if used + 1 > ANOMALY_FACTOR * max(mean, 1.0):      # W3 audit L4: a new/dormant grant has no free burst
-            suspend_reason = f"use spike: {used + 1} today vs 7-day mean {mean:.1f}"
-            conn.rollback()
+            if not suspend_reason:
+                return False
         else:
             conn.execute("UPDATE grants SET uses_day=?, uses_today=?, last_used_at=? WHERE id=?",
-                         (today, used + 1, _iso(now), grant_id))
+                         (today, used, _iso(now), grant_id))
             cur = conn.execute("INSERT INTO grant_uses (grant_id, ts, tool, args_hash, goal_id) VALUES (?,?,?,?,?)",
                                (grant_id, _iso(now), call.tool, call.args_hash, ctx.goal_id))
             use_id = cur.lastrowid
@@ -775,7 +801,7 @@ def _current_task_id() -> str | None:
         return None
 
 
-def _match_plan(call: gate.Call, ctx: gate.GateContext) -> str | None:
+def _match_plan(call: gate.Call, ctx: gate.GateContext, take: "Callable | None" = None) -> str | None:
     task_id = _current_task_id()
     if not task_id:
         return None
@@ -794,7 +820,7 @@ def _match_plan(call: gate.Call, ctx: gate.GateContext) -> str | None:
         except (TypeError, ValueError):
             continue
         idx = plan_covers(steps, r["task_id"], task_id, call, ctx)
-        if idx is not None and _consume_plan(r["id"], idx, call, ctx):
+        if idx is not None and (take or _consume_plan)(r["id"], idx, call, ctx):
             return r["id"]
     return None
 
@@ -831,6 +857,9 @@ def _consume_plan(grant_id: str, step_index: int, call: gate.Call, ctx: gate.Gat
     finally:
         c2.close()
     return True
+
+
+match.peek = peek          # the gate looks through this when it must not count a use
 
 
 def install() -> None:

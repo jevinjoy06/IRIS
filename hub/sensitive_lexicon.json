@@ -1,0 +1,29 @@
+{
+  "_doc": "Layer-2 lexicon for hub/memory_sensitive.py. strong = a hit alone flags the category. weak = ambiguous words (a name, a course, a brand); they flag only when the injected layer-3 check says yes. patterns = regexes (case-insensitive) treated as strong. academic_cues suppress weak hits.",
+  "academic_cues": ["class", "course", "classes", "courses", "major", "minor", "degree", "professor", "lecture", "syllabus", "textbook", "homework", "exam", "club", "podcast", "newsletter", "seminar", "thesis", "elective", "semester", "street", "avenue", "restaurant", "band", "movie", "novel", "game"],
+  "health": {
+    "strong": ["diagnosed", "diagnosis", "cancer", "diabetes", "diabetic", "depression", "depressed", "anxiety disorder", "adhd", "bipolar", "schizophrenia", "schizophrenic", "epilepsy", "asthma", "chemotherapy", "antidepressant", "antidepressants", "pregnant", "pregnancy", "miscarriage", "ptsd", "autism", "autistic", "migraine", "migraines", "insulin", "mental health", "panic attack", "panic attacks", "eating disorder", "anorexia", "bulimia", "alcoholic", "alcoholism", "rehab", "hiv", "std", "chronic illness", "disability", "disabled", "sertraline", "prozac", "xanax", "adderall", "ibs", "crohn's", "lupus", "multiple sclerosis"],
+    "weak": ["doctor", "surgery", "medication", "medications", "prescription", "therapy", "therapist", "blood pressure", "allergic", "allergy", "hospital", "clinic", "sober"],
+    "patterns": ["\\bi take [a-z]+ for (?:my )?[a-z ]{3,30}\\b", "\\bmy (?:doctor|therapist|psychiatrist) (?:says|said|told|prescribed)\\b"]
+  },
+  "religion": {
+    "strong": ["atheist", "agnostic", "muslim", "jewish", "hindu", "buddhist", "sikh", "mormon", "jehovah", "evangelical", "ramadan", "rosary", "bible study", "my religion", "my faith", "mosque", "synagogue", "yom kippur", "shabbat"],
+    "weak": ["christian", "catholic", "church", "temple", "prayer", "pray", "faith", "bible", "quran", "religion", "religious"],
+    "patterns": ["\\bi(?:'m| am) (?:a |an )?(?:practicing |devout |born[- ]again )?(?:christian|catholic|muslim|jewish|hindu|buddhist|sikh|atheist|agnostic|mormon)\\b", "\\bi (?:go to|attend) (?:church|mosque|synagogue|temple)\\b"]
+  },
+  "politics": {
+    "strong": ["political views", "my politics", "political party", "party member", "left-wing", "right-wing", "libertarian", "socialist", "communist", "far-right", "far-left", "maga"],
+    "weak": ["politics", "political", "republican", "democrat", "conservative", "liberal", "election", "trump", "biden", "vote", "voted"],
+    "patterns": ["\\bi (?:voted|vote|am voting|will vote|plan to vote) (?:for|against) \\w+", "\\bi(?:'m| am) (?:a |an )?(?:republican|democrat|conservative|liberal|libertarian|socialist|communist)\\b", "\\bi (?:support|donate to|donated to) (?:the )?(?:republican|democratic|labour|conservative|green) (?:party|candidate)\\b"]
+  },
+  "sexuality": {
+    "strong": ["lesbian", "bisexual", "transgender", "asexual", "nonbinary", "non-binary", "sexual orientation", "gender identity", "coming out", "came out as", "pansexual", "homosexual"],
+    "weak": ["gay", "queer", "trans"],
+    "patterns": ["\\bi(?:'m| am) (?:a |an )?(?:gay|queer|trans|lesbian|bi|ace)\\b"]
+  },
+  "immigration": {
+    "strong": ["green card", "asylum", "immigration status", "undocumented", "deportation", "deported", "work permit", "h-1b", "h1b", "daca", "refugee", "naturalization", "i-94", "visa status", "visa expires", "visa application", "residence permit", "overstayed"],
+    "weak": ["visa", "citizenship", "immigration", "f-1", "opt"],
+    "patterns": ["\\bmy visa (?:is|was|runs|will|has)\\b", "\\bi(?:'m| am) (?:an? )?(?:immigrant|undocumented|refugee)\\b"]
+  }
+}

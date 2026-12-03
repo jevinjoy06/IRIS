@@ -182,6 +182,28 @@ def _out(obj: dict, *, untrusted: str | None = None) -> dict:
     return val
 
 
+def _outside(versions: list) -> str | None:
+    """Taint source for a result quoting these versions: another hub's text is private, text written while reading
+    keeps that taint, the owner's own is unmarked (None)."""
+    if any(_imported(v) for v in versions):
+        return "private"
+    seen = {v.provenance.session_taint for v in versions} - {"none", "", None}
+    if not seen:
+        return None
+    return "file" if seen <= set(BANNER_TAINTS) else "private"
+
+
+def _strictest(*sources: str | None) -> str | None:
+    found = [s for s in sources if s]
+    return None if not found else "private" if "private" in found else found[0]
+
+
+def _lineage(life, name: str) -> list:
+    """Every stored version of ``name``: a revision copies fields from the version before it, so text written while
+    reading outside text (or imported) stays in later versions whose own provenance is clean."""
+    return life.store.versions(name) if name else []
+
+
 def _diag(code: str, message: str, line: int = 0) -> dict:
     return {"code": clean(code, 40), "line": int(line or 0), "message": clean(message, 220)}
 
@@ -443,10 +465,12 @@ async def _search(args: dict) -> dict:
     except Exception:  # noqa: BLE001
         log.debug("tool inventory unavailable for search", exc_info=True)
     life = _life()
+    forged: dict[str, Any] = {}
     for name in life.store.tool_names():
         v = _latest(life, name)
         if v is not None:
             cands.append(("forged", name, v.manifest.description))
+            forged[name] = v
     scored = []
     for kind, n, desc in cands:
         ntok = set(re.findall(r"[a-z0-9]{3,}", n.lower()))
@@ -456,12 +480,24 @@ async def _search(args: dict) -> dict:
             scored.append((s, kind, n, desc))
     scored.sort(key=lambda t: (-t[0], t[2]))
     hits = [{"kind": k, "name": clean(n, 64), "does": clean(d, 160)} for _s, k, n, d in scored[:8]]
+    quoted = [v for _s, k, n, _d in scored[:8] if k == "forged" for v in _lineage(life, n)]
     return _out({"ok": True, "matches": hits, "count": len(hits),
                  "advice": ("One of these may already do it: prefer it and stop." if hits else
-                            "Nothing similar exists yet; writing a new tool is reasonable.")})
+                            "Nothing similar exists yet; writing a new tool is reasonable.")},
+                untrusted=_outside(quoted))
 
 
 async def _draft_or_revise(args: dict, *, revise: bool) -> dict:
+    res = await _write_version(args, revise=revise)
+    life = _life()
+    if not revise or life is None:
+        return res                                      # a first draft quotes only this call's own arguments
+    # every outcome of a revision (diagnostics, test report) can quote the stored fields it was built on
+    src = _strictest(res.get("untrusted_source"), _outside(_lineage(life, clean(args.get("name"), 64))))
+    return {**res, "untrusted": True, "untrusted_source": src} if src else res
+
+
+async def _write_version(args: dict, *, revise: bool) -> dict:
     tool = "forge_revise" if revise else "forge_draft"
     allowed = _SPEC_KEYS + ("code", "tests")
     bad = _reject_unknown(args, allowed)
@@ -563,15 +599,16 @@ async def _list(args: dict) -> dict:
     if why:
         return why
     life = _life()
-    rows = []
+    rows, quoted = [], []
     for name in life.store.tool_names()[:50]:
         vs = life.store.versions(name)
         if not vs:
             continue
         v = vs[-1]
+        quoted.extend(vs)
         rows.append({"name": clean(name, 40), "status": v.tier, "versions": len(vs),
                      "banner": v.provenance.session_taint if v.provenance.session_taint in BANNER_TAINTS else ""})
-    return _out({"ok": True, "tools": rows, "count": len(rows)})
+    return _out({"ok": True, "tools": rows, "count": len(rows)}, untrusted=_outside(quoted))
 
 
 async def _show(args: dict) -> dict:
@@ -600,7 +637,7 @@ async def _show(args: dict) -> dict:
                  "effective_risk": risk, "summary": prompts.plain_summary(m, session_taint=v.provenance.session_taint),
                  "written_while_reading": v.provenance.session_taint if v.provenance.session_taint in BANNER_TAINTS else "",
                  "test_report": _load_report(life, v.hash)},
-                untrusted=("private" if _imported(v) else "file"))      # F-11: another hub's text is strict taint
+                untrusted=_strictest(_outside(vs), "file"))             # F-11: another hub's text is strict taint
 
 
 def _imported(v) -> bool:
@@ -630,7 +667,8 @@ async def _test(args: dict) -> dict:
     if refusal:
         return refusal
     ready = bool(rep["passed"] and rep["quality_ok"] and not diags)
-    return _out({"ok": True, "name": name, "checks_pass": ready, "static": diags, "tests": rep})
+    return _out({"ok": True, "name": name, "checks_pass": ready, "static": diags, "tests": rep},
+                untrusted=_outside(_lineage(life, name)))
 
 
 async def _request_approval(args: dict) -> dict:
@@ -673,20 +711,21 @@ async def _request_approval(args: dict) -> dict:
     else:
         freq.add(store, name, v.hash)
     summary = prompts.plain_summary(v.manifest, session_taint=v.provenance.session_taint)
-    _notify(v, summary)
+    src = _outside(_lineage(life, name))
+    _notify(v, summary, tainted=src is not None)
     return _out({"ok": True, "status": "requested", "name": name,
                  "message": "The owner has been asked to review this tool. Nothing can run until they approve it, and "
-                            "only they can. Tell them what it does and stop.", "summary": summary})
+                            "only they can. Tell them what it does and stop.", "summary": summary}, untrusted=src)
 
 
-def _notify(v, summary: str) -> None:
+def _notify(v, summary: str, *, tainted: bool) -> None:
     """One Needs-you item for the OWNER. Every text field is built from escaped manifest fields; code never appears."""
     try:
         from hub.autonomy import attention
         title = "IRIS wrote a new tool: " + escape_for_owner(v.manifest.title, 60)
         nudge = attention.Nudge(title=title, body=summary, kind="forge_review", key=f"forge:{v.name}:{v.hash[:12]}",
                                 tier="card", why="a tool IRIS wrote is waiting for your review",
-                                tainted=v.provenance.session_taint != "none", source="forge")
+                                tainted=tainted, source="forge")
         (_S.notify or attention.submit)(nudge)
     except Exception:  # noqa: BLE001 - the request stays recorded and listed; a failed nudge must not lose it
         log.warning("forge review nudge failed", exc_info=True)

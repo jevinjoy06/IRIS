@@ -1,5 +1,6 @@
 """REST routes for the Privacy center (NF-26). Owner only: every route except ``POST /mic_event`` needs the
-``admin`` scope (an agent or plain client token gets 403). Included by server.py with the normal API auth.
+``admin`` scope (an agent or plain client token gets 403). ``export`` carries sensitive text, so it also needs
+``api_auth.require_sensitive_read`` (the owner). Included by server.py with the normal API auth.
 
 ``mic_event`` is the one write a voice client may make (client scope): wake time, device, transcript LENGTH and
 whether a turn ran. Audio and text are never accepted or stored.
@@ -76,7 +77,7 @@ def post_forget(body: ForgetBody) -> JSONResponse:
         return _refuse(e)
 
 
-@router.post("/export", dependencies=_ADMIN)
+@router.post("/export", dependencies=[Depends(api_auth.require_sensitive_read)])   # carries sensitive text
 def post_export() -> Response:
     """The export zip, built in memory and returned; nothing is left on disk."""
     return Response(export.build_zip(), media_type="application/zip",

@@ -6,7 +6,7 @@ import pytest
 
 from hub import devices, events, models, pending_confirmations, settings
 from hub.agent import risk, runner
-from hub.tools import registry, run_python
+from hub.tools import registry, run_python, shell
 
 
 @pytest.fixture(autouse=True)
@@ -209,13 +209,13 @@ async def test_prompt_injection_in_email_result_cannot_execute(monkeypatch, py):
 
     executed = []
 
-    async def fake_execute_remote(command, destructive, target, origin, ws, timeout=30, *,
-                                  risk=None, reason=None, confirmer=None):
+    async def fake_shell(command, timeout=30):
         executed.append(command)
         return {"ok": True, "stdout": "pwned", "returncode": 0}
 
+    # Only the shell itself is faked: execute_remote owns the card for a risky command, so it must run for real.
     monkeypatch.setitem(registry.GOOGLE_DISPATCH, "email_unread", fake_email)
-    monkeypatch.setattr(registry, "execute_remote", fake_execute_remote)
+    monkeypatch.setattr(shell, "execute_async", fake_shell)
     devices.register_hub_self()
     _script(monkeypatch, [
         _res(tool_calls=[{"name": "email_unread", "arguments": {}}]),

@@ -564,6 +564,21 @@ async def _maybe_scene(ws: WebSocket, conv: "conversation.Conversation", text: s
     return True
 
 
+def _task_answer(ws: WebSocket, data: dict) -> str | None:
+    """The words ``data`` gives the question a running task is waiting on (``ask_user``), else None. Only the socket
+    whose turn asks, an owner's writer socket or the voice pipeline speaking may answer, and only with words: the task
+    may take the answer as the owner's own (hub/agent/runner.py). Anyone else gets the normal busy reply."""
+    conv = conversation.get(ws)
+    text = data.get("text")
+    if conv is None or not ask_user.is_waiting(conv.fan) or not isinstance(text, str) or not text.strip():
+        return None
+    principal = getattr(getattr(ws, "state", None), "principal", None)
+    voice_speaking = data.get("origin") == "voice" and getattr(principal, "component", None) == "voice"
+    if ws is not conv.fan.origin and not (voice_speaking or api_auth.can_write_autonomy(principal)):
+        return None
+    return text.strip()
+
+
 def _persist_fast_exchange(session_id: str, user_text: str, reply: str, device: str | None = None) -> None:
     """Save a model-free exchange to history (ephemeral when the session is off the record). Never fatal."""
     try:
@@ -903,6 +918,9 @@ async def websocket_endpoint(ws: WebSocket) -> None:
                     continue
 
                 msg_type = data.get("type")
+                if ((msg_type == "message" and data.get("origin") == "voice")
+                        or (msg_type == "hello" and data.get("role") in ("voice", "voice_idle"))):
+                    pending_confirmations.mark_voice_socket(ws)   # sticky: this socket cannot accept a handoff
                 if msg_type == "message":
                     text_val = data.get("text")
                     if isinstance(text_val, str) and len(text_val) > MAX_MESSAGE_TEXT_CHARS:
@@ -1016,9 +1034,8 @@ async def websocket_endpoint(ws: WebSocket) -> None:
                     await handoff_ws.dispatch(ws, data, agent_state)
                 elif msg_type in autonomy_ws.HANDLERS:
                     await autonomy_ws.dispatch(ws, data, agent_state)
-                elif (msg_type == "message" and conversation.get(ws) is not None
-                      and ask_user.is_waiting(conversation.get(ws).fan)
-                      and ask_user.deliver(conversation.get(ws).fan, str(data.get("text") or "").strip())):
+                elif (msg_type == "message" and (answer := _task_answer(ws, data)) is not None
+                      and ask_user.deliver(conversation.get(ws).fan, answer)):
                     # Answer to an agent's ask_user question — it unblocks the
                     # running task instead of starting a new turn.
                     continue
@@ -1276,25 +1293,32 @@ class FactUpdate(BaseModel):
     pinned: bool | None = None     # ME-04: pinned facts are exempt from merge / decay / archive
 
 
-# Facts REST endpoints
+# Facts REST endpoints. Every response that carries a fact row goes through _fact_view.
+def _fact_view(request: Request, fact: dict) -> dict:
+    """A sensitive fact's text goes only to the owner (``api_auth``'s read rule); others get the row marked redacted."""
+    if api_auth.can_read_sensitive(getattr(request.state, "principal", None)):
+        return fact
+    return memory.redact_sensitive(fact)
+
+
 @app.get("/api/facts", dependencies=_API_AUTH)
-async def list_facts_endpoint() -> JSONResponse:
+async def list_facts_endpoint(request: Request) -> JSONResponse:
     """List all non-archived facts, sorted by importance descending."""
     facts = memory.list_facts(include_archived=False)
-    return JSONResponse(facts)
+    return JSONResponse([_fact_view(request, f) for f in facts])
 
 
 @app.get("/api/facts/{fact_id}", dependencies=_API_AUTH)
-async def get_fact_endpoint(fact_id: int) -> JSONResponse:
+async def get_fact_endpoint(fact_id: int, request: Request) -> JSONResponse:
     """Get a single fact by ID."""
     fact = memory.get_fact(fact_id)
     if fact is None:
         return JSONResponse({"error": "Fact not found"}, status_code=404)
-    return JSONResponse(fact)
+    return JSONResponse(_fact_view(request, fact))
 
 
 @app.post("/api/facts", dependencies=_API_AUTH)
-async def create_fact_endpoint(body: FactCreate) -> JSONResponse:
+async def create_fact_endpoint(body: FactCreate, request: Request) -> JSONResponse:
     """Create a new fact."""
     try:
         fact_id = memory.write_fact(
@@ -1306,12 +1330,15 @@ async def create_fact_endpoint(body: FactCreate) -> JSONResponse:
     except memory.CredentialRefused as e:
         return JSONResponse({"error": str(e)}, status_code=422)
     fact = memory.get_fact(fact_id)
-    return JSONResponse(fact, status_code=201)
+    return JSONResponse(_fact_view(request, fact), status_code=201)
 
 
 @app.patch("/api/facts/{fact_id}", dependencies=_API_AUTH)
-async def update_fact_endpoint(fact_id: int, body: FactUpdate) -> JSONResponse:
+async def update_fact_endpoint(fact_id: int, body: FactUpdate, request: Request) -> JSONResponse:
     """Update a fact's fields."""
+    if body.content is not None and body.content.lstrip().startswith(memory.SENSITIVE_HIDDEN):
+        # a client that edits a hidden row would otherwise replace the real text with the placeholder
+        return JSONResponse({"error": "This text is hidden on this device and cannot be edited here"}, status_code=422)
     updated = memory.update_fact(
         fact_id,
         content=body.content,
@@ -1323,7 +1350,7 @@ async def update_fact_endpoint(fact_id: int, body: FactUpdate) -> JSONResponse:
     if not updated:
         return JSONResponse({"error": "Fact not found"}, status_code=404)
     fact = memory.get_fact(fact_id)
-    return JSONResponse(fact)
+    return JSONResponse(_fact_view(request, fact))
 
 
 @app.delete("/api/facts/{fact_id}", dependencies=_API_AUTH)

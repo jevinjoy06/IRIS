@@ -10,9 +10,17 @@ directories:
   output: ../../dist/installer
   buildResources: build-resources
 
+# An allow-list: a state or config file that lands under electron/ must not end up in the installer.
 files:
   - dist/**
-  - electron/**
+  - electron/**/*.js
+  - electron/**/*.html
+  - electron/**/*.css
+  - electron/fonts/*.woff2
+  - electron/lib/live_catalog.json
+  - electron/lib/private_apps.json
+  - electron/lib/safety_words.json
+  - electron/lib/safety_words.txt
   - package.json
   # The renderer is fully bundled by Vite; only electron-updater is needed at runtime.
   - "!node_modules/@fontsource*/**"

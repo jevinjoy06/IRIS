@@ -785,6 +785,8 @@ def run_sync(name: str, args: dict) -> dict:
     if name in READ_ONLY_FILE_TOOLS and isinstance(out, dict):
         for g in out.get("groups", []) or []:
             g["files"] = [str(x) for x in g.get("files", [])]
+    if isinstance(out, dict) and out.get("link_target"):
+        return file_system.mark_untrusted_file(out, "file")      # a link's target was chosen by whoever made it
     return out
 
 

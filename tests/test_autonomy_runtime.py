@@ -97,7 +97,8 @@ async def test_extension_tool_dispatches_and_is_offered():
     registry.register_extension(DEFS, dispatch)
     assert {"ext_read", "ext_send"} <= {d["function"]["name"] for d in registry.active_tool_definitions()}
     out = json.loads(await registry.async_dispatch("ext_read", {"k": "v"}, None))
-    assert out == {"ok": True, "echo": "v"} and seen == [("ext_read", {"k": "v"})]
+    assert (out["ok"], out["echo"]) == (True, "v") and seen == [("ext_read", {"k": "v"})]
+    assert out["untrusted_source"] == "private"        # nobody classified it (result_taint.py): fails closed
     bad = json.loads(await registry.async_dispatch("ext_read", {}, None))  # schema validation applies
     assert bad["ok"] is False and "k" in bad["error"]
 
@@ -127,7 +128,8 @@ async def test_extension_tool_passes_risk_gate():
 async def test_set_overrides_replaces_execution_and_clears():
     registry.set_overrides({"web_fetch": lambda args: {"ok": True, "text": "canned " + args["url"]}})
     out = json.loads(await registry.async_dispatch("web_fetch", {"url": "http://example.test/x"}, None))
-    assert out == {"ok": True, "text": "canned http://example.test/x"}
+    assert (out["ok"], out["text"]) == (True, "canned http://example.test/x")
+    assert out["untrusted_source"] == "web"            # the hub marks a fetch whatever ran in its place
     registry.set_overrides({})
     assert "web_fetch" not in registry._OVERRIDES
 

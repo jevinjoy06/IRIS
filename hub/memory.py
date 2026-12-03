@@ -87,7 +87,8 @@ def _snapshot_before_migration() -> None:
         path = _db_path()
         if not Path(path).is_file():
             return
-        probe = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        from hub import paths
+        probe = sqlite3.connect(paths.sqlite_ro_uri(path), uri=True)
         try:
             found = probe.execute("PRAGMA user_version").fetchone()[0]
             has_data = probe.execute("SELECT 1 FROM sqlite_master WHERE name='facts'").fetchone()
@@ -100,19 +101,21 @@ def _snapshot_before_migration() -> None:
         print(f"[iris] pre-migration snapshot failed: {exc}", file=sys.stderr, flush=True)
 
 
-def _recover_damaged_db() -> None:
-    """A damaged database file is quarantined and replaced from the newest good backup (never raises)."""
+def _recover_damaged_db() -> str | None:
+    """A damaged database file is quarantined and replaced from the newest good backup (never raises).
+    Returns the recovery status ("ok", "restored", "salvaged", ...), None when nothing was checked."""
     try:
         from hub import db_recovery
         path = Path(_db_path())
         if path.is_file():
-            db_recovery.recover_if_corrupt(path, path.parent / "backups")
+            return db_recovery.recover_if_corrupt(path, path.parent / "backups").get("status")
     except Exception as exc:  # noqa: BLE001
         print(f"[iris] database recovery check failed: {exc}", file=sys.stderr, flush=True)
+    return None
 
 
 def init_db() -> None:
-    _recover_damaged_db()
+    salvaged = _recover_damaged_db() == "salvaged"
     _snapshot_before_migration()
     with _connect() as conn:
         check_schema_version(conn)
@@ -156,6 +159,9 @@ def init_db() -> None:
         from hub import memory_upkeep as _upkeep         # ME-04: additive columns, journal tables, forget-cascade trigger
         _upkeep.ensure_schema(conn)
         _ensure_personal_schema(conn)                    # PM-01: additive profile tables + triggers (empty while unused)
+        from hub.autonomy import quarantine as _quarantine
+        _quarantine.init_tables(conn)                    # R15 table + forget-cascade trigger, before any fact delete
+        _quarantine.repair_links(conn, salvaged=salvaged)
         conn.execute(f"PRAGMA user_version = {int(SCHEMA_VERSION)}")
 
 
@@ -633,12 +639,19 @@ def forget_facts(query: str, limit: int = 3) -> list[dict]:
     match (same key words apart from at most one in four; negations never merge) goes too, in any tier,
     so "forget that my favourite colour is teal" cannot leave "favorite color: teal" behind. ``limit`` caps
     the number of DIRECT matches (default 3); duplicates of those are always removed (hard cap 25 rows).
-    Returns what was removed so the assistant can say exactly what it forgot."""
+    Items held for review that contain all the key words and every number of the query go too, whether or not they
+    ever became a fact: no fuzzy matching and no cap there.
+
+    Returns what was removed so the assistant can say exactly what it forgot. A held item is reported with tier
+    "held" and a placeholder: its text is untrusted and is not handed back."""
     keys = _fact_tokens(query)
     if not keys:
         return []
     with _connect() as conn:
-        rows = [(r, _fact_tokens(r["content"])) for r in conn.execute("SELECT id, content, tier, source_turn_id FROM facts")]
+        from hub.autonomy import quarantine
+        text = dict(quarantine.held_texts(conn, "facts"))      # tolerant: a damaged row is skipped, not fatal
+        rows = [({**dict(r), "content": text[r["id"]]}, _fact_tokens(text[r["id"]]))
+                for r in conn.execute("SELECT id, tier, source_turn_id FROM facts") if r["id"] in text]
         matches = [(r, t) for r, t in rows if keys <= t]
         if not (keys & _NEGATIONS):     # "forget that I have a car" must not also drop "does NOT have a car"
             matches = [(r, t) for r, t in matches if not (t & _NEGATIONS)] or matches
@@ -659,6 +672,9 @@ def forget_facts(query: str, limit: int = 3) -> list[dict]:
         hits = list(chosen.values())[:_FORGET_CAP]
         for r in hits:
             conn.execute("DELETE FROM facts WHERE id = ?", (r["id"],))
+        held = _forget_held_matching(conn, query, keys, plain_fact=any(not (t & _NEGATIONS) for _, t in matches))
+        if hits:
+            _forget_held_copies(conn, [r["content"] for r in hits])
     if hits:
         _invalidate_summaries()   # SA-BR06 F4: a forgotten detail must not live on in a derived summary
     try:   # SA-AUT3 F2: only loops derived (by turn link) from the forgotten facts' turns; never a fuzzy text match
@@ -670,7 +686,29 @@ def forget_facts(query: str, limit: int = 3) -> list[dict]:
         loops.forget_matching(query, limit=limit, unlinked_only=n > 0)
     except Exception:  # noqa: BLE001
         pass
-    return [{"id": r["id"], "content": r["content"], "tier": r["tier"]} for r in hits]
+    return ([{"id": r["id"], "content": r["content"], "tier": r["tier"]} for r in hits]
+            + [{"id": i, "content": HELD_FORGOTTEN, "tier": "held"} for i in held])
+
+
+HELD_FORGOTTEN = "(an item held for review, never saved as a fact)"
+_NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+
+
+def _forget_held_matching(conn: sqlite3.Connection, query: str, keys: frozenset, *, plain_fact: bool) -> list[int]:
+    """Delete the held items (any status) that contain every key word of ``query``; returns their ids. The numbers must
+    appear as written too, because key words drop single digits ("1.5 units" must not take "15 units" with it). Same
+    negation rule as for facts: a plain query leaves negated statements alone if a plain one matched anywhere."""
+    from hub.autonomy import quarantine
+    quarantine.init_tables(conn)
+    numbers = set(_NUMBER.findall(query))
+    found = [(i, t) for i, text in quarantine.held_texts(conn)
+             if keys <= (t := _fact_tokens(text)) and numbers <= set(_NUMBER.findall(text))]
+    if not keys & _NEGATIONS:
+        plain = [(i, t) for i, t in found if not t & _NEGATIONS]
+        if plain or plain_fact:
+            found = plain
+    conn.executemany("DELETE FROM memory_quarantine WHERE id = ?", [(i,) for i, _ in found])
+    return [i for i, _ in found]
 
 
 def user_name() -> str | None:
@@ -960,13 +998,46 @@ def update_fact(
         return cur.rowcount > 0
 
 
-def delete_fact(fact_id: int) -> bool:
+def delete_fact(fact_id: int, *, forgetting: bool = True) -> bool:
+    """Delete one fact. ``forgetting`` (the owner asked for this) also removes its held-for-review text; an automatic
+    replacement passes False and every held item stays."""
     with _connect() as conn:
+        from hub.autonomy import quarantine
+        row = conn.execute("SELECT CAST(content AS BLOB) FROM facts WHERE id = ? AND typeof(content) = 'text'",
+                           (fact_id,)).fetchone()          # tolerant: a damaged row can still be deleted
+        if not forgetting:
+            quarantine.unlink(conn, fact_id)
         cur = conn.execute("DELETE FROM facts WHERE id = ?", (fact_id,))
         gone = cur.rowcount > 0
+        if gone and forgetting and row is not None:
+            _forget_held_copies(conn, [bytes(row[0]).decode("utf-8", "replace")])
     if gone:
         _invalidate_summaries()
     return gone
+
+
+def _forget_held_copies(conn: sqlite3.Connection, contents: list[str]) -> None:
+    """Quarantine rows linked to a deleted fact go by trigger; this drops unlinked copies of the same statement."""
+    from hub.autonomy import quarantine
+    quarantine.forget_copies(conn, contents)
+
+
+# What a credential that may not read sensitive text gets in its place.
+SENSITIVE_HIDDEN = "[sensitive: hidden on this device]"
+
+
+def is_sensitive(fact: dict) -> bool:
+    """Flagged sensitive, or (a row older than the flag) classified as sensitive now."""
+    from hub import memory_quality as mq
+    return bool(fact.get("sensitive")) or bool(mq.sensitive_categories(fact.get("content") or ""))
+
+
+def redact_sensitive(fact: dict) -> dict:
+    """The fact row without its text (content, the free-text tags and the pointer to the turn it came from) when it is
+    sensitive, marked ``redacted``."""
+    if not is_sensitive(fact):
+        return fact
+    return {**fact, "content": SENSITIVE_HIDDEN, "tags": "[]", "source_turn_id": None, "redacted": True}
 
 
 def _invalidate_summaries() -> None:
@@ -1263,7 +1334,7 @@ def turn_facts(session_id: str) -> list[dict]:
         if not last:
             return []
         rows = conn.execute(
-            f"""SELECT f.id, f.content, f.tier, f.source, f.created_at, f.source_turn_id,
+            f"""SELECT f.id, f.content, f.sensitive, f.tier, f.source, f.created_at, f.source_turn_id,
                        t.created_at AS turn_at, t.device AS device
                 FROM turn_facts tf JOIN facts f ON f.id = tf.fact_id
                 LEFT JOIN turns t ON t.id = f.source_turn_id

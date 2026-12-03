@@ -575,8 +575,8 @@ def migrate_legacy_credentials() -> dict[str, str]:
     Currently: hub/google/token.json -> secret 'google/token'. The file becomes a stub that records where
     the secret went; hub.integrations.google reads the store when it sees the stub."""
     out: dict[str, str] = {}
-    if secrets.backend().name == "memory":
-        return out              # tests / explicit memory backend: never touch real credential files
+    if not secrets.is_persistent():
+        return out              # tests / memory / isolated hub: never touch real credential files
     try:
         from hub.integrations.google import default_google_dir
         out["google"] = secrets.migrate_plaintext("google", "token", default_google_dir() / "token.json")

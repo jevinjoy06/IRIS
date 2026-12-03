@@ -1,6 +1,7 @@
 const { app, BrowserWindow, globalShortcut, dialog, ipcMain, screen, safeStorage, Notification, shell: electronShell } = require('electron')
 const { OAuthSession } = require('./oauth_core')
 const { makeOAuthStore } = require('./lib/oauth_store')
+const { localKeys } = require('./lib/localowner')
 const path = require('path')
 const fs = require('fs')
 const os = require('os')
@@ -194,24 +195,11 @@ function initOAuth() {
   // Pair a device code from the hub's Settings).
   const localOwner = cfg.auth !== 'oauth' && cfgLib.isLocalUrl(cfg.hub_url || 'ws://localhost:7865/ws')
   if (cfg.auth !== 'oauth' && !localOwner) return
-  const keyDirs = [P.dataDir, path.join(P.hubBundle, 'hub')]
-  const readTrim = (f) => {
-    for (const dir of keyDirs) {
-      try {
-        const v = fs.readFileSync(path.join(dir, f), 'utf8').trim()
-        if (v.length >= 32) return v
-      } catch {
-        /* not there / not ours */
-      }
-    }
-    return null
-  }
   oauth = new OAuthSession({
     localOwner,
     // least privilege (QA-LIVE-03): only the hub PC's own app asks for admin; a remote device ("Pair again") asks for client
     scope: localOwner ? 'client admin' : 'client',
-    localHubKey: () => readTrim('hub_signing.pub'),
-    localSecret: () => readTrim('local_owner.key'),
+    ...localKeys(P),
     hubUrl: cfg.hub_url || 'ws://localhost:7865/ws',
     deviceName: cfg.device_name || os.hostname(),
     store: makeOAuthStore({ dir: app.getPath('userData'), hubUrl: cfg.hub_url || '', safeStorage }),

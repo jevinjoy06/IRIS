@@ -16,6 +16,8 @@ Everything below is in `iris.db` on the hub PC unless noted. The Privacy screen 
 | Store | What it holds | How long |
 | --- | --- | --- |
 | Memory facts | things you told IRIS to remember, and things it learned. Learned (inferred) facts expire unless you confirm them | until you delete |
+| Facts held for review (the memory quarantine, table `memory_quarantine`) | the text of possible facts from sources IRIS does not trust on its own (web pages, files, mail, calendar, voice, unattended tasks), kept apart from memory until you say yes or no, with the source and the decision | undecided ones expire after 14 days (at most 200 wait at once), but the text stays, as do accepted and rejected ones, until you wipe, forget that time window, or delete the matching fact |
+| Digests (table `digests`) | the morning and evening summaries. They can quote an item held for review, and your goals | until you wipe. A time-window forget blanks those composed in the window, and deleting a held item blanks those that quote it |
 | Conversations and turns | your messages, IRIS's replies and tool results | until you delete |
 | Activity timeline | what the agent did, step by step, and every permission prompt with its answer | until you delete |
 | Learned procedures, schedules, alarms | routines and timers you set up | until you delete |
@@ -70,17 +72,29 @@ A switch on the Connections screen, or `IRIS_LOCAL_ONLY=1`. It is default-deny. 
 
 ## Privacy center
 
-Open **Privacy** in the Command Center. It needs the owner's (admin) sign-in. A plain device token is refused.
+In the Command Center open **Memory**, then the **Privacy** tab. It needs the owner's (admin) sign-in. A plain device token is refused.
 
 - **What IRIS holds.** The table above, live.
 - **Connected accounts.** Each connector, whether it is on, how many permissions it has, and where its data goes.
 - **What left this machine.** Domains, tool, number of calls, size and last time. If local-only mode is on, it says nothing is sent.
 - **Microphone.** Each wake event.
-- **Forget last 10 minutes, hour or day.** Deletes messages, facts learned from them, activity entries, study blocks in that window, and blanks the summary of any trimmed conversation. It does not touch the egress ledger, mic log or connector audit log, because those record what happened rather than what IRIS knows.
-- **Export everything.** Downloads `iris-export.zip`, built in memory with one JSON file per table of your own data. It does not include settings, connector configuration, sign-in grants or tokens.
+- **Forget last 10 minutes, hour or day.** Deletes messages, facts learned from them (with older held copies of those facts), facts held for review in that window, the text of digests composed in it, activity entries, study blocks in that window, and blanks the summary of any trimmed conversation. It does not touch the egress ledger, mic log or connector audit log, because those record what happened rather than what IRIS knows.
+- **Export everything.** Downloads `iris-export.zip`, built in memory with one JSON file per table of your own data, including facts held for review. It does not include settings, connector configuration, sign-in grants or tokens. Because it carries sensitive text, it needs an owner sign-in (see [Who can read sensitive facts](#who-can-read-sensitive-facts)).
 - **Wipe all data.** Needs you to type `WIPE IRIS`. It takes a backup first unless you untick it, and if the backup fails nothing is deleted. It empties all your own data tables, including the ledger and logs above. Settings and connections stay.
 
 The Memory view lets you edit or forget single facts. In the Log view you can read what IRIS did. From a terminal, `python -m hub log --purge --older-than 30d` deletes old conversations (it shows a dry run first).
+
+**Deleting a fact** (you, a time-window forget, expiry) removes the review-list entry it came from. When you forget or delete a fact, any other held copy of the same statement goes too, unless another stored fact still says it. "The same" means equal apart from capitals, spacing and punctuation at the end, so "likes C" does not take "likes C++" with it. **Asking IRIS to forget something** also removes every held item that contains all the key words (and the same numbers), including items that never became a fact. It tells you how many, without repeating their text. The one exception to all of this is IRIS replacing a fact it learned about you with a newer one: that is not you forgetting, so held items stay. Archiving a fact ("that's outdated") is not deleting: its text is kept. Backups made earlier still contain it.
+
+**Data from an older version.** The first time the hub starts with this change it removes, once, review entries whose fact is gone and entries whose fact number now belongs to a newer fact (an older wipe could cause that). When a damaged database has just been salvaged nothing is removed this way, because the held text may be the only copy left. An older version's wipe also left behind held items and digests that nothing can match to a fact: **wipe a second time** to clear them.
+
+## Who can read sensitive facts
+
+IRIS flags a fact as sensitive when it looks like health, religion, politics, sexuality, immigration, an ID number, or another person's phone number or address. This is word and pattern matching, so it can miss things.
+
+Over the memory API, the text and tags of a sensitive fact are sent only to an owner sign-in: the shared hub token, the IRIS apps on the hub PC, an app you approved with admin rights, or a browser on the hub PC signed in with the one-time local link (that sign-in may read here and gains no right to change anything by it). Any other signed-in device (a paired phone or web app, the voice program, a second computer paired without admin rights) gets the entry with `[sensitive: hidden on this device]` in place of the text, no pointer to the message it came from, and `"redacted": true`. It cannot save that placeholder over the real text, and it cannot download the export.
+
+This covers the fact list, single facts, the answers to creating or editing a fact, the "memory used" chip and the export. It does **not** cover conversations: if IRIS says a sensitive fact in a chat, or a signed-in device asks it to recall one, the words are in that chat and in the log.
 
 ## Off-record mode
 
@@ -105,8 +119,8 @@ The hub turns it on when a client sends an `off_record` message. **The app has n
 
 ## Safety rules that protect your data
 
-- Unattended work is read-only.
-- After IRIS reads third-party text, anything that changes or sends something asks you again.
+- Unattended work cannot delete, send or spend without your approval. Some low-risk actions run without a card (with the default settings: reading, notifications, timers, web fetching, writing in the scratch folder).
+- After IRIS reads third-party text, sending, deleting and most changes ask you. A few low-impact actions stay free after web or ordinary file text. The rules: [IRIS-OVERVIEW.md](IRIS-OVERVIEW.md), section 5.
 - Sending mail, inviting people, RSVPs and sharing always use a strict card and are never covered by "allow for this task".
 - The hub listens on localhost by default. A second device connects over Tailscale. Never bind it to `0.0.0.0`.
 - Each device can have its own revocable sign-in instead of the shared token. See [AUTH.md](AUTH.md). The hub does not use TLS itself: use Tailscale for remote access.

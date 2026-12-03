@@ -152,6 +152,8 @@ async def claim_wake(hub_url: str, token: str | None, claim: dict, *, connect=No
             async with connect(hub_url, ping_interval=None) as ws:
                 if token:
                     await ws.send(json.dumps({"type": "auth", "token": token}))
+                # this socket is voice too: the hub then does not let it accept anything voice may not
+                await ws.send(json.dumps({"type": "hello", "role": "voice_idle"}))
                 await ws.send(json.dumps({"type": "wake_claim", **claim}))
                 async for raw in ws:
                     msg = json.loads(raw)

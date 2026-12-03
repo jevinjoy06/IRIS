@@ -60,7 +60,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "no",
-   "result": "-",
+   "result": "private (alarms named after a calendar event)",
    "runs": "hub machine",
    "taint_policy": "read_only: free / free"
   },
@@ -93,7 +93,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "no",
-   "result": "-",
+   "result": "private (named after a calendar event)",
    "runs": "hub machine",
    "taint_policy": "gated: asks / asks"
   },
@@ -1566,7 +1566,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "no",
-   "result": "-",
+   "result": "file (captures posted over the API)",
    "runs": "hub machine",
    "taint_policy": "read_only: free / free"
   },
@@ -2571,7 +2571,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "always",
-   "result": "-",
+   "result": "file",
    "runs": "hub machine (Google API)",
    "taint_policy": "gated: asks / asks"
   },
@@ -3090,7 +3090,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "no",
-   "result": "-",
+   "result": "file",
    "runs": "hub machine (inside the file sandbox)",
    "taint_policy": "read_only: free / free"
   },
@@ -3984,7 +3984,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "always",
-   "result": "-",
+   "result": "file (a deleted link's target)",
    "runs": "hub machine (inside the file sandbox)",
    "taint_policy": "gated: asks / asks"
   },
@@ -4136,7 +4136,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "no",
-   "result": "-",
+   "result": "file",
    "runs": "hub machine",
    "taint_policy": "read_only: free / free"
   },
@@ -4275,7 +4275,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "no",
-   "result": "file/private (only for files that came from outside)",
+   "result": "file/private (any file but one IRIS wrote, unchanged, in clean context)",
    "runs": "hub machine",
    "taint_policy": "read_only: free / free"
   },
@@ -4361,7 +4361,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "no",
-   "result": "file/private (same)",
+   "result": "file/private (same; a hit on a name too)",
    "runs": "hub machine",
    "taint_policy": "read_only: free / free"
   },
@@ -4535,7 +4535,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "no",
-   "result": "-",
+   "result": "file",
    "runs": "hub machine (inside the file sandbox)",
    "taint_policy": "read_only: free / free"
   },
@@ -4786,7 +4786,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "no",
-   "result": "-",
+   "result": "file/private (same)",
    "runs": "hub machine (Tool Forge sandbox; dry run only)",
    "taint_policy": "gated: asks / asks"
   },
@@ -5051,7 +5051,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "no",
-   "result": "-",
+   "result": "file/private (imported or tainted drafts)",
    "runs": "hub machine (Tool Forge sandbox; dry run only)",
    "taint_policy": "gated: asks / asks"
   },
@@ -5157,7 +5157,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "no",
-   "result": "-",
+   "result": "file/private (same)",
    "runs": "hub machine (Tool Forge sandbox; dry run only)",
    "taint_policy": "gated: asks / asks"
   },
@@ -5329,7 +5329,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "always (every call; outbound/sharing/RSVP use the strict card)",
-   "result": "-",
+   "result": "private",
    "runs": "hub machine (Google API)",
    "taint_policy": "gated: asks / asks"
   },
@@ -5415,7 +5415,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "always (every call; outbound/sharing/RSVP use the strict card)",
-   "result": "-",
+   "result": "private",
    "runs": "hub machine (Google API)",
    "taint_policy": "gated: asks / asks"
   },
@@ -5501,7 +5501,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "always (every call; outbound/sharing/RSVP use the strict card)",
-   "result": "-",
+   "result": "private",
    "runs": "hub machine (Google API)",
    "taint_policy": "gated: asks / asks"
   },
@@ -6325,7 +6325,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "always (every call; outbound/sharing/RSVP use the strict card)",
-   "result": "-",
+   "result": "private",
    "runs": "hub machine (Google API)",
    "taint_policy": "gated: asks / asks"
   },
@@ -6702,7 +6702,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "always (every call; outbound/sharing/RSVP use the strict card)",
-   "result": "-",
+   "result": "private",
    "runs": "hub machine (Google API)",
    "taint_policy": "gated: asks / asks"
   },
@@ -6808,7 +6808,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "always (every call; outbound/sharing/RSVP use the strict card)",
-   "result": "-",
+   "result": "private",
    "runs": "hub machine (Google API)",
    "taint_policy": "gated: asks / asks"
   },
@@ -6894,7 +6894,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "always (every call; outbound/sharing/RSVP use the strict card)",
-   "result": "-",
+   "result": "private",
    "runs": "hub machine (Google API)",
    "taint_policy": "gated: asks / asks"
   },
@@ -7033,7 +7033,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "no",
-   "result": "-",
+   "result": "file",
    "runs": "hub machine",
    "taint_policy": "read_only: free / free"
   },
@@ -8191,7 +8191,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "no",
-   "result": "-",
+   "result": "private",
    "runs": "hub machine screen (or a saved web screenshot)",
    "taint_policy": "low_ok: free / asks"
   },
@@ -8234,7 +8234,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "no",
-   "result": "-",
+   "result": "file",
    "runs": "target device (hub or any connected device via its agent)",
    "taint_policy": "read_only: free / free"
   },
@@ -8267,7 +8267,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "no",
-   "result": "-",
+   "result": "private (provider errors)",
    "runs": "hub machine (Google API)",
    "taint_policy": "gated: asks / asks"
   },
@@ -8512,7 +8512,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "no",
-   "result": "-",
+   "result": "private (same)",
    "runs": "hub machine (Google API)",
    "taint_policy": "gated: asks / asks"
   },
@@ -9960,7 +9960,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "no",
-   "result": "-",
+   "result": "file",
    "runs": "target device (hub or any connected device via its agent)",
    "taint_policy": "read_only: free / free"
   },
@@ -11416,7 +11416,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "no",
-   "result": "-",
+   "result": "file",
    "runs": "target device (hub or any connected device via its agent)",
    "taint_policy": "read_only: free / free"
   },
@@ -11449,7 +11449,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "always",
-   "result": "-",
+   "result": "file",
    "runs": "target device (hub or any connected device via its agent)",
    "taint_policy": "gated: asks / asks"
   },
@@ -12239,7 +12239,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "first run, and again after any edit (full step list shown); each step then passes its own gate",
-   "result": "-",
+   "result": "as the failed step",
    "runs": "hub machine",
    "taint_policy": "gated: asks / asks"
   },
@@ -13553,7 +13553,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "no",
-   "result": "-",
+   "result": "file/private (same)",
    "runs": "hub machine",
    "taint_policy": "arg: free if args are safe / asks"
   },
@@ -13596,7 +13596,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "no",
-   "result": "-",
+   "result": "file/private (set while outside text was in context)",
    "runs": "hub machine",
    "taint_policy": "read_only: free / free"
   },
@@ -14766,7 +14766,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "no",
-   "result": "-",
+   "result": "web/file/private (change excerpts; drafted watches)",
    "runs": "hub machine",
    "taint_policy": "read_only: free / free"
   },
@@ -15545,7 +15545,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "action=close",
-   "result": "-",
+   "result": "web",
    "runs": "target device (hub or any connected device via its agent)",
    "taint_policy": "arg: free unless action=close / asks"
   },
@@ -15598,7 +15598,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "no",
-   "result": "-",
+   "result": "web",
    "runs": "hub machine",
    "taint_policy": "low_ok: free / asks"
   },
@@ -15694,7 +15694,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "no",
-   "result": "-",
+   "result": "web",
    "runs": "hub machine",
    "taint_policy": "read_only: free / free"
   },
@@ -15760,7 +15760,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "no",
-   "result": "-",
+   "result": "file",
    "runs": "hub machine (wsl -l -v / --status, read-only)",
    "taint_policy": "read_only: free / free"
   },
@@ -16051,7 +16051,7 @@
   "classified_domain": true,
   "doc": {
    "asks": "unless entirely inside the scratch folder",
-   "result": "-",
+   "result": "file",
    "runs": "hub machine (inside the file sandbox)",
    "taint_policy": "gated: asks / asks"
   },

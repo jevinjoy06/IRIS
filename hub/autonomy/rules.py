@@ -291,7 +291,7 @@ def matches(rule: Rule, call: gate.Call, ctx: RuleContext) -> bool:
         if k == "tool":
             r: bool | None = _m_tool(v, call)
         elif k == "domain":
-            r = call.domain.lower() in v
+            r = call.domain.lower() in v or (call.prior is not None and call.prior.domain.lower() in v)
         elif k == "path_glob":
             r = _m_path(v, call)
         elif k == "host":

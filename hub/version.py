@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-HUB_VERSION = "1.0.0"
+HUB_VERSION = "1.0.2"
 # Bump when the client<->hub wire protocol changes incompatibly.
 PROTOCOL = 1
 MIN_CLIENT_VERSION = "1.0.0"

@@ -69,6 +69,8 @@ _SCHEMA = (
 def init_tables(conn: sqlite3.Connection) -> None:
     for stmt in _SCHEMA:
         conn.execute(stmt)
+    from hub.autonomy import quarantine
+    quarantine.link_digests(conn)      # a forgotten held item blanks the digests that quoted it
 
 
 COMPONENT = {"name": "digest", "init_tables": init_tables}

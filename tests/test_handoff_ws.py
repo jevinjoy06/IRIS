@@ -203,3 +203,47 @@ def test_items_and_files_go_to_the_device_agent_when_it_is_connected(_env):
     assert lap.types() == ["handoff_result"]                      # the chat socket only sees the result
     assert agent.types()[0] == "handoff_items" and "handoff_file_start" in agent.types()
     assert agent.types()[-1] == "handoff_file_end"
+
+
+@pytest.mark.parametrize("how", ["voice grant", "voice socket", "spoken frame"])
+def test_a_voice_socket_cannot_accept_a_handoff_but_can_decline_it(_env, how):
+    from types import SimpleNamespace
+
+    from hub import pending_confirmations
+
+    _root, _desk, lap = _env
+    o = _offer(["https://example.com"])
+    lap.state = SimpleNamespace(principal=SimpleNamespace(component="voice" if how == "voice grant" else "app"))
+    if how == "voice socket":
+        pending_confirmations.mark_voice_socket(lap)
+    spoken = {"origin": "voice"} if how == "spoken frame" else {}
+    run(handoff_ws.dispatch(lap, {"type": "handoff_accept", "id": o["id"], **spoken}, {}))
+    assert lap.types() == ["error"] and "by voice" in lap.sent[0]["text"]
+    run(handoff_ws.dispatch(lap, {"type": "handoff_decline", "id": o["id"], **spoken}, {}))
+    assert lap.sent[-1] == {"type": "handoff_result", "id": o["id"], "status": "declined"}
+
+
+@pytest.mark.parametrize("first", [{"type": "hello", "role": "voice"}, {"type": "hello", "role": "voice_idle"},
+                                   {"type": "message", "text": "hi", "origin": "voice"}])
+def test_the_hub_remembers_that_a_socket_said_it_is_voice(client, monkeypatch, first):
+    from hub import brain, pending_confirmations, server
+
+    async def fake_turn(text, ws, **_kw):
+        await ws.send_json({"type": "done"})
+        return False
+
+    async def no_ack(ws):
+        return None
+
+    marked = []
+    monkeypatch.setattr(brain, "process_turn", fake_turn)
+    monkeypatch.setattr(server, "_send_voice_ack", no_ack)
+    monkeypatch.setattr(pending_confirmations, "mark_voice_socket", lambda ws: marked.append(ws))
+    with client.websocket_connect("/ws") as ws:
+        ws.send_json({"type": "hello", "resume": "new"})
+        ws.send_json(first)
+        answer = "done" if first["type"] == "message" else "hello_ack"      # the hub has read the frame by then
+        for _ in range(40):
+            if ws.receive_json().get("type") == answer:
+                break
+    assert marked

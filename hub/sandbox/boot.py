@@ -23,6 +23,9 @@ def parse(argv: list[str]) -> argparse.Namespace:
     p.add_argument("workdir")
     p.add_argument("--network", action="store_true")
     p.add_argument("--allow-write", action="append", default=[])
+    p.add_argument("--hub-db", default="", help="the hub's database file: refused even inside an allowed folder")
+    p.add_argument("--hub-data", action="append", default=[],
+                   help="a folder or file of the hub's own (data, code, keys): never written, even inside an allowed folder")
     p.add_argument("--memory-mb", type=int, default=1024)
     p.add_argument("--procs", type=int, default=4)
     p.add_argument("--cpu-seconds", type=int, default=20)
@@ -58,7 +61,7 @@ def protected_predicate():
 
 def _setup(ns: argparse.Namespace) -> str:
     """Apply limits and install the audit hook. A separate function so that none of the policy objects
-    (is_protected, the audit module) live in a frame that user code can reach later via tracebacks."""
+    (is_protected, the audit module) stay referenced from the frame that runs the user's code."""
     from hub.sandbox import audit, job
     if not ns.no_limits:
         ok, detail = job.apply_limits(ns.memory_mb << 20, ns.procs, ns.cpu_seconds)
@@ -68,7 +71,9 @@ def _setup(ns: argparse.Namespace) -> str:
     is_protected = protected_predicate()
     root = str(Path(__file__).resolve().parents[2])
     sys.path[:] = [p for p in sys.path if p != root]  # user code must not import the hub by path
-    audit.install([ns.workdir, *ns.allow_write], is_protected, network=ns.network)
+    hub_db = ns.hub_db or str(Path(root) / "hub" / "iris.db")
+    audit.install([ns.workdir, *ns.allow_write], is_protected, network=ns.network,
+                  hub_data=audit.hub_data_predicate(hub_db), read_only=audit.read_only_predicate(ns.hub_data))
     return str(Path(ns.script))
 
 

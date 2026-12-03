@@ -59,6 +59,8 @@ def atomic_write_private(path: Path, text: str) -> None:
 
 
 class MemorySecretStore:
+    persistent = False
+
     def __init__(self) -> None:
         self._d: dict[str, str] = {}
 
@@ -74,6 +76,8 @@ class MemorySecretStore:
 
 class FileSecretStore:
     """Fallback: one JSON file, owner-only. Used when no platform secret store is available."""
+
+    persistent = True
 
     def __init__(self, path: Path | str) -> None:
         self.path = Path(path)
@@ -115,6 +119,10 @@ class CoreSecretStore:
     def __init__(self) -> None:
         from hub.connectors import secrets as core
         self._core = core
+
+    @property
+    def persistent(self) -> bool:
+        return getattr(self._core.backend(), "persistent", False) is True
 
     def get(self, key: str) -> str | None:
         return self._core.get("google", "token")

@@ -9,7 +9,7 @@ Layers:
      account/routing), credentials (password/PIN/api key + a value), and
      third-party contact data (a phone number or street address next to a
      third-party cue such as "my mom's" or "Dana's").
-  2. Lexicon (``tests/data/sensitive_lexicon.json``): health, religion, politics,
+  2. Lexicon (``hub/sensitive_lexicon.json``): health, religion, politics,
      sexuality, immigration. "strong" terms flag on their own. "weak" terms
      (a first name, a course, a brand) never flag alone.
   3. Optional ``ambiguous_check(text, categories) -> set[str]``: asked only when
@@ -42,7 +42,7 @@ CATEGORIES = (
 LEXICON_CATEGORIES = ("health", "religion", "politics", "sexuality", "immigration")
 NEVER_STORE = frozenset({"credential"})
 
-LEXICON_PATH = Path(__file__).resolve().parent.parent / "tests" / "data" / "sensitive_lexicon.json"
+LEXICON_PATH = Path(__file__).resolve().parent / "sensitive_lexicon.json"   # ships with the hub (scripts/package_hub.py)
 
 AmbiguousCheck = Callable[[str, "frozenset[str]"], Iterable[str]]
 

@@ -151,5 +151,5 @@ DATA while WS = 0); BCLK must be 1.024-4.096 MHz with WS = BCLK/64 (the FPGA gen
 3. Accuracy: Phase 5b (2-window gate + mined/retrained network) cut false wakes about 200x in
    simulation at the cost of detection (57 % of utterances caught in a stream). Still open: real-room
    false-wake rate, richer features / bigger network for better recall at the same false-wake budget.
-4. Fab the PCB after reviewing `iris_mic_pmod/drc_report_new.txt` (see architecture.md) and check
+4. Fab the PCB after running `bash hardware/pcb/export_fab.sh` and reviewing its DRC report (see architecture.md), and check
    the mechanical fit on a Basys 3 Pmod header.

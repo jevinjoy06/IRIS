@@ -3,6 +3,7 @@
 
 Produces (all under dist/, gitignored):
   dist/hub-bundle/             hub/ sources + static + models.json + requirements(+lock) + packaging/hubctl.py
+                               + the few client and script files the hub loads (OUTSIDE_HUB_FILES)
                                + hub/VERSION stamp + MANIFEST.json (per-file sha256/size). The Electron
                                installer ships this folder as resources/hub-bundle.
   dist/iris-hub-<ver>.zip      the same bundle as a deterministic zip (fixed timestamps, sorted entries)
@@ -11,7 +12,11 @@ Produces (all under dist/, gitignored):
 
 Reproducible: sorted traversal, no timestamps in the manifest, fixed zip dates. The version is
 clients/laptop/package.json's "version" (the single source of truth); the git commit is recorded
-if available. Secrets (.env, *.db, config.json, logs) are never copied.
+if available.
+
+What ships is an ALLOW-LIST (``ships``): hub/ Python modules inside real packages, plus the data files named in
+HUB_DATA_FILES, plus PACKAGING_FILES and OUTSIDE_HUB_FILES. hub/ is also a dev hub's data directory (keys, databases, secrets,
+attachments, ...), so anything not named is left out, including files that do not exist yet.
 
 Standard library only.
 """
@@ -43,12 +48,26 @@ _ENV_ALLOW = {
 def _minimal_env() -> dict[str, str]:
     return {k: v for k, v in os.environ.items() if k in _ENV_ALLOW}
 
-# hub/ entries that must never ship
-EXCLUDE_DIRS = {"__pycache__", ".pytest_cache", "tests", "logs", "backups", "runtime"}
-EXCLUDE_NAMES = {".env", "iris.db", "VERSION", "local_owner.key", "local_owner_link.txt", "hub_signing.key", "hub_signing.pub"}
-EXCLUDE_SUFFIXES = {".pyc", ".pyo", ".db", ".db-wal", ".db-shm", ".log", ".bak", ".key"}
-EXCLUDE_PATTERNS = (re.compile(r"^config.*\.json$"), re.compile(r"^\.env"), re.compile(r"\.bak-"), re.compile(r"token", re.I))
-INCLUDE_ENV_TEMPLATE = {".env.template"}
+# Every non-Python file under hub/ that ships. tests/test_package_leak.py fails when a tracked file is missing here.
+# Never add a file the hub writes at run time.
+HUB_DATA_FILES = frozenset({
+    ".env.template", "mcp.json.example", "models.json", "model_tiers.json", "safety_words.txt", "sensitive_lexicon.json",
+    "requirements.txt", "requirements.lock.txt", "requirements-optional.txt",
+    "static/index.html", "livecams/catalog.json",
+    "skills/library/grocery-list.json", "skills/library/journal.json", "skills/library/meal-plan.json",
+    "skills/library/meeting-prep.json", "skills/library/read-later.json", "skills/library/study-session.json",
+    "forge/WIRING.md", "integrations/README.md", "proactive/README.md", "watch/README.md", "docs/tunnel.md",
+})
+PACKAGING_FILES = ("packaging/hubctl.py", "packaging/lkg.py")
+# Files outside hub/ that the running hub loads, shipped at the same relative path. One by one, never a folder: these
+# folders also hold client config and developer tools. tests/test_package_runtime_files.py fails when one is missing.
+OUTSIDE_HUB_FILES = (
+    "clients/laptop/devtools_helper.py",   # hub/tools/devtools.py: process, volume, media, network, battery, OCR tools
+    "clients/laptop/sys_actions.py",       # imported by devtools_helper.py
+    "clients/laptop/sys_health.py",        # hub/tools/machine_health.py
+    "scripts/tools_inventory.py",          # hub/tools/meta_tools.py: tool_inventory, find_tools
+    "scripts/tools_doc.py",                # imported by tools_inventory.py
+)
 
 
 def read_version(root: Path = ROOT) -> str:
@@ -71,27 +90,29 @@ def sha256_file(p: Path) -> str:
     return h.hexdigest()
 
 
-def _excluded(path: Path, rel_parts: tuple[str, ...]) -> bool:
-    if path.name in INCLUDE_ENV_TEMPLATE:
-        return False
-    if any(part in EXCLUDE_DIRS for part in rel_parts[:-1]):
+def ships(rel: str, packages: set[str]) -> bool:
+    """May ``rel`` (posix, relative to hub/) leave this machine? ``packages``: the hub/-relative directories that hold
+    an ``__init__.py``. A module counts only when every directory above it is a package, so Python files the hub stores
+    as data (attachments, checkpoint copies, a runtime venv) are refused."""
+    if rel in HUB_DATA_FILES:
         return True
-    name = path.name
-    return (name in EXCLUDE_NAMES or path.suffix in EXCLUDE_SUFFIXES
-            or any(p.search(name) for p in EXCLUDE_PATTERNS))
+    *dirs, name = rel.split("/")
+    if not (name.endswith(".py") and name[:-3].isidentifier()):
+        return False
+    return all("/".join(dirs[:i]) in packages for i in range(1, len(dirs) + 1))
+
+
+def packages_of(rels: list[str]) -> set[str]:
+    return {r.rsplit("/", 1)[0] for r in rels if r.endswith("/__init__.py")}
 
 
 def collect(root: Path = ROOT) -> list[tuple[Path, str]]:
     """(source, bundle-relative posix path) for every file that ships, sorted."""
-    items: list[tuple[Path, str]] = []
     hub = root / "hub"
-    for src in sorted(hub.rglob("*")):
-        rel_parts = src.relative_to(hub).parts
-        if rel_parts[0] == "google":  # per-user OAuth client secrets / tokens live here
-            continue
-        if src.is_file() and not _excluded(src, rel_parts):
-            items.append((src, "hub/" + src.relative_to(hub).as_posix()))
-    items.append((root / "packaging" / "hubctl.py", "packaging/hubctl.py"))
+    found = {p.relative_to(hub).as_posix(): p for p in hub.rglob("*") if p.is_file() and not p.is_symlink()}
+    packages = packages_of(list(found))
+    items = [(src, "hub/" + rel) for rel, src in found.items() if ships(rel, packages)]
+    items += [(root / rel, rel) for rel in PACKAGING_FILES + OUTSIDE_HUB_FILES]
     return sorted(items, key=lambda t: t[1])
 
 

@@ -13,6 +13,8 @@ Click the message box at the bottom and type a question or a job, then press Ent
 - Read your calendar and mail, if you connect them.
 - Open apps and files on your computer.
 
-## What it will always ask first
+## When it asks first
 
-Anything that changes something, sends something, or spends money needs your OK. You will see a card with **Allow** and **Deny**. Nothing happens until you press one.
+Sending something, spending money, deleting with IRIS's file tools and other risky actions need your OK. You will see a card with **Allow** and **Deny**. That action does not happen unless you press Allow.
+
+Not everything asks. For example, IRIS can create a new file, set a timer, open a common app or run a command it judges harmless without a card. A command judged harmless can still change things on your computer.

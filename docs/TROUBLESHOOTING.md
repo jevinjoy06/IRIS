@@ -59,9 +59,7 @@ If Ollama is installed as the tray app, start it from the Start menu instead. Co
 
 ## Ollama is stuck (wedged)
 
-Symptoms: a reply never arrives, then IRIS says "Ollama stopped responding ... restart it", or a model swap hangs while the loaded model keeps answering. This is a known Ollama problem triggered by loading a second large model, such as the screenshot model, while another is loaded. IRIS avoids the trigger, notices fast and says so. It cannot repair Ollama itself.
-
-Restart Ollama yourself. In PowerShell:
+Symptoms: a reply never arrives, then IRIS says "Ollama stopped responding ... restart it", or a model swap hangs while the loaded model keeps answering. This is a known Ollama problem triggered by loading a second large model, such as the screenshot model, while another is loaded. IRIS avoids the trigger, notices fast and says so. By default it also tries to restart a stuck Ollama on this PC (see below). To restart it yourself, in PowerShell:
 
 ```powershell
 Stop-Process -Name 'ollama app','ollama' -Force
@@ -72,7 +70,7 @@ ollama ps
 
 Then run `npm run doctor`. The "Ollama responsiveness" line should say PASS with a live one-token test.
 
-Optional: IRIS can restart Ollama for you. This is off by default. Turn on the hub setting `ollama_auto_restart`. It then restarts a wedged Ollama, with a cooldown of 10 minutes so it cannot loop. To keep evidence of a wedge, start Ollama so its output is logged: `ollama serve >> "$env:LOCALAPPDATA\IRIS\logs\ollama.log" 2>&1`.
+Automatic restart is **on by default** (hub setting `ollama_auto_restart`; turn it off if you want to manage Ollama yourself). It applies only to an Ollama on this PC, waits for a reply in progress to finish, leaves at least 10 minutes between restart episodes and makes at most 3 restart attempts in 24 hours (default). It stops only an `ollama serve` that the hub itself launched, or else the process listening on the configured Ollama port after checking that it is Ollama. To keep evidence of a wedge, start Ollama so its output is logged: `ollama serve >> "$env:LOCALAPPDATA\IRIS\logs\ollama.log" 2>&1`.
 
 If the hub itself is stuck, restart it. Stop with `python packaging/hubctl.py stop` and start with `start`, or use the tray menu. `stop` only ends the process IRIS recorded.
 
@@ -150,7 +148,7 @@ The app and hub are different versions. Update the older side: install the newer
 
 ## Something went wrong and I want to see what
 
-- The **Log** view in the Command Center shows each conversation, the tools IRIS called and errors.
+- The log view in the Command Center shows each conversation, the tools IRIS called and errors. With the owner sign-in it is under **Advanced**, **Models & access**, the **Activity** tab; you can also press Ctrl+K and type Log.
 - `python -m hub log --follow` tails the log. `python -m hub log --session last` shows the last conversation step by step.
 - `python -m hub report` writes a redacted bug-report bundle you can share. It goes in `<data dir>\reports` unless you give `--out`.
 
@@ -158,10 +156,10 @@ Details: [LOGGING.md](LOGGING.md).
 
 ## IRIS did something I did not expect
 
-- Open **Privacy** to see what left your machine and what is stored.
+- In the Command Center open **Memory**, then the **Privacy** tab, to see what left your machine and what is stored.
 - Pause autonomous work: `python -m hub autonomy pause` (resume with `resume`).
 - Turn on quiet mode (the moon button) to hold back suggestions.
-- Remember that unattended work is read-only and anything risky asks first. If it did not ask, report it with `python -m hub report`.
+- Not every action asks, and some unattended work runs without a card; [IRIS-OVERVIEW.md](IRIS-OVERVIEW.md), section 5, says which. If something ran that should have asked, report it with `python -m hub report`.
 
 ## Still stuck
 

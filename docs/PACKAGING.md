@@ -14,7 +14,7 @@ One NSIS installer (`IRIS-Setup-<version>.exe`) serves both roles. On first run 
 | App (read-only) | `%LOCALAPPDATA%\Programs\IRIS` (per-user) or `Program Files\IRIS` (per-machine) |
 | Client config | `%APPDATA%\IRIS\config.json` (also window state) |
 | Hub data | `%LOCALAPPDATA%\IRIS` : `iris.db`, `.env` (owner-only ACL), `models.json`, `backups\`, `logs\`, `runtime\`, `hub.pid` |
-| Hub sources | `<install>\resources\hub-bundle\{hub,packaging}` |
+| Hub sources | `<install>\resources\hub-bundle\{hub,packaging}`, plus the few files under `clients\laptop` and `scripts` the hub loads |
 
 Dev behaviour is unchanged: without `IRIS_ENV=production` (or `IRIS_HOME`) the hub keeps using
 `hub/iris.db`, `hub/.env`, `hub/models.json`. `hub/paths.py` and `clients/laptop/electron/lib/paths.js`
@@ -33,6 +33,12 @@ python scripts/package_hub.py   # only the hub bundle + zip + SHA256SUMS.txt + s
 (`npm run package` also works from the repo root.) Everything lands in the gitignored `dist/`.
 
 * Version = `clients/laptop/package.json` `version` (stamped to `hub/VERSION`; `/status` reports it).
+* What ships from `hub/` is an allow-list (`ships` in `scripts/package_hub.py`): Python modules inside real packages plus the data files
+  named in `HUB_DATA_FILES`. `hub/` is also a dev hub's data folder, so keys, databases, attachments and anything not named stay behind.
+  A new data file must be added there; `tests/test_package_leak.py` fails when a tracked one is missing.
+* A file the hub loads from outside `hub/` (the device helpers, the tool inventory) is named one by one in
+  `OUTSIDE_HUB_FILES`. `tests/test_package_runtime_files.py` fails when a shipped module reads or imports a file that
+  does not ship and is not listed there with the reason the hub works without it.
 * Reproducible hub bundle: sorted file list, fixed zip timestamps, no timestamps in `MANIFEST.json`
   (identical inputs give an identical zip hash; tested). The Electron installer itself is not
   bit-for-bit reproducible (NSIS/asar embed build data).
@@ -76,8 +82,10 @@ hubctl.py models | pull MODEL --yes                             # Ollama models,
 hubctl.py autostart install|remove|status [--dry-run] [--yes]
 hubctl.py firewall
 ```
-`stop` only ever kills the PID IRIS recorded in `hub.pid`; `start` refuses if something else already
-answers on the hub port.
+`stop` acts only on the process IRIS recorded in `hub.pid`, and only after checking that it is the hub (it runs
+`-m hub` and was created when the record says). It ends the hub and the hub's own helpers, not programs the hub opened.
+A process that cannot be checked is left running. `status` believes an answer on the port only when the recorded hub is
+the one listening, and `start` refuses if something else already answers there.
 
 **Why a background process + Task Scheduler "at logon", not a Windows service:** the hub needs the
 signed-in user's desktop session (clipboard, window control, audio), their GPU/Ollama and their
@@ -129,7 +137,7 @@ privileged is reachable from a URL), `--hidden` for start-at-login. `electron/li
 * Install: run the exe (per-user, no admin; the wizard offers all-users, which elevates).
 * Upgrade: run the newer installer over the old one. User data in `%APPDATA%\IRIS` and
   `%LOCALAPPDATA%\IRIS` is untouched; the lock hash change triggers a dependency refresh at next run.
-* Uninstall: stops the hub (recorded PID), removes the "IRIS Hub" logon task, and **keeps your data**.
+* Uninstall: stops the hub (the recorded and checked process), removes the "IRIS Hub" logon task, and **keeps your data**.
   An interactive uninstall asks whether to also delete data (default No); silent uninstall always keeps it.
   Manual wipe: delete `%APPDATA%\IRIS` and `%LOCALAPPDATA%\IRIS`.
 

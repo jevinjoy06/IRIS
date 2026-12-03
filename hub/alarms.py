@@ -23,6 +23,7 @@ from datetime import date, datetime, time as dtime, timedelta, timezone, tzinfo
 from typing import Callable
 
 from hub import events, memory, scheduler
+from hub.autonomy import taintscope
 
 log = logging.getLogger("iris.alarms")
 
@@ -72,7 +73,8 @@ CREATE TABLE IF NOT EXISTS alarms (
     event_start    TEXT,
     minutes_before INTEGER NOT NULL DEFAULT 0,
     event_state    TEXT NOT NULL DEFAULT 'ok',
-    created_at     TEXT NOT NULL
+    created_at     TEXT NOT NULL,
+    taint          TEXT NOT NULL DEFAULT 'none'
 )
 """
 
@@ -80,6 +82,8 @@ CREATE TABLE IF NOT EXISTS alarms (
 def _conn() -> sqlite3.Connection:
     conn = memory._connect()
     conn.execute(_SCHEMA)
+    # taintscope level of the task that stored the label (as timers do): alarm_list marks it from this
+    memory._add_column(conn, "alarms", "taint", "TEXT NOT NULL DEFAULT 'none'")
     return conn
 
 
@@ -210,16 +214,18 @@ def add(label: str = "Alarm", when: str | None = None, device: str = "", repeat:
         return {"ok": False, "error": str(e)}
     except ValueError as e:
         return {"ok": False, "error": str(e)}
+    taint = taintscope.creator_level.get()
     with _conn() as conn:
         cur = conn.execute(
             "INSERT INTO alarms (label, fire_at, device, repeat, tod, event_id, event_title, event_start, "
-            "minutes_before, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+            "minutes_before, created_at, taint) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
             (label, fire.isoformat(), (device or "").strip()[:100], repeat, tod, ev_id, ev_title, ev_start,
-             minutes_before, now.isoformat()))
+             minutes_before, now.isoformat(), taint))
         aid = cur.lastrowid
     _sync()
     return {"ok": True, "id": aid, "label": label, "fire_at": fire.isoformat(), "fire_local": _fmt(fire),
-            "device": device or "", "repeat": repeat, "event_title": ev_title}
+            "device": device or "", "repeat": repeat, "event_title": ev_title,
+            **({"taint": taint} if taint != "none" else {})}
 
 
 def cancel(alarm_id: int) -> dict:
@@ -262,8 +268,10 @@ def snooze(alarm_id: int, minutes: int = SNOOZE_DEFAULT_MIN, now: datetime | Non
             new_id = alarm_id
         else:  # a repeating alarm keeps its schedule; the snooze is its own one-shot
             cur = conn.execute(
-                "INSERT INTO alarms (label, fire_at, device, created_at) VALUES (?,?,?,?)",
-                (row["label"], fire.isoformat(), row["device"], now.isoformat()))
+                "INSERT INTO alarms (label, fire_at, device, created_at, taint) VALUES (?,?,?,?,?)",
+                (row["label"], fire.isoformat(), row["device"], now.isoformat(),
+                 # a copy of the label keeps where it came from, including a calendar event's title
+                 "strict" if row["event_title"] else row["taint"]))
             new_id = cur.lastrowid
     _sync()
     return {"ok": True, "id": new_id, "fire_at": fire.isoformat(), "fire_local": _fmt(fire)}

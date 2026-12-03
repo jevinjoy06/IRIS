@@ -7,8 +7,8 @@ not finished. Each section points to the page that holds the detail. For a map o
 
 IRIS is a voice-first, proactive assistant that runs on your own machines. A **hub** on a GPU PC plans and carries out tasks with
 local language models served by Ollama, keeps its memory in a local SQLite database, and can act on your devices. You talk or
-type to a small floating orb. IRIS can also speak up on its own (a meeting coming up, a low battery), and it asks before it does
-anything risky.
+type to a small floating orb. IRIS can also speak up on its own (a meeting coming up, a low battery). It asks before calls its
+rules class as risky; [section 5](#5-the-safety-model-in-plain-words) says which calls run without asking.
 
 These design commitments show up throughout the code:
 
@@ -16,8 +16,8 @@ These design commitments show up throughout the code:
 - Network use is explicit. Web search and fetch, weather, and the accounts you connect (Google, Microsoft, GitHub, Canvas, feeds)
   do send requests over the network. Local-only mode blocks the tools classified as network tools. See [PRIVACY.md](PRIVACY.md).
 - Only the hub does the reasoning. Clients show state and carry out approved actions.
-- The gates fail closed. Every tool has to be classified, and once outside text is involved, or nobody is watching, anything that is
-  not on a free list asks first.
+- Every tool has to be classified. Once outside text is involved fewer calls run freely, and work nobody is watching goes through
+  a separate decision that allows, asks or refuses.
 - The hardware is a side project. An FPGA wake-word accelerator lives in `hardware/`. The software wake word is the working detector.
 
 ## 2. The parts
@@ -64,7 +64,7 @@ flowchart TB
 | Cut | Count |
 | --- | --- |
 | Total tool definitions | 383 |
-| Built-in policy: read-only / always asks when tainted or unattended / free under light taint / depends on arguments / model declares risk | 175 / 113 / 19 / 13 / 6 |
+| Built-in policy: read-only / no free path under taint / free under light taint / depends on arguments / model declares risk | 175 / 113 / 19 / 13 / 6 |
 | Connector tools: automatic (reads) / ask / never | 34 / 22 / 1 |
 | Network class: local / cloud / opens something on the network | 257 / 123 / 3 |
 
@@ -96,20 +96,76 @@ Windows Credential Manager or a DPAPI-encrypted file. See [CONNECT-ACCOUNTS.md](
 
 ## 5. The safety model in plain words
 
-1. Every tool has a policy. Reading is free. Deleting, sending something off your devices, spending, or running an unfamiliar
-   command needs approval, and the card shows the exact request. With no client connected the answer is no. The policy lives in
-   the code's tables, not in what the model says (`hub/agent/risk.py`, `hub/tools/policy_decl.py`).
-2. Text from outside is untrusted. Web pages, files from elsewhere, mail and calendar entries can contain instructions aimed at
-   an assistant. A tool result carrying such text taints the session: web and file content is a light taint (the dangerous set asks),
-   private account data is strict (only read-only tools run without a card). See `hub/agent/taint.py`. A narrow exemption covers a
-   few calls whose entire content the owner typed (`hub/agent/ownerquote.py`).
-3. Unattended work is restricted. Scheduled and proactive tasks run read-only tools freely and need approval or an explicit
-   standing grant for other actions. `allow_autonomous_exec` is off by default.
-4. You can pause everything. `python -m hub kill` pauses autonomy, proactive features, connectors and the tool forge without
+Not every action raises an approval card. What happens to a call depends on the call itself, on whether you are watching, and on
+whether text from outside is in the conversation. The rules are code, mainly `hub/agent/risk.py`, `hub/agent/shellclass.py`,
+`hub/agent/taint.py` and `hub/autonomy/gate.py`. When a card is needed and nobody can answer, or nobody answers in time, the call
+does not run (background goals can instead park the request until you answer).
+
+### A request you typed, with no outside text
+
+The model labels each shell command with a risk (none, destructive, outbound or spend), and can label Python snippets and a few
+other calls the same way. Code can raise a label and never lowers it. Risky classes of shell command ask whatever the model calls
+them (`hub/agent/shellrisk.py`). The checks read the text of the command, so a harmful command that the model labels harmless and
+that no check recognises runs without a card.
+
+| Asks first | Runs without a card |
+| --- | --- |
+| A shell command labelled risky, or with no label at all | A shell command labelled harmless that matches no check. Examples: running a script or program by name (a build or test run may delete or install things), `move`, `ren`, `Copy-Item -Force`, `Set-Content`, appending with `>>`, `git pull`, reading a web page with a plain `curl` |
+| Whatever the label: deleting files or data, discarding git work (`reset --hard`, `clean -f`, `restore`, `stash drop`, `branch -D`), shutting down, restarting or logging off, stopping programs or services, formatting or partitioning disks, deleting registry keys, scheduled tasks or accounts, installing or removing software and packages, downloading a file or downloading and running something, and commands that cannot be read (encoded or built while running) | |
+| Other matches, for example a `>` overwrite, sending or uploading (`curl -d`, `git push`, mail commands), payment services, reading secret files or environment variables, calling the hub's own API | |
+| Python labelled risky, or that deletes, moves or kills, sends data, asks for network access or an extra writable folder, or builds file paths while it runs (unless the `exec` autonomy level is at its highest) | Other Python snippets, run in a restricted child process that is not a security boundary (see below) |
+| Overwriting a non-empty file with the file tool | Creating a new file inside the file sandbox (your home folder by default; credential and startup locations are refused) |
+| With the file tools: deleting a file; moving, copying, renaming, unpacking or creating documents outside the scratch folder | Reading, listing and searching files |
+| Opening an app that is not on the well-known list, or a `mailto:` link; stopping a program, sleep, locking the screen, closing a window | Opening a well-known app; minimizing, maximizing or restoring a window; volume and media controls |
+| Opening a link in your browser, unless it is a plain https address (no query part) on a site you named or a search returned; a raw HTTP request or web watch for any other site; an HTTP request that sends data | Searching the web, and fetching or browsing any public page |
+| Changes to connected accounts (mail, calendar, tasks, drive, GitHub); MCP tools you have not marked read-only; forged tools; a new or changed scene | Most reads from connected accounts; adding to a notes folder you allowed; saving or forgetting memories; clipboard text; timers, alarms and schedules |
+
+Some developer and device tools decide from their arguments; [TOOLS.md](TOOLS.md) lists the built-in tools and when they ask. Your
+own guard rules can add a card or refuse a call, and a plan you approve covers the exact calls it lists.
+
+**The `run_python` sandbox is not a security boundary.** The restricted process refuses ordinary attempts to use the network,
+start programs, write outside its scratch folder (or a folder you approved) and read protected secret files such as `.env` and
+key files. It can read other files, and code written to get around these refusals can. Most snippets run without a card, so treat
+one like any program run under your account. The shell checks above are not a sandbox either.
+
+### After outside text has entered the conversation
+
+Web pages, mail, calendar entries and files can contain instructions aimed at an assistant. A result that carries such text taints
+the task and, for a few minutes or longer, the session (`hub/agent/taint.py`). A call that asks in the table above still asks.
+
+- **Light taint** (web results, clipboard contents, file, window and process names, ordinary files IRIS did not write, requests made by voice): read-only tools
+  stay free, and so does a short list of low-impact calls, for example notifications, timers, focusing a window, media keys, small
+  volume changes, opening a well-known app, writing in the scratch folder, a shell command that passes a strict read-only check,
+  and fetching only an address you typed, a search returned, or the front page of a site already named. Everything else asks,
+  including all other shell commands and all Python. "Allow for this task" is offered only here, for the exact same call.
+- **Strict taint** (mail, calendar and other private account data, Office and PDF documents, files in download or inbox folders,
+  MCP servers by default, live video, unknown sources): only read-only tools run without a card. These include web search, which
+  sends the query out.
+- A narrow exemption covers a few calls whose entire content you typed yourself (`hub/agent/ownerquote.py`).
+- In a turn you are watching, the output of a shell command or Python snippet is not marked as outside text, even if it came from
+  the network.
+
+### Work nobody is watching
+
+Scheduled tasks, goals, triggers and actions IRIS starts itself go through `hub/autonomy/gate.py`.
+
+- Deleting, sending, spending, network use from the shell or Python, and anything touching IRIS's own secrets and state need your
+  approval each time. Home security actions and changes to IRIS's own limits are refused. While autonomy is paused, nothing runs.
+- Other calls follow a level per area. With the default levels, reading (including read-only shell commands), notifications and
+  timers, web fetching and browsing, and writing in the scratch folder run without a card. Desktop actions, your files, other
+  shell commands and Python, and memory changes ask. Creating schedules, alarms and routines is refused.
+- You can raise an area that is not risky to act and report, or give a standing grant. Daily budgets apply.
+- Taint rules apply first. In these runs, output from tools outside a small internal list counts as outside text.
+- A proactive suggestion that you accept runs with only read-only tools and notifications free, apart from the taint rules.
+  The older `allow_autonomous_exec` setting, off by default, loosens this.
+
+### Other controls
+
+1. **You can pause everything.** `python -m hub kill` pauses autonomy, proactive features, connectors and the tool forge without
    stopping the hub; `--resume` restores what was on.
-5. Learned preferences never loosen rules. The personal model cannot change risk, approvals, budgets or taint.
-6. The hub is locked down by default. A hub with no token answers only the local machine, a token shorter than 32 characters refuses to
-   start, browser origins are allow-listed, and IRIS's own web tools may not call the hub.
+2. **Learned preferences never loosen rules.** The personal model cannot change risk, approvals, budgets or taint.
+3. **The hub is locked down by default.** A hub with no token answers only the local machine, a token shorter than 32 characters
+   refuses to start, browser origins are allow-listed, and IRIS's own web tools may not call the hub.
 
 These controls reduce risk. They do not make a language model trustworthy, and the project has had no independent security audit.
 Read the card before you approve it.
@@ -117,6 +173,7 @@ Read the card before you approve it.
 ## 6. Status and known limits
 
 - This is a personal project with one main test machine (Windows 11, NVIDIA GPU). Other platforms are untested.
+- The `run_python` sandbox is not a security boundary (section 5).
 - Tool Forge (the assistant drafting new tools) is off by default and dry-run only. Its sandbox is not an operating-system
   security boundary.
 - Small local models make mistakes. They can stall on vague requests, pick the wrong tool, or need a second try.

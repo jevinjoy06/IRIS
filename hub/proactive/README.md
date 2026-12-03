@@ -100,21 +100,22 @@ routines tick ---+                                                              
 ### Autonomous and untrusted tasks (hub/agent/risk.py, runner.py, taint.py)
 
 - `run_task(goal, ctx, autonomous=False, untrusted=False)`.
-- **Fail-closed allowlist.** While a task is autonomous or tainted, ONLY
-  `risk.READ_ONLY_TOOLS` (file_read, file_list, memory_recall, system_info,
-  window_list, clipboard_read, calendar_agenda, email_unread, email_search,
-  web_search) run without confirmation. Everything else, including `memory_write`,
-  `notify`, `timer_set`, `clipboard_write`, `app_open`, `window_focus`, `schedule`,
-  exec/python/file_write/web_fetch and any tool added later, needs an Approve/Deny
-  `proactive` card (card id = confirmation request id, `kind:"confirmation"`).
-  No answer in 90 s => denied. If no client is subscribed to `proactive` a warning is
-  logged and the call is denied at the timeout (fail closed).
-- **Autonomous** = `source` in (schedule, proactive), or no websocket and no
-  human-facing confirmer (inferred). Scheduled tasks therefore get cards too.
-  `allow_autonomous_exec=true` lifts only this gate (default false).
-- **Tainted** = `untrusted` flag, or any tool result with `"untrusted": true`
-  (email/calendar). Gated the same way with a human present, reason "content from
-  email/calendar is in context"; `allow_autonomous_exec` does not relax it.
+- **Unattended runs** (scheduled tasks and `act` decisions: `ctx.attended=False`) are decided call by call by
+  `hub/autonomy/gate.py`. Risky calls (including network use from the shell or Python) and protected paths always ask;
+  home security and self-governance are refused; the rest follows the autonomy dial. With the default dial, reading,
+  `notify` and timers, web fetching and browsing and scratch-folder writes run without a card; desktop actions, user
+  files, exec and memory writes ask; automation (schedules, alarms) is refused. Grants and a raised dial can allow
+  more, within daily budgets.
+- **Accepted suggestions** (`source="proactive"`, started by the user's `accept`) are treated as autonomous: apart from
+  the taint rules, only `risk.READ_ONLY_TOOLS` and `notify` run free and everything else needs an Approve/Deny card.
+  `allow_autonomous_exec=true` lifts this gate (default false).
+- Asks appear as `proactive` cards (card id = confirmation request id, `kind:"confirmation"`). No answer in 90 s =>
+  denied (background goals can park the request instead). If no client is subscribed to `proactive` a warning is logged
+  and the call is denied at the timeout (fail closed).
+- **Autonomous** = `source` in (schedule, proactive), or no websocket and no human-facing confirmer (inferred).
+- **Tainted** = `untrusted` flag, or any tool result with `"untrusted": true`. Web and ordinary file text is a light
+  taint (read-only tools and a short low-impact list run free); other sources are strict (only read-only tools run
+  free). It applies with a human present too; `allow_autonomous_exec` does not relax it.
 - **Session taint.** Such a result also marks the session (`hub/agent/taint.py`:
   bounded in-memory dict, per source: strict 30 min / 10 later tasks, web/file 5 min / 2 later tasks, cleared in
   `memory.close_session`), so later tasks in the same session start tainted.

@@ -111,6 +111,9 @@ def forget_last(minutes: object, *, now: float | None = None) -> dict:
                     fact_ids.append(r["id"])
             iso_cut = datetime.fromtimestamp(cutoff, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
             counts.update(memory._forget_profile_derived(conn, turn_ids, since=iso_cut))      # SA-PM1 H3
+            from hub.autonomy import quarantine
+            doomed = set(fact_ids)
+            fact_texts = [t for i, t in quarantine.held_texts(conn, "facts") if i in doomed]
             for table, ids in (("turns", turn_ids), ("facts", fact_ids)):
                 for i in range(0, len(ids), 500):
                     chunk = ids[i:i + 500]
@@ -122,6 +125,17 @@ def forget_last(minutes: object, *, now: float | None = None) -> dict:
                 chunk = act[i:i + 500]
                 conn.execute(f"DELETE FROM activity WHERE id IN ({','.join('?' * len(chunk))})", chunk)
             counts["activity"] = len(act)
+            if _has(conn, "memory_quarantine"):     # text held for review in the window (linked rows went with facts)
+                held = [(r["id"],) for r in conn.execute("SELECT id, created_at FROM memory_quarantine").fetchall()
+                        if (_ts(r["created_at"]) or 0) >= cutoff]
+                conn.executemany("DELETE FROM memory_quarantine WHERE id = ?", held)
+                # plus older held copies of the facts just forgotten
+                counts["quarantine"] = len(held) + quarantine.forget_copies(conn, fact_texts)
+            if _has(conn, "digests"):               # a digest composed in the window may repeat any of it
+                fresh = [(r["id"],) for r in conn.execute("SELECT id, composed_at FROM digests").fetchall()
+                         if (_ts(r["composed_at"]) or 0) >= cutoff]
+                conn.executemany("UPDATE digests SET text = '', sections_json = '{}' WHERE id = ?", fresh)
+                counts["digests"] = len(fresh)
             if _has(conn, "study_sessions"):
                 counts["study_sessions"] = conn.execute("DELETE FROM study_sessions WHERE started >= ?",
                                                         (cutoff,)).rowcount

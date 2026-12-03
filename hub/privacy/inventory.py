@@ -59,6 +59,20 @@ STORES.update({
 })
 
 
+# R15 (append-only): text held for review is the owner's own data
+STORES["memory_quarantine"] = (
+    "created_at", "iso", "Facts held for review",
+    "text from untrusted sources waiting for your yes or no; undecided items expire after 14 days, but the text is kept "
+    "until you wipe or forget it")
+OWNER_TABLES = OWNER_TABLES | frozenset({"memory_quarantine"})
+# composed digests (append-only): they quote held items, goals and notes
+STORES["digests"] = (
+    "composed_at", "iso", "Digests",
+    "daily summaries, which can quote held items and your goals; blanked by a time-window forget or when a quoted held "
+    "item is deleted, kept until you wipe")
+OWNER_TABLES = OWNER_TABLES | frozenset({"digests"})
+
+
 def route_corpus_path():
     """The owner's local route-regression corpus (scripts/route_corpus.py writes it); a side store the wipe erases."""
     from pathlib import Path

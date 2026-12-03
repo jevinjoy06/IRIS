@@ -40,7 +40,7 @@ Each short record gives the choice, the reason and the cost, and names where to 
 
 ## 6. Approval gates that fail closed
 
-- **Choice:** calls classed as deleting, sending or spending need a person. Code can raise the model's risk label but never lower it. If there is no one to ask, the answer is no.
+- **Choice:** calls classed as deleting, sending or spending need a person. Code can raise the model's risk label but never lower it. For shell commands the hub also names risky classes itself (`hub/agent/shellrisk.py`), so the model's label is never what makes one of them free. If there is no one to ask, the answer is no.
 - **Why:** the gate takes the model's judgement as one input and does not leave the decision to the model.
 - **Cost:** interruptions.
 - **See:** `hub/agent/risk.py`, `tests/test_tool_policy.py`.

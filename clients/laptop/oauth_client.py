@@ -101,26 +101,31 @@ class CredentialStore:
                 self._keyring = None
 
     def load(self) -> dict | None:
+        # The file first: save() removes it once the keyring holds the value, so a file that is there is the newer
+        # copy (the keyring refused or forgot a later write and may still hold the one before).
+        try:
+            data = json.loads(self.path.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data
+        except (OSError, ValueError):
+            pass
         if self._keyring is not None:
             try:
                 raw = self._keyring.get_password(KEYRING_SERVICE, self.key)
                 if raw:
                     return json.loads(raw)
-            except Exception:  # noqa: BLE001 - backend failure: fall through to the file
+            except Exception:  # noqa: BLE001 - backend failure: nothing stored that can be read
                 pass
-        try:
-            data = json.loads(self.path.read_text(encoding="utf-8"))
-            return data if isinstance(data, dict) else None
-        except (OSError, ValueError):
-            return None
+        return None
 
     def save(self, data: dict) -> None:
         raw = json.dumps(data)
         if self._keyring is not None:
             try:
                 self._keyring.set_password(KEYRING_SERVICE, self.key, raw)
-                self.path.unlink(missing_ok=True)
-                return
+                if self._keyring.get_password(KEYRING_SERVICE, self.key) == raw:   # a keyring that forgets
+                    self.path.unlink(missing_ok=True)                              # must not cost the file
+                    return
             except Exception:  # noqa: BLE001
                 pass
         self.dir.mkdir(parents=True, exist_ok=True)

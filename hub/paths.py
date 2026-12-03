@@ -80,6 +80,15 @@ def data_dir(env: dict[str, str] | None = None) -> Path:
     return HUB_DIR
 
 
+def sqlite_ro_uri(path: Path | str) -> str:
+    """A read-only SQLite URI for ``path``. The path is percent-encoded: pasted in raw, a ``#`` or ``?`` in a folder
+    name would cut it short and open a different, empty database. Never build a SQLite ``file:`` URI any other way."""
+    uri = Path(path).resolve().as_uri()
+    if not uri.startswith("file:///"):  # a network share: SQLite wants an empty authority before it
+        uri = "file:////" + uri[len("file://"):]
+    return uri + "?mode=ro"
+
+
 def env_file(env: dict[str, str] | None = None) -> Path:
     return data_dir(env) / ".env"
 

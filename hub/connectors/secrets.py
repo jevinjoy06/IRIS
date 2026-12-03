@@ -10,6 +10,10 @@ Secrets are never logged, never returned by REST, never put in exceptions. Every
 leaf of a JSON value) is registered with hub.logs so redaction masks it everywhere.
 
 Under pytest the default backend is in-memory, so no test can touch the real credential store.
+
+A plaintext credential file is retired only in favour of a persistent destination (``is_persistent``): one that
+declares ``persistent = True``, on a hub that is not isolated. ``retire_plaintext`` is the only writer over such a
+file and refuses anything else, so a memory, scratch or undeclared store can never leave the user without it.
 """
 from __future__ import annotations
 
@@ -52,6 +56,7 @@ def _check(connector_id: str, key: str) -> None:
 
 class Backend(Protocol):
     name: str
+    persistent: bool      # values outlive this process; otherwise (or undeclared) no plaintext file is retired
     def get(self, connector_id: str, key: str) -> str | None: ...
     def set(self, connector_id: str, key: str, value: str) -> None: ...
     def delete(self, connector_id: str, key: str) -> bool: ...
@@ -60,6 +65,7 @@ class Backend(Protocol):
 # --------------------------------------------------------------------------- memory (tests)
 class MemoryBackend:
     name = "memory"
+    persistent = False
 
     def __init__(self) -> None:
         self.data: dict[tuple[str, str, str], str] = {}
@@ -130,6 +136,7 @@ def _lock_down(path: Path, *, is_dir: bool) -> None:
 class FileBackend:
     """One file per secret. DPAPI-encrypted on Windows; elsewhere a 0600 file (plaintext, doctor WARNs)."""
     name = "dpapi-file"
+    persistent = True
 
     def __init__(self, directory: Path | None = None):
         self.dir = Path(directory) if directory else default_dir()
@@ -184,6 +191,7 @@ class FileBackend:
 # --------------------------------------------------------------------------- Windows Credential Manager
 class CredManBackend:
     name = "windows-credential-manager"
+    persistent = True
 
     def __init__(self, fallback: FileBackend | None = None):
         self.fallback = fallback or FileBackend()
@@ -225,8 +233,8 @@ class CredManBackend:
         import ctypes
         data = value.encode("utf-8")
         if len(data) > CRED_BLOB_MAX:
+            self.fallback.set(connector_id, key, value)      # the new copy exists before the old one goes
             self._delete_cred(connector_id, key)
-            self.fallback.set(connector_id, key, value)
             return
         CRED = self._structs()
         buf = ctypes.create_string_buffer(data, len(data))
@@ -253,6 +261,7 @@ class CredManBackend:
 
 class KeyringBackend:
     name = "keyring"
+    persistent = True
 
     def __init__(self) -> None:
         import keyring
@@ -394,9 +403,43 @@ def preload(connector_id: str, keys) -> None:
 
 
 # --------------------------------------------------------------------------- legacy plaintext migration
+def is_persistent(destination: object | None = None) -> bool:
+    """May a plaintext credential be retired in favour of ``destination`` (default: the backend in use)? Fails closed:
+    only a store that declares ``persistent = True``, and never on an isolated hub (its store is scratch, while a
+    legacy file can sit outside its folders and belong to the real hub)."""
+    from hub import paths
+    dest = backend() if destination is None else destination
+    return getattr(dest, "persistent", False) is True and not paths.is_isolated()
+
+
+def retire_plaintext(legacy_path: Path | str, stub: dict, destination: object) -> None:
+    """Overwrite a plaintext credential file with ``stub``. The ONLY code that does so; call it after the value was
+    read back from ``destination``. Raises SecretError, leaving the file alone, if that store is not persistent."""
+    if destination is None or not is_persistent(destination):
+        raise SecretError("the destination store is not persistent; plaintext kept")
+    Path(legacy_path).write_text(json.dumps(stub), encoding="utf-8")
+
+
+def _same_credential(stored: str, text: str) -> bool:
+    """The store holds what the file holds: the same text, the same JSON, or the same refresh token."""
+    if stored == text:
+        return True
+    try:
+        a, b = json.loads(stored), json.loads(text)
+    except ValueError:
+        return False
+    if a == b:
+        return True
+    if not (isinstance(a, dict) and isinstance(b, dict)):
+        return False
+    token = b.get("refresh_token")
+    return bool(token) and a.get("refresh_token") == token
+
+
 def migrate_plaintext(connector_id: str, key: str, legacy_path: Path | str) -> str:
     """Move a plaintext secret file into the store. Returns 'migrated', 'already' (store had it, plaintext
-    file removed), 'none' (nothing to do) or 'failed' (plaintext kept).
+    file removed), 'none' (nothing to do), 'kept' (file untouched and nothing stored: the store is not
+    persistent, or it holds a different credential) or 'failed' (plaintext kept).
 
     Sequence: write to the store, read it back and compare, and only then replace the plaintext file with a
     stub that records where the secret went (the backup note; it holds no secret). Never raises; never logs
@@ -410,19 +453,26 @@ def migrate_plaintext(connector_id: str, key: str, legacy_path: Path | str) -> s
             return "none"
         if text.lstrip().startswith("{") and '"migrated_to_secret_store"' in text:
             return "none"                                   # already a stub
-        existing = get(connector_id, key)
-        if existing is None:
-            set(connector_id, key, text)
-            if get(connector_id, key) != text:
-                log.warning("secret migration for %s could not be verified; plaintext kept", connector_id)
-                delete(connector_id, key)
-                return "failed"
-            status = "migrated"
-        else:
-            status = "already"
-        path.write_text(json.dumps({"migrated_to_secret_store": f"{namespace()}/{connector_id}/{key}",
-                                    "note": "credentials moved to the OS secret store; this stub is safe to delete"}),
-                        encoding="utf-8")
+        with _lock:                                         # one backend from the check to the overwrite
+            destination = backend()
+            if not is_persistent(destination):
+                return "kept"
+            existing = get(connector_id, key)
+            if existing is None:
+                set(connector_id, key, text)
+                if get(connector_id, key) != text:
+                    log.warning("secret migration for %s could not be verified; plaintext kept", connector_id)
+                    delete(connector_id, key)
+                    return "failed"
+                status = "migrated"
+            elif _same_credential(existing, text):
+                status = "already"
+            else:
+                log.warning("secret store and plaintext file for %s differ; plaintext kept", connector_id)
+                return "kept"
+            retire_plaintext(path, {"migrated_to_secret_store": f"{namespace()}/{connector_id}/{key}",
+                                    "note": "credentials moved to the OS secret store; this stub is safe to delete"},
+                             destination)
         log.info("migrated plaintext credential for %s into the secret store", connector_id)
         return status
     except Exception as e:  # noqa: BLE001 - migration must never take the hub down
@@ -431,8 +481,8 @@ def migrate_plaintext(connector_id: str, key: str, legacy_path: Path | str) -> s
 
 
 def get_migrating(connector_id: str, key: str, legacy_path: Path | str) -> str | None:
-    """get(), migrating a legacy plaintext file on first read. Falls back to the plaintext file only if the
-    migration failed (so a broken store never locks the user out)."""
+    """get(), migrating a legacy plaintext file on first read. Falls back to the plaintext file only if it was not
+    migrated (so a broken or non-persistent store never locks the user out)."""
     val = get(connector_id, key)
     if val is not None:
         return val

@@ -6,7 +6,8 @@ byte, while the already-resident model keeps answering. It was triggered twice b
 but it now avoids the trigger, notices fast, says so honestly and keeps working.
 
 Code: `hub/models.py` (swap lock, vision policy, health-aware planning) and
-`hub/ollama_health.py` (state, canary, notices, opt-in restart).
+`hub/ollama_health.py` (state, canary, notices, the restart itself) and `hub/autonomy/supervisor.py`
+(when to restart).
 
 ## 1. Swap serialization
 Any request for a model `/api/ps` does not list as resident takes ONE async lock until its
@@ -53,18 +54,34 @@ ollama serve        # only if http://localhost:11434 still does not answer
 ollama ps
 ```
 
-## 4. Automatic recovery (opt-in)
-Setting `ollama_auto_restart` (default **false**; PATCH the hub settings). When on and Ollama
-becomes `degraded`, the hub logs a loud `RESTARTING OLLAMA NOW` line, kills
-`ollama app.exe`/`ollama.exe`, relaunches the app (else `ollama serve`), waits up to 30 s for
-`/api/version`, clears the degraded state and re-warms. Cooldown 10 min
-(`IRIS_OLLAMA_RESTART_COOLDOWN_S`) so a crash loop cannot restart forever.
+## 4. Automatic recovery (on by default)
+Setting `ollama_auto_restart` (default **true**; changing it through the hub settings needs the admin scope). The
+supervisor (`hub/autonomy/supervisor.py`) restarts a `degraded` Ollama only when all of these hold:
+- the setting is on,
+- the configured Ollama address is loopback (`localhost`, `127.0.0.1` or `::1`),
+- no foreground turn is in flight (the restart waits, then checks the canary again),
+- at least 10 minutes have passed since the last restart before a new episode starts,
+- fewer than `supervisor_restarts_per_day` (default 3) restarts happened in the last 24 hours.
+
+A restart is verified by `/api/version` plus a canary within 30 s. A failed one is retried once after a delay; after
+two failed attempts the supervisor gives up and tells the owner, and stays given up until the hub restarts. While
+Ollama is degraded, restarting or on probation, background work is limited to watching and notifying. Two good
+canaries five minutes apart end probation.
+
+What gets stopped (`restart_ollama`): the `ollama serve` process that the hub itself launched in an earlier restart,
+while it is alive; otherwise only the process listening on the configured Ollama port on a loopback or wildcard
+address, after checking that it is an `ollama` binary. If something else owns the port, nothing is killed. Other
+processes named ollama are left alone. The hub then starts `ollama serve` (or the Ollama app when `ollama` is not on
+PATH), unless something is already listening again.
+
+If the supervisor is not running, `hub/ollama_health.py` restarts with the same setting and process rules, limited
+only by a cooldown (`IRIS_OLLAMA_RESTART_COOLDOWN_S`, 600 s).
 
 ## Testing
 `tests/fake_ollama.py` is a fake Ollama (httpx transport: residency, load delay, wedged swap,
 wedged server, call log). `tests/test_ollama_reliability.py` covers hang on swap, slow-but-alive
 load, cancel mid-load, canary fail/recover, serialization, vision unload/restore, `/status`,
-doctor and the opt-in restart. Health machinery is off by default in the suite
+doctor and the automatic restart. Health machinery is off by default in the suite
 (`IRIS_OLLAMA_HEALTH=0` in conftest); the tests turn it on. `IRIS_OLLAMA_HEALTH=0` also
 disables it in production.
 

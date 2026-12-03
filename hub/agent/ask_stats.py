@@ -12,6 +12,7 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from hub import paths
 from hub.agent.confirm_stats import parse_since
 from hub.persona import lint
 
@@ -28,7 +29,7 @@ def _words(text: str) -> int:
 
 def compute(db_path: Path, since_s: float = 86400, session: str | None = None) -> dict:
     cutoff = (datetime.now(timezone.utc) - timedelta(seconds=since_s)).isoformat()
-    conn = sqlite3.connect(f"file:{Path(db_path).as_posix()}?mode=ro", uri=True, timeout=5)
+    conn = sqlite3.connect(paths.sqlite_ro_uri(db_path), uri=True, timeout=5)
     try:
         q = "SELECT session_id, role, content FROM turns WHERE role IN ('user','assistant') AND created_at >= ?"
         args: list = [cutoff]

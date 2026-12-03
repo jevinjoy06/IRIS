@@ -14,6 +14,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from hub import paths
+
 
 _CTRL = re.compile(r"[\x00-\x1f\x7f-\x9f​-‏ -‮⁠-⁤﻿]")
 _SWITCHES = ("personal_model_enabled", "personal_learning_enabled", "personal_voice_learning", "personal_card_enabled",
@@ -36,7 +38,7 @@ def safe(value: Any, limit: int = 200) -> str:
 
 
 def connect_ro(db: Path) -> sqlite3.Connection:
-    conn = sqlite3.connect(f"file:{Path(db).as_posix()}?mode=ro", uri=True, timeout=5)
+    conn = sqlite3.connect(paths.sqlite_ro_uri(db), uri=True, timeout=5)
     conn.row_factory = sqlite3.Row
     return conn
 

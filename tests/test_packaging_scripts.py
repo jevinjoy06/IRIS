@@ -2,6 +2,9 @@
 import hashlib
 import importlib.util
 import json
+import os
+import shutil
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -53,9 +56,23 @@ def test_bundle_has_required_parts_and_no_secrets(staged):
                  "packaging/hubctl.py", "MANIFEST.json"):
         assert need in names
     bad = [n for n in names if n.endswith((".db", ".pyc", ".log")) or (n.split("/")[-1].startswith(".env") and not n.endswith(".template"))
-           or n.startswith("hub/google/") or "token" in n.lower()]
+           or n.startswith("hub/google/") or ("token" in n.lower() and not n.endswith(".py"))]
     assert not bad, bad
     assert (res["bundle"] / "hub" / "VERSION").read_text().strip() == package_hub.read_version()
+
+
+def _snapshot(into: Path) -> Path:
+    """A frozen copy of exactly what ships. In a fresh checkout the live tree is not still: other tests (parallel
+    workers) create a dev hub's runtime files under hub/ between two stagings, which is not a packaging difference."""
+    sources = package_hub.collect(ROOT) + [(ROOT / "clients" / "laptop" / "package.json", "clients/laptop/package.json")]
+    for src, rel in sources:
+        dst = into / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            shutil.copyfile(src, dst)
+        except FileNotFoundError:     # a short-lived runtime file that vanished: it is in neither staging
+            continue
+    return into
 
 
 def test_checksums_file_matches_zip_and_zip_is_deterministic(staged, tmp_path):
@@ -64,8 +81,11 @@ def test_checksums_file_matches_zip_and_zip_is_deterministic(staged, tmp_path):
     digest, name = line.split(" *")
     assert name == res["zip"].name
     assert digest == hashlib.sha256(res["zip"].read_bytes()).hexdigest()
-    again = package_hub.stage(tmp_path)
-    assert hashlib.sha256(again["zip"].read_bytes()).hexdigest() == digest  # reproducible
+    src = _snapshot(tmp_path / "src")
+    first = package_hub.stage(tmp_path / "a", root=src)
+    again = package_hub.stage(tmp_path / "b", root=src)
+    assert first["zip"].read_bytes() == again["zip"].read_bytes()  # reproducible
+    assert len(first["manifest"]["files"]) > 100
     with zipfile.ZipFile(res["zip"]) as z:
         assert {i.date_time for i in z.infolist()} == {package_hub.FIXED_ZIP_DATE}
 
@@ -133,7 +153,8 @@ def test_start_spawns_with_production_env_and_records_pid(tmp_path, monkeypatch)
 
     calls = iter([None, {"version": "1.0.0"}, {"version": "1.0.0"}])  # not running -> healthy
     monkeypatch.setattr(hubctl, "probe", lambda *a, **k: next(calls, {"version": "1.0.0"}))
-    monkeypatch.setattr(hubctl, "_alive", lambda pid: pid == 4242 and (tmp_path / "hub.pid").exists())
+    monkeypatch.setattr(hubctl, "_identify", lambda rec: "hub" if rec and rec.get("pid") == 4242 else "gone")
+    monkeypatch.setattr(hubctl, "_serves", lambda rec, host, port: True)  # the fake child "listens"
     res = hubctl.start(tmp_path, wait=5, popen=fake_popen)
     assert seen["cmd"][1:] == ["-m", "hub"]
     assert seen["env"]["IRIS_ENV"] == "production" and seen["env"]["IRIS_HOME"] == str(tmp_path)
@@ -144,7 +165,7 @@ def test_start_spawns_with_production_env_and_records_pid(tmp_path, monkeypatch)
 def test_stop_only_touches_recorded_pid_and_is_noop_when_absent(tmp_path, monkeypatch):
     assert hubctl.stop(tmp_path)["message"] == "not running"
     (tmp_path / "hub.pid").write_text(json.dumps({"pid": 99999}), encoding="utf-8")
-    monkeypatch.setattr(hubctl, "_alive", lambda pid: False)
+    monkeypatch.setattr(hubctl, "_identify", lambda rec: "gone")
     ran = []
     monkeypatch.setattr(hubctl.subprocess, "run", lambda *a, **k: ran.append(a))
     hubctl.stop(tmp_path)
@@ -196,3 +217,66 @@ def test_pull_requires_confirmation_and_known_model(tmp_path, monkeypatch):
 def test_firewall_guidance_never_suggests_any_address():
     text = hubctl.firewall_guidance(data=Path("."))
     assert "100.64.0.0/10" in text and "0.0.0.0" in text.split("(never")[1].split(")")[0]
+
+
+def _in_bundle(bundle: Path, home: Path, code: str) -> str:
+    """Run ``code`` with the staged bundle as the only IRIS source, on a throwaway data folder."""
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    env.update(IRIS_HOME=str(home), IRIS_CONFIG_DIR=str(home / "cfg"), IRIS_ISOLATED="1", PYTHONDONTWRITEBYTECODE="1",
+               PYTHON_KEYRING_BACKEND="keyring.backends.null.Keyring")
+    run = subprocess.run([sys.executable, "-c", code], cwd=bundle, capture_output=True, text=True, timeout=120, env=env)
+    assert run.returncode == 0, run.stderr[-1500:]
+    return run.stdout.strip()
+
+
+def test_the_staged_hub_can_still_tell_which_facts_are_sensitive(staged, tmp_path):
+    """The word list used to live under tests/, which neither the bundle nor the public source carries."""
+    _out, res = staged
+    code = "from hub import memory_sensitive as m; print(sorted(m.classify('User has diabetes')))"
+    run = subprocess.run([sys.executable, "-c", code], cwd=res["bundle"], capture_output=True, text=True, timeout=120,
+                         env={**os.environ, "IRIS_HOME": str(tmp_path)})
+    assert run.stdout.strip() == "['health']", run.stderr[-1500:]
+
+
+def test_the_staged_hub_can_run_its_desktop_tools(staged, tmp_path):
+    """process_list, battery_info, network_info, volume and the media tools run through helpers kept in clients/laptop.
+    Every argv is built, the helper process starts and lists processes (read-only); no key is pressed."""
+    _out, res = staged
+    code = """
+import asyncio
+from hub.tools import devtools, machine_health
+args = {"media_control": {"action": "play_pause"}, "volume": {"action": "up"}, "open_url": {"url": "https://example.com"},
+        "window_action": {"title": "x", "action": "minimize"}, "process_stop": {"name": "notepad"},
+        "power_action": {"action": "display_off"}, "set_setting": {"setting": "dark_mode", "value": "on"}}
+helper = devtools._helper()
+for name in devtools.DEVTOOL_NAMES:
+    helper.build_argv(name, args.get(name, {}))
+print(asyncio.run(devtools._run_local(["nonsense"]))["error"])
+print(asyncio.run(devtools._run_local(helper.build_argv("process_list", {"limit": 3})))["ok"])
+print(callable(machine_health._sys_health().collect))
+"""
+    assert _in_bundle(res["bundle"], tmp_path, code).splitlines() == ["unrecognised helper command", "True", "True"]
+
+
+def test_the_staged_hub_has_the_full_tool_inventory(staged, tmp_path):
+    _out, res = staged
+    code = """
+from hub import memory
+from hub.tools import meta_tools
+memory.init_db()
+rows = meta_tools._visible()
+print(len(rows) > 100, sorted(r["name"] for r in rows if "unknown" in (r["risk"], r["policy"], r["egress"], r["domain"])))
+"""
+    assert _in_bundle(res["bundle"], tmp_path, code) == "True []"
+
+
+def test_the_installed_doctor_does_not_ask_for_a_source_checkout(staged, tmp_path):
+    """The bundle holds a few files under clients/laptop; that must not read as an unconfigured client."""
+    _out, res = staged
+    code = """
+from pathlib import Path
+from hub import doctor
+print([c.name for c in doctor.check_configs(Path.cwd(), {})] + [c.name for c in doctor.check_node(Path.cwd())
+                                                                if c.name == "App dependencies"])
+"""
+    assert _in_bundle(res["bundle"], tmp_path, code) == "[]"

@@ -17,6 +17,7 @@ from typing import Any, Callable
 
 import httpx
 
+from hub.connectors import secrets
 from hub.connectors.google import config as cfg
 from hub.connectors.google import oauth
 from hub.connectors.google.errors import (
@@ -147,8 +148,11 @@ class GoogleAccount:
     def migrate_legacy_token(self) -> bool:
         """Move the plaintext hub/google/token.json refresh token into the secret store once.
 
-        The old file is overwritten with a stub (so the old plaintext is gone), one log line is written.
+        The old file is overwritten with a stub (so the old plaintext is gone), one log line is written. With a store
+        that is not persistent (memory, isolated hub, tests) nothing is read or written: the file is the only copy.
         """
+        if not secrets.is_persistent(self.store):
+            return False
         p = self.legacy_token_path
         try:
             if not p.is_file() or self._record() is not None:
@@ -174,8 +178,11 @@ class GoogleAccount:
         except OSError:
             issued = self.clock()
         self._save_record({**data, "scopes": list(scopes), "issued_at": issued, "email": ""})
+        if (self._record() or {}).get("refresh_token") != data["refresh_token"]:
+            log.warning("Google token migration could not be verified; token.json kept")
+            return False
         try:
-            p.write_text(json.dumps({MIGRATED_MARK: SECRET_KEY}), encoding="utf-8")
+            secrets.retire_plaintext(p, {MIGRATED_MARK: SECRET_KEY}, self.store)
         except OSError as e:
             log.warning("Google token migrated but the old token.json could not be overwritten (%s); delete it by hand",
                         type(e).__name__)
@@ -292,10 +299,11 @@ class GoogleAccount:
         self.store.delete(SECRET_KEY)
         self._access = None
         self.state.reset()
-        try:
-            self.legacy_token_path.unlink()
-        except OSError:
-            pass
+        if secrets.is_persistent(self.store):    # a store that forgets never took the file over: leave it
+            try:
+                self.legacy_token_path.unlink()
+            except OSError:
+                pass
         return {"revoked": revoked, "note": "" if revoked or not rec else
                 "Could not reach Google to revoke; remove IRIS at https://myaccount.google.com/permissions."}
 

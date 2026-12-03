@@ -17,6 +17,7 @@ from __future__ import annotations
 import contextvars
 import json
 import logging
+import re
 import sqlite3
 from dataclasses import dataclass, field
 from datetime import timedelta
@@ -47,9 +48,102 @@ CREATE TABLE IF NOT EXISTS memory_quarantine (
     decided_at TEXT, decided_by TEXT, promoted_fact_id INTEGER)"""
 
 
+# Forgetting: a row that became a fact is a second copy of its text, so it goes when the fact goes. Pure SQL, so every
+# delete path (forget, REST, forget-last, expiry, upkeep cascade, CLI purge) is covered.
+_FORGET_TRIGGER = """
+CREATE TRIGGER IF NOT EXISTS facts_quarantine_forget AFTER DELETE ON facts
+BEGIN DELETE FROM memory_quarantine WHERE promoted_fact_id = OLD.id; END"""
+# A digest quotes held items (ref "quarantine:<id>"): when the item goes, so does that digest's text.
+_DIGEST_TRIGGER = """
+CREATE TRIGGER IF NOT EXISTS memq_digest_forget AFTER DELETE ON memory_quarantine
+BEGIN UPDATE digests SET text = '', sections_json = '{}'
+      WHERE instr(sections_json, '"quarantine:' || OLD.id || '"') > 0; END"""
+# A promoted fact is written right after its row is decided (a corroborating one before). A "linked" fact created later
+# than this is another fact that reused the id (an older hub's wipe reset the ids and kept these rows).
+_REUSED_AFTER_S = 60
+
+
+def _has(conn: sqlite3.Connection, table: str) -> bool:
+    return conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone() is not None
+
+
+def link_digests(conn: sqlite3.Connection) -> None:
+    """Install the digest trigger once both tables exist (whichever is created second calls this)."""
+    if _has(conn, "digests") and _has(conn, "memory_quarantine"):
+        conn.execute(_DIGEST_TRIGGER)
+
+
 def init_tables(conn: sqlite3.Connection) -> None:
     conn.execute(_SCHEMA)
     conn.execute("CREATE INDEX IF NOT EXISTS idx_memq_status ON memory_quarantine(status, created_at)")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_memq_fact ON memory_quarantine(promoted_fact_id)")
+    if _has(conn, "facts"):
+        conn.execute(_FORGET_TRIGGER)
+    link_digests(conn)
+
+
+def repair_links(conn: sqlite3.Connection, *, salvaged: bool = False) -> None:
+    """Startup repair of rows an older hub left behind, run ONCE per database: drop rows whose fact is gone, or whose
+    fact id now belongs to a newer fact. After a salvage a missing fact was lost, not forgotten, and the held text may be
+    the only copy: keep it and only cut the link, so a reused id cannot claim it."""
+    conn.execute("CREATE TABLE IF NOT EXISTS memory_repairs (name TEXT PRIMARY KEY, done_at TEXT NOT NULL)")
+    missing = "promoted_fact_id IS NOT NULL AND promoted_fact_id NOT IN (SELECT id FROM facts)"
+    if salvaged:
+        conn.execute(f"UPDATE memory_quarantine SET promoted_fact_id = NULL WHERE {missing}")
+    elif conn.execute("SELECT 1 FROM memory_repairs WHERE name = 'quarantine_links'").fetchone() is None:
+        conn.execute(f"DELETE FROM memory_quarantine WHERE {missing}")
+        conn.execute(
+            "DELETE FROM memory_quarantine WHERE id IN (SELECT q.id FROM memory_quarantine q JOIN facts f "
+            "ON f.id = q.promoted_fact_id WHERE julianday(f.created_at) - julianday(q.decided_at) > ?)",
+            (_REUSED_AFTER_S / 86400.0,))
+    conn.execute("INSERT OR IGNORE INTO memory_repairs (name, done_at) VALUES ('quarantine_links', ?)", (_iso(_now()),))
+
+
+def held_texts(conn: sqlite3.Connection, table: str = "memory_quarantine") -> list[tuple[int, str]]:
+    """``(id, content)`` of ``table`` (this one or ``facts``) read tolerantly: bad bytes are replaced and non-text rows
+    skipped, so one damaged row cannot block a delete."""
+    return [(r[0], bytes(r[1]).decode("utf-8", "replace")) for r in conn.execute(
+        f"SELECT id, CAST(content AS BLOB) FROM {table} WHERE typeof(content) = 'text'")]
+
+
+def _copy_key(text: str) -> str:
+    """Same statement, for DELETION: case, spacing and trailing sentence punctuation only ("C" is not "C++")."""
+    return " ".join(text.split()).casefold().rstrip(" .,;:!?…")
+
+
+def _link_key(text: str) -> str:
+    """Same statement, for LINKING a held row to a fact (a link means the row is deleted with the fact): as
+    ``_copy_key`` but also ignoring punctuation between words and a leading "the". Symbols and decimals are kept."""
+    t = " ".join(str(text).replace("’", "'").split()).casefold()
+    t = " ".join(re.sub(r"[.,;:!?…]+(?=\s|$)", "", t).split())
+    return t[4:] if t.startswith("the ") else t
+
+
+def _link_for(conn: sqlite3.Connection, fact_id: int | None, held: str) -> int | None:
+    """``fact_id`` if that fact says what the held row says, else None (a looser merge must not link them)."""
+    row = conn.execute("SELECT content FROM facts WHERE id = ?", (fact_id,)).fetchone()
+    key = _link_key(held)
+    return fact_id if row is not None and key and _link_key(row[0]) == key else None
+
+
+def unlink(conn: sqlite3.Connection, fact_id: int) -> None:
+    """For a delete that is NOT the owner forgetting: the held rows stay, no longer tied to the fact."""
+    init_tables(conn)
+    conn.execute("UPDATE memory_quarantine SET promoted_fact_id = NULL WHERE promoted_fact_id = ?", (fact_id,))
+
+
+def forget_copies(conn: sqlite3.Connection, contents: list[str]) -> int:
+    """The owner deleted facts saying ``contents``: drop every other held copy of the same statement (waiting,
+    discarded or expired ones too). A statement another stored fact still makes is left alone."""
+    init_tables(conn)
+    keys = {_copy_key(c) for c in contents} - {""}
+    held = [(i, _copy_key(t)) for i, t in held_texts(conn)] if keys else []
+    wanted = keys & {k for _, k in held}
+    if wanted:
+        wanted -= {_copy_key(t) for _, t in held_texts(conn, "facts")}
+    ids = [(i,) for i, k in held if k in wanted]
+    conn.executemany("DELETE FROM memory_quarantine WHERE id = ?", ids)
+    return len(ids)
 
 
 COMPONENT = {"name": "quarantine", "init_tables": init_tables}
@@ -258,7 +352,8 @@ def promote(item_id: int, decided_by: str = "owner") -> int:
                          "WHERE id=? AND status='promoted' AND promoted_fact_id IS NULL", (item_id,))
         raise
     with _conn() as conn:
-        conn.execute("UPDATE memory_quarantine SET promoted_fact_id=? WHERE id=?", (fact_id, item_id))
+        conn.execute("UPDATE memory_quarantine SET promoted_fact_id=? WHERE id=?",
+                     (_link_for(conn, fact_id, r["content"]), item_id))
     _audit("quarantine.promote", item_id, r["taint"], "user", {"fact_id": fact_id})
     return fact_id
 
@@ -280,7 +375,8 @@ def corroborate(content: str, fact_id: int | None = None) -> int:
                   if memory._norm_key(r["content"]) == key]
         for r in closed:
             conn.execute("UPDATE memory_quarantine SET status='promoted', decided_at=?, decided_by='corroboration', "
-                         "promoted_fact_id=? WHERE id=?", (_iso(_now()), fact_id, r["id"]))
+                         "promoted_fact_id=? WHERE id=?",
+                         (_iso(_now()), _link_for(conn, fact_id, r["content"]), r["id"]))
     for r in closed:
         _audit("quarantine.promote", r["id"], r["taint"], "system", {"via": "corroboration", "fact_id": fact_id})
     return len(closed)

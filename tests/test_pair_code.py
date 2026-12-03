@@ -1016,8 +1016,7 @@ def test_every_secret_file_the_hub_can_create_is_gitignored_and_excluded_from_pa
     pk = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(pk)
     for n in names:
-        p = root / n
-        assert pk._excluded(p, tuple(Path(n).parts)), f"{n} would be shipped in the hub bundle"
+        assert not pk.ships(n.removeprefix("hub/"), {"data"}), f"{n} would be shipped in the hub bundle"
 
 
 class TestTicketCapClears:

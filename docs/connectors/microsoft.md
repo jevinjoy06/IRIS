@@ -175,7 +175,7 @@ Microsoft remove the app at <https://myapps.microsoft.com> (work/school) or
 - Approval card: starts with `VERIFIED PREVIEW (checked by IRIS)` (action, recipients, attendees, audience,
   sanitized single-line fields), then `--- Text written by the assistant (not verified by IRIS) ---` and the
   body/notes/content. Persisted sinks only get counts ("sends an email as you to 2 recipients").
-- Tests: `tests/test_connector_microsoft_*.py` run against `tests/fakes/graph_fake.py`, an in-process fake
+- Testing: the connector tests (not part of the public repository) run against `tests/fakes/graph_fake.py`, an in-process fake
   Entra + Graph (device-code states, refresh, revoked, consent errors, 429/5xx, delta). No network.
 - Proactive: `MicrosoftPoller(connector).poll()` returns signals
   (`microsoft_meeting`, `microsoft_mail`, `microsoft_invite`, `microsoft_reconnect`), each with

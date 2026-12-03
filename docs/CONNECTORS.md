@@ -64,8 +64,7 @@ deny-list plus every opt-in-only id not in `connectors_opt_in`. The contacts too
 
 ## Testing
 
-`tests/fakes/oauth_provider.py` (`FakeProvider`: device code, refresh/rotation, revocation, expiry, 429, 5xx, PKCE loopback, an
-`/api/items` list for injection payloads; in-process or on a real port) and `tests/fakes/connector.py` (`make_stub`). Helpers for
+The fake OAuth provider and stub connector used to test this framework are not part of the public repository. Helpers for
 flows: `hub.connectors.oauth_client`; refresh with backoff: `hub.connectors.health.refresh_with_backoff`.
 
 ## Cards, logs and standing permissions

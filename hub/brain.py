@@ -726,8 +726,8 @@ async def _extract_facts(user_text: str, assistant_response: str, user_turn_id: 
             log.warning("quarantine routing failed, fact dropped: %s", e)
             continue
         if routed["action"] != "write":
-            log.info("fact %s (%s): %.80s", routed["action"], routed.get("reason") or routed.get("id"),
-                     "<withheld>" if routed.get("reason") in ("credential", "sensitive", "secret") else content)
+            # the text is untrusted and may be forgotten later: the log never gets it
+            log.info("fact %s (%s)", routed["action"], routed.get("reason") or routed.get("id"))
             continue
         # Deterministic gate: the model's prompt asks for the right thing, this enforces it.
         verdict = mq.vet(content, fact.get("tier", "relevant"), fact.get("importance", 0.5),

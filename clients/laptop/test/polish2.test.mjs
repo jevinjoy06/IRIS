@@ -39,6 +39,8 @@ test('the visible headline is the plain-words line; the technical reason is kept
   assert.doesNotMatch(sentenceFor(get), /steered by it/)
   assert.equal(sentenceFor({ ...get, whyHuman: 'Plain.' }), 'Plain.')
   assert.equal(humanWhy({ reason: 'something else' }), '')
+  // the same reason also covers names and other text that did not come from the owner
+  assert.equal(humanWhy({ reason: REASON }), "This came after I read text or names that didn't come from you, so I'm checking it's really what you want.")
   assert.equal(sentenceFor({ tool: 'x', reason: 'something else' }), 'something else')
   const parts = src('components/ApprovalParts.jsx')
   assert.match(parts, /Why the gate asked/)

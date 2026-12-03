@@ -1,6 +1,6 @@
 # The Allow card
 
-When IRIS wants to do something that could matter, it stops and shows a card. The card says what it wants to do and why.
+When IRIS wants to do something it treats as risky, it stops and shows a card. The card says what it wants to do and why. Not every action shows a card.
 
 - **Allow** lets it do exactly that one thing.
 - **Deny** stops it. IRIS will tell you it did not do it.

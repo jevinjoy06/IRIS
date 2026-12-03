@@ -13,7 +13,7 @@ import json
 import logging
 from typing import Any, Awaitable, Callable
 
-from hub.agent import risk
+from hub.agent import risk, taint
 from hub.scenes import store
 
 log = logging.getLogger("iris.scenes")
@@ -74,10 +74,18 @@ async def run_steps(scene: dict, *, ws: Any = None, confirmer: Any = None, devic
         ok, note = _step_ok(res)
         done.append({"step": i, "tool": tool, "ok": ok, **({"note": note} if note else {})})
         if not ok:
-            return _summary(scene, done, completed=False)
+            return _marked(_summary(scene, done, completed=False), res)
     if on_ran:
         on_ran(True)
     return _summary(scene, done, completed=True)
+
+
+def _marked(summary: dict, failed: Any) -> dict:
+    """The summary quotes the failed step's error text: it keeps that result's mark, so outside text cannot be
+    washed through a scene. (A successful step's output never comes back.)"""
+    if not (isinstance(failed, dict) and failed.get("untrusted") is True):
+        return summary
+    return {**summary, "untrusted": True, "untrusted_source": taint.normalize_source(failed.get("untrusted_source"))}
 
 
 def _summary(scene: dict, done: list[dict], *, completed: bool) -> dict:

@@ -81,7 +81,7 @@ function FactRow({ f, onSave, onForget }) {
               </>
             ) : (
               <>
-                <button onClick={() => { setDraft(raw); setEditing(true) }} className="press rounded-full px-2.5 py-0.5 text-small text-tx-3 hover:text-tx" aria-label={`Edit: ${text.slice(0, 40)}`}>Edit</button>
+                {!f.redacted && <button onClick={() => { setDraft(raw); setEditing(true) }} className="press rounded-full px-2.5 py-0.5 text-small text-tx-3 hover:text-tx" aria-label={`Edit: ${text.slice(0, 40)}`}>Edit</button>}
                 <button onClick={() => setConfirm(true)} className="press rounded-full px-2.5 py-0.5 text-small text-tx-3 hover:text-st-fail" aria-label={`Forget: ${text.slice(0, 40)}`}>Forget</button>
               </>
             )}

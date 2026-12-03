@@ -11,6 +11,8 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from hub import paths
+
 _SINCE = re.compile(r"^\s*(\d+)\s*([smhd])\s*$", re.IGNORECASE)
 _UNIT = {"s": 1, "m": 60, "h": 3600, "d": 86400}
 
@@ -25,8 +27,7 @@ def parse_since(text: str) -> float:
 
 def _load(db_path: Path, since_s: float) -> list[tuple[str, str, dict]]:
     cutoff = (datetime.now(timezone.utc) - timedelta(seconds=since_s)).isoformat()
-    uri = f"file:{Path(db_path).as_posix()}?mode=ro"
-    conn = sqlite3.connect(uri, uri=True, timeout=5)
+    conn = sqlite3.connect(paths.sqlite_ro_uri(db_path), uri=True, timeout=5)
     try:
         rows = conn.execute(
             "SELECT kind, tool, data FROM activity WHERE kind IN "

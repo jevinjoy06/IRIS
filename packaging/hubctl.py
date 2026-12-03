@@ -16,7 +16,8 @@ needs the interactive user's desktop session (clipboard, window control, audio, 
 user's GPU/Ollama and per-user Google/MCP credentials). A service runs in session 0
 with no desktop and a different profile, so those features silently break.
 
-Standard library only. Never touches anything but the pid it recorded itself.
+Standard library, plus ``psutil`` from the hub runtime. Never touches anything but the pid it recorded itself, and
+stops it only when that process is verifiably the hub (see ``verify_hub_pid``); without psutil nothing is stopped.
 """
 from __future__ import annotations
 
@@ -24,6 +25,7 @@ import argparse
 import json
 import logging
 import os
+import socket
 import subprocess
 import sys
 import time
@@ -43,6 +45,7 @@ from hub import paths  # noqa: E402
 
 TASK_NAME = "IRIS Hub"
 DEFAULT_PORT = 7865
+START_TOLERANCE_S = 10.0  # the process was created within this of the recorded start
 
 
 # ----------------------------------------------------------------------- locations
@@ -131,17 +134,131 @@ def probe(host: str, port: int, timeout: float = 2.0) -> dict | None:
         return None
 
 
+def _record_pid(rec) -> int:
+    pid = str(rec.get("pid", "")) if isinstance(rec, dict) else ""
+    return int(pid) if pid.isdigit() else 0
+
+
+def _identify(rec) -> str:
+    """What the process named by a pid record is: ``hub`` | ``gone`` (dead, or another program now has the pid) |
+    ``unknown`` (alive, but it cannot be checked)."""
+    pid = _record_pid(rec)
+    if not pid:
+        return "gone"
+    try:
+        import psutil
+    except ImportError:
+        return "unknown" if _alive(pid) else "gone"
+    try:
+        proc = psutil.Process(pid)
+        if proc.status() == psutil.STATUS_ZOMBIE:
+            return "gone"
+        started = rec.get("started")
+        if not isinstance(started, (int, float)):
+            return "unknown"
+        if not abs(proc.create_time() - started) <= START_TOLERANCE_S:  # "not <=" so that NaN is not a match
+            return "gone"
+        argv = proc.cmdline()
+    except psutil.NoSuchProcess:
+        return "gone"
+    except (psutil.Error, OSError):
+        return "unknown"
+    return "hub" if ("-m", "hub") in zip(argv, argv[1:]) else "gone"
+
+
+def verify_hub_pid(rec: dict | None, data: Path | None = None) -> bool:
+    """True only when the recorded pid is alive, runs ``-m hub`` and was created when the record says. ``data`` is the
+    folder the record came from."""
+    return _identify(rec) == "hub"
+
+
+def _is_hub_part(proc, roots: list[str]) -> bool:
+    """One of the hub's own helpers: a Python running ``-m hub[.x]`` or code from the hub's folder. A program the hub
+    opened for the owner is neither."""
+    if "python" not in proc.name().lower():
+        return False
+    argv = proc.cmdline()
+    if any(a == "-m" and (b == "hub" or b.startswith("hub.")) for a, b in zip(argv, argv[1:])):
+        return True
+    named = [os.path.normcase(os.path.normpath(a)) for a in argv[1:] if os.path.isabs(a)]
+    return any(a == r or a.startswith(r + os.sep) for a in named for r in roots)
+
+
+def _family(pid: int) -> list:
+    """The hub process ``pid`` and its helpers (psutil processes, the hub first). With a Windows venv the recorded
+    process is a launcher and the hub itself is its ``-m hub`` child."""
+    import psutil
+
+    root = psutil.Process(pid)
+    folders = [BUNDLE_ROOT / "hub", BUNDLE_ROOT / "packaging", BUNDLE_ROOT]
+    try:
+        folders.append(Path(root.cwd()))  # the hub runs from its own folder, which may be an older bundle
+    except (psutil.Error, OSError):
+        pass
+    roots = [os.path.normcase(os.path.normpath(str(f))) for f in folders]
+    found, queue = [root], [root]
+    while queue:
+        try:
+            children = queue.pop().children()
+        except psutil.Error:
+            continue
+        for child in children:
+            try:
+                if _is_hub_part(child, roots):
+                    found.append(child)
+                    queue.append(child)
+            except psutil.Error:
+                continue
+    return found
+
+
+def _serves(rec, host: str, port: int) -> bool:
+    """True when whatever listens where the hub is dialed belongs to the recorded hub, not to another program that
+    merely answers like one."""
+    try:
+        import psutil
+
+        family = _family(_record_pid(rec))
+        pids = {p.pid for p in family}
+        try:
+            listening = [(c.laddr.ip, c.laddr.port, c.pid) for c in psutil.net_connections("tcp")
+                         if c.status == psutil.CONN_LISTEN]
+        except (psutil.AccessDenied, OSError):  # some systems only show a process its own sockets
+            listening = [(c.laddr.ip, c.laddr.port, p.pid) for p in family for c in p.net_connections("tcp")
+                         if c.status == psutil.CONN_LISTEN]
+    except Exception:  # noqa: BLE001 - what cannot be checked is not believed
+        return False
+    if host in ("0.0.0.0", "::", ""):
+        dialed = ["127.0.0.1"]
+    else:  # a name (localhost, a tailnet name) is compared by the addresses it stands for
+        try:
+            dialed = list(dict.fromkeys(a[4][0] for a in socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)))
+        except OSError:
+            return False
+    owners: list = []
+    for ip in dialed:
+        on_port = [(a, who) for a, n, who in listening if n == port]
+        exact = [who for a, who in on_port if a == ip]
+        wild = [who for a, who in on_port if a == ("::" if ":" in ip else "0.0.0.0")]
+        dual = [who for a, who in on_port if a == "::"]
+        owners += exact or wild or dual
+    return bool(owners) and all(who in pids for who in owners)
+
+
 def status(data: Path | None = None) -> dict:
     data = data or home()
     rec = read_pid(data)
     host, port = hub_endpoint(data)
-    pid = int(rec["pid"]) if rec and str(rec.get("pid", "")).isdigit() else 0
-    alive = _alive(pid)
-    body = probe(host, port) if alive else None
+    who = _identify(rec)
+    running = who == "hub"
+    body = probe(host, port) if running else None
+    if body is not None and not _serves(rec, host, port):
+        body = None  # another program answers on the port
     return {
-        "running": alive,
+        "running": running,
+        "unverified": who == "unknown",
         "healthy": body is not None,
-        "pid": pid if alive else None,
+        "pid": _record_pid(rec) if running else None,
         "host": host,
         "port": port,
         "version": (body or {}).get("version"),
@@ -157,6 +274,9 @@ def start(data: Path | None = None, wait: float = 45.0, popen=subprocess.Popen) 
     st = status(data)
     if st["running"]:
         return {**st, "message": "already running"}
+    if st["unverified"]:
+        raise RuntimeError(f"cannot check whether process {_record_pid(read_pid(data))} is the IRIS hub; "
+                           "not starting a second hub")
     host, port = hub_endpoint(data)
     if probe(host, port, timeout=1.0) is not None:
         raise RuntimeError(f"something already answers on {host}:{port} (not started by IRIS); refusing to start a second hub")
@@ -181,31 +301,57 @@ def start(data: Path | None = None, wait: float = 45.0, popen=subprocess.Popen) 
         if proc.poll() is not None:
             raise RuntimeError(f"hub exited immediately (code {proc.returncode}); see {ldir / 'hub.out.log'}")
         if probe(host, port, timeout=1.0) is not None:
-            return {**status(data), "message": "started"}
+            st = status(data)
+            if st["healthy"]:  # our hub answers, not some other listener
+                return {**st, "message": "started"}
         time.sleep(0.5)
     return {**status(data), "message": f"started but not healthy after {wait:.0f}s; see {ldir / 'hub.out.log'}"}
+
+
+def _kill(pid: int) -> list:
+    """End the hub and its helpers only. Not the process tree: that holds whatever the hub opened for the owner.
+    Returns the processes it went for, so the caller can see that they are gone."""
+    import psutil
+
+    try:
+        members = _family(pid)  # collected before anything exits
+    except psutil.Error as exc:
+        _log.warning("could not list the hub's processes (%s)", type(exc).__name__)
+        return []
+    for proc in members:
+        try:
+            proc.kill() if sys.platform == "win32" else proc.terminate()  # psutil refuses a reused pid
+        except psutil.NoSuchProcess:
+            continue  # already gone
+        except psutil.Error as exc:
+            _log.warning("could not end hub process %s (%s)", proc.pid, type(exc).__name__)
+    return members
 
 
 def stop(data: Path | None = None, wait: float = 10.0) -> dict:
     data = data or home()
     rec = read_pid(data)
-    pid = int(rec["pid"]) if rec and str(rec.get("pid", "")).isdigit() else 0
-    if rec and rec.get("watched"):  # tell the supervisor this exit is intentional
+    pid = _record_pid(rec)
+    who = _identify(rec)
+    if who == "unknown":
+        return {"running": True, "message": f"process {pid} could not be verified as the IRIS hub, so it was not stopped"}
+    if isinstance(rec, dict) and rec.get("watched"):  # tell the supervisor this exit is intentional
         _write_json(runtime_dir(data) / "watch.stop", {"at": time.time()})
-    if not _alive(pid):
+    if who == "gone":
         pid_file(data).unlink(missing_ok=True)
         return {"running": False, "message": "not running"}
-    if sys.platform == "win32":
-        subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True)
-    else:
-        import signal
+    members = _kill(pid) or []
 
-        os.kill(pid, signal.SIGTERM)
+    def left() -> bool:  # the recorded process, or any part of the hub it started
+        return _alive(pid) or any(m.is_running() and _alive(m.pid) for m in members)
+
     deadline = time.time() + wait
-    while time.time() < deadline and _alive(pid):
+    while time.time() < deadline and left():
         time.sleep(0.2)
+    if left():  # keep the record: a hub that is forgotten could never be stopped or replaced again
+        return {"running": True, "message": f"the hub (process {pid}) did not stop"}
     pid_file(data).unlink(missing_ok=True)
-    return {"running": _alive(pid), "message": "stopped"}
+    return {"running": False, "message": "stopped"}
 
 
 def restart(data: Path | None = None) -> dict:
@@ -256,7 +402,8 @@ def rollback(data: Path | None = None, yes: bool = False, ask=input) -> dict:
     import lkg
 
     data = data or home()
-    if status(data)["running"]:
+    st = status(data)
+    if st["running"] or st.get("unverified"):
         raise RuntimeError("the hub is running; run `iris-hub stop` first, then rollback")
     meta = lkg.info(data)
     if meta is None:

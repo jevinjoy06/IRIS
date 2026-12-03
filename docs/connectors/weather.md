@@ -79,5 +79,5 @@ Say "is the air ok to run outside" or "any storm alerts at home" and IRIS picks 
 ## Files
 
 `hub/connectors/weather/` (`__init__.py` manifest and policy, `airalerts.py` air quality / alerts / saved places, `service.py` validation/cache/parsing, `net.py` the only
-network path), tests `tests/test_connector_weather.py`, `tests/test_connector_weather_w614.py` with fixtures in `tests/fixtures/weather/` (no live network).
+network path). The weather tests and fixtures are not part of the public repository.
 Related: [city.md](city.md), [feeds.md](feeds.md), [../PRIVACY.md](../PRIVACY.md).

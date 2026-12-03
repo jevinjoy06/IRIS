@@ -84,7 +84,7 @@ Revoking in Canvas is the real kill switch; IRIS then reports "needs to be recon
 - **Local-only mode** blocks both connector entries (they are cloud connectors).
 - **Token handling.** The token is a `secret` setting in the SecretStore, sent only as an `Authorization: Bearer` header
   to the configured host. Errors are fixed strings (no URL, no body, no token); the audit log records tool names and
-  filters only. `tests/test_connector_canvas.py` scans every result, error, log and audit string for the token.
+  filters only.
 
 ## Not built (on purpose)
 
@@ -94,5 +94,5 @@ Submitting or uploading work, posting discussion replies, sending Canvas message
 ## Developer notes
 
 Code: `hub/connectors/canvas/` (`manifest.py`, `policy.py`, `client.py`, `text.py`, `tools.py`, `school.py` for the W6-15
-tools, `whatif.py` for the pure grade arithmetic). Tests: `tests/test_connector_canvas.py`, `tests/test_canvas_deeper.py`. Tests use a fake Canvas
+tools, `whatif.py` for the pure grade arithmetic). The Canvas tests are not part of the public repository. They use a fake Canvas
 API over `httpx.MockTransport` and never touch the network, a real account or the real credential store.

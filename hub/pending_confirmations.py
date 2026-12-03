@@ -70,6 +70,27 @@ def register(request_id: str, origin: str | None, target: str | None) -> None:
     _routes[request_id] = {"origin": origin, "target": target}
 
 
+def _names_voice(value) -> bool:
+    return isinstance(value, str) and value.strip().lower() in _NEVER_APPROVE_VIA
+
+
+def mark_voice_socket(ws) -> None:
+    """Remember for the life of the socket that a voice client is on it (it said so: hello role / message origin)."""
+    ws.state.voice_socket = True
+
+
+def voice_originated(ws, frame: dict) -> bool:
+    """True when a frame must be treated as spoken. Any one marker is enough, and every marker only takes rights away,
+    so the self-declared ones are safe to trust: the grant's server-side component, the sticky socket mark, or
+    ``origin``/``via`` on the frame."""
+    state = getattr(ws, "state", None)
+    if getattr(getattr(state, "principal", None), "component", None) == "voice":
+        return True
+    if getattr(state, "voice_socket", False) is True:
+        return True
+    return _names_voice(frame.get("origin")) or _names_voice(frame.get("via"))
+
+
 def allowed_sources(request_id: str) -> set[str] | None:
     """Device ids allowed to answer, or None when the request was never registered."""
     r = _routes.get(request_id)

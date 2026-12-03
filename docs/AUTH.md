@@ -86,8 +86,8 @@ change it; SA2-07). A device request for `admin` scope needs the owner to
 type `ADMIN` (page, Command Center card or REST `confirm_admin`), and is rate limited per peer.
 
 **Safety words are not optional.** Both clients (Python and Electron) accept a hub only when its `/api/hub-identity`
-answer carries `sig2` over `sas=1` AND `sas == 1` (shared decision vectors `tests/data/identity_decision_cases.json`, run by
-`tests/test_fix_auth.py` and `clients/laptop/test/identity_decision.test.mjs`). A hub that omits or zeroes `sas`, or only signs
+answer carries `sig2` over `sas=1` AND `sas == 1` (shared decision vectors `tests/data/identity_decision_cases.json`, also run by
+`clients/laptop/test/identity_decision.test.mjs`). A hub that omits or zeroes `sas`, or only signs
 v1, is refused with an update message; the four public words are never offered for pairing. A pasted `iris://pair` link must
 be confirmed by the owner (hub name, address, key fingerprint) before the code is sent, and a link naming a host outside this
 PC / Tailscale with a pinned key is refused.

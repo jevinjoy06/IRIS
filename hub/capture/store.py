@@ -19,7 +19,7 @@ _SCHEMA = """CREATE TABLE IF NOT EXISTS captures (
     kind TEXT NOT NULL, title TEXT NOT NULL, due TEXT, all_day INTEGER NOT NULL DEFAULT 0,
     has_attendees INTEGER NOT NULL DEFAULT 0, confidence REAL NOT NULL DEFAULT 0, parse_source TEXT NOT NULL DEFAULT 'rules',
     source TEXT NOT NULL DEFAULT 'typed', status TEXT NOT NULL DEFAULT 'new',
-    target TEXT, result TEXT, error TEXT, updated REAL NOT NULL)"""
+    target TEXT, result TEXT, error TEXT, updated REAL NOT NULL, untrusted_source TEXT NOT NULL DEFAULT '')"""
 
 
 def _conn() -> sqlite3.Connection:
@@ -29,6 +29,7 @@ def _conn() -> sqlite3.Connection:
 def init_tables() -> None:
     c = _conn()
     c.execute(_SCHEMA)
+    memory._add_column(c, "captures", "untrusted_source", "TEXT NOT NULL DEFAULT ''")
     c.execute("CREATE INDEX IF NOT EXISTS captures_created ON captures(created)")
     c.commit()
 
@@ -88,5 +89,15 @@ def set_status(capture_id: int, status: str, *, target: str | None = None, resul
     c.execute("UPDATE captures SET status=?, target=COALESCE(?, target), result=?, error=?, updated=? WHERE id=?",
               (status, target, json.dumps(result) if result is not None else None, (error or None) and error[:300],
                time.time(), int(capture_id)))
+    c.commit()
+    return get(capture_id)
+
+
+def set_untrusted(capture_id: int, source: str) -> dict | None:
+    """Record that this row's ``error`` quotes an untrusted result of ``source``. A strict mark is never replaced."""
+    init_tables()
+    c = _conn()
+    c.execute("UPDATE captures SET untrusted_source=? WHERE id=? AND untrusted_source IN ('', 'web', 'file', 'voice')",
+              (source, int(capture_id)))
     c.commit()
     return get(capture_id)

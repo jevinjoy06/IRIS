@@ -97,8 +97,13 @@ def _list(args: dict) -> dict:
                 sources.add("web" if w["kind"] in ("web", "feed") else "file")
         items.append(item)
     res = {"ok": True, "watches": items, "count": len(items)}
-    if with_changes and sources:
-        return mark_untrusted(res, _NOTICE, source="web" if "web" in sources else "file")
+    for w in rows:                   # a label / target chosen while outside text was in context stays outside text
+        made = w.get("created_taint")
+        if made not in (None, "none"):
+            sources.add("file" if made == "low" else "private")
+    if sources:
+        level = "private" if "private" in sources else "web" if "web" in sources else "file"
+        return mark_untrusted(res, _NOTICE, source=level)
     return res
 
 

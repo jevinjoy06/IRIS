@@ -124,7 +124,7 @@ def search(query: str, path: str = "", glob: str = "", max_results: int = 50,
     def add(p: Path, line: int, snip: str) -> bool:
         nonlocal taint
         src = file_system.untrusted_source(p)
-        if src == "private" or (src == "file" and line > 0):
+        if src:                  # a hit on a NAME quotes it too: whoever made the file chose those words
             taint = "private" if "private" in (src, taint) else "file"
         results.append({"path": rel(p), "line": line, "snippet": snip})
         return len(results) >= max_results
@@ -254,4 +254,6 @@ def search(query: str, path: str = "", glob: str = "", max_results: int = 50,
            "content_searched": include_content,
             "stopped_because": stopped, "skipped": {k: v for k, v in skipped.items() if v},
             "unreadable_examples": unreadable_examples, "summary": summary}
+    if unreadable_examples and not taint:
+        taint = "file"          # the summary quotes the names of files that could not be read
     return file_system.mark_untrusted_file(out, taint) if taint else out

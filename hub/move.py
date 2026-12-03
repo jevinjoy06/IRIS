@@ -89,7 +89,7 @@ def _kdf(passphrase: str, salt: bytes, n: int, r: int, p: int) -> bytes:
 def _db_copy(src: Path) -> bytes:
     tmp = Path(tempfile.mkdtemp(prefix="iris-move-")) / "iris.db"
     try:
-        s = sqlite3.connect(f"file:{src}?mode=ro", uri=True)
+        s = sqlite3.connect(paths.sqlite_ro_uri(src), uri=True)
         d = sqlite3.connect(str(tmp))
         try:
             s.backup(d)
@@ -108,7 +108,7 @@ def _db_copy(src: Path) -> bytes:
 
 
 def _user_version(db: Path) -> int:
-    c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    c = sqlite3.connect(paths.sqlite_ro_uri(db), uri=True)
     try:
         return int(c.execute("PRAGMA user_version").fetchone()[0])
     finally:

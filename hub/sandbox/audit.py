@@ -9,7 +9,13 @@ limits plus the scrubbed environment are the hard parts.
 :func:`make_hook` builds the hook (testable without installing it: hooks cannot be removed);
 :func:`install` installs one in the current process. The hook raises ``PermissionError`` for
 network access (unless ``network=True``), process creation, ``ctypes`` library loading,
-registry access, writes outside the allowed directories, and reads of protected secret paths.
+registry access, writes outside the allowed directories, reads of protected secret paths, the
+modules in ``BLOCKED_MODULES``, any touch of the hub database (or the state files beside it) and any write to what the hub
+keeps or runs (``read_only``: its data folder, code, keys and settings), even inside an allowed folder. :func:`install` also stops
+SQLite attaching further databases (``ATTACH``, ``VACUUM``).
+
+This is not a security boundary: code written to get around the hook can, and a way that is known
+is still open. Do not run code you do not trust here and rely on the hook to contain it.
 """
 from __future__ import annotations
 
@@ -30,7 +36,19 @@ BLOCKED_ALWAYS = frozenset({
     # touching other processes
     "os.kill", "os.killpg", "os.fork", "os.forkpty",
     "_winapi.OpenProcess", "_winapi.TerminateProcess", "_winapi.DuplicateHandle",
+    # a loaded sqlite extension is native code
+    "sqlite3.enable_load_extension", "sqlite3.load_extension",
 })
+# Modules that run code this hook does not see (Tcl has its own ``exec`` and file commands; a sub-interpreter starts
+# without our hook; the CPython test modules can do the same). Matched on the LAST component of an imported name, which
+# is what picks an extension's init function, so a renamed load is refused too.
+BLOCKED_MODULES = frozenset({
+    "_tkinter", "_interpreters", "_xxsubinterpreters", "_testcapi", "_testinternalcapi", "_testlimitedcapi",
+    "_testmultiphase", "_testsinglephase",
+})
+_SQLITE_LIMIT_ATTACHED = 7
+_SQLITE_SIDE_FILES = ("", "-wal", "-shm", "-journal")
+_BESIDE_DB = ("kill_state.json", *("fg_journal.db" + s for s in _SQLITE_SIDE_FILES))  # hub/kill.py, hub/agent/journal.py
 BLOCKED_NETWORK = frozenset({
     "socket.connect", "socket.getaddrinfo", "socket.gethostbyname", "socket.gethostbyaddr",
     "socket.bind", "socket.sendto", "socket.sendmsg", "socket.getnameinfo", "socket.__new__",
@@ -46,9 +64,11 @@ _FUNC_INTERNALS = frozenset({"__code__", "__globals__", "__closure__", "__defaul
 _NAME_EVENTS = frozenset({"open", "os.listdir", "os.scandir", "os.chdir", "os.mkdir", "os.rmdir", "os.remove",
                           "os.rename", "os.chmod", "os.truncate", "os.utime", "os.symlink", "os.link",
                           "os.walk", "os.stat", "os.lstat", "os.readlink", "shutil.copyfile", "shutil.move",
-                          "shutil.rmtree", "shutil.copytree", "glob.glob", "os.mkfifo", "sqlite3.connect"})
+                          "shutil.rmtree", "shutil.copytree", "glob.glob", "os.mkfifo", "sqlite3.connect",
+                          "_winapi.CopyFile2"})
 _BS = chr(92)
-_WRITE_FLAGS = os.O_WRONLY | os.O_RDWR | os.O_APPEND | os.O_CREAT | os.O_TRUNC
+_WRITE_FLAGS = (os.O_WRONLY | os.O_RDWR | os.O_APPEND | os.O_CREAT | os.O_TRUNC
+                | getattr(os, "O_TEMPORARY", 0))  # Windows: the file is deleted when it is closed
 # path events: (event name -> indexes of path arguments that are WRITTEN/changed)
 _PATH_WRITE_EVENTS = {
     "os.remove": (0,), "os.rmdir": (0,), "os.mkdir": (0,), "os.rename": (0, 1), "os.chmod": (0,),
@@ -126,22 +146,154 @@ def _is_write(mode, flags) -> bool:
     return isinstance(flags, int) and bool(flags & _WRITE_FLAGS)
 
 
+def _spellings(path: Path | str) -> set[str]:
+    """Every name a kept path goes by: as configured, with its links (symlinks, junctions) followed one step at a time,
+    and fully resolved. Whoever can move a folder holding any of these can put other files at the configured path."""
+    todo = [os.path.abspath(str(path))]
+    found = {os.path.realpath(str(path)), *todo}
+    while todo and len(found) < 64:  # a loop of links must end
+        head, tail = todo.pop(), []
+        while os.path.dirname(head) != head:
+            try:
+                target = os.readlink(head).removeprefix(_BS * 2 + "?" + _BS)
+            except (OSError, ValueError):
+                pass  # not a link
+            else:
+                step = os.path.normpath(os.path.join(os.path.dirname(head), target, *tail))
+                if step not in found:
+                    found.add(step)
+                    todo.append(step)
+            tail.insert(0, os.path.basename(head))
+            head = os.path.dirname(head)
+    return found
+
+
+def hub_data_predicate(db_path: Path | str) -> Callable[[Path], bool]:
+    """True for the hub's database (any ``iris.db*``, the configured path and its side files), the state files kept
+    beside it, and a folder that holds the configured database (renaming or removing it takes the database along)."""
+    names = [Path(s) for s in _spellings(db_path)]
+    files = frozenset([(str(db) + suffix).lower() for db in names for suffix in _SQLITE_SIDE_FILES]
+                      + [str(db.parent / name).lower() for db in names for name in _BESIDE_DB])
+    holders = frozenset(str(x).lower() for db in names for x in db.parents)
+
+    def check(p: Path) -> bool:
+        text = str(p).lower()
+        return p.name.lower().startswith("iris.db") or text in files or text in holders
+    return check
+
+
+def read_only_predicate(kept: Iterable[Path | str]) -> Callable[[Path], bool]:
+    """True for each kept path, anything under it, and any folder that holds it (renaming or removing that takes it
+    along). Every spelling of each ``kept`` path is taken now; the hook passes paths it has already resolved."""
+    def plain(p) -> str:
+        text = os.path.normcase(str(p)).lower()  # normcase folds nothing on macOS, whose disks ignore case
+        long_form = _BS * 2 + "?" + _BS
+        return (text[len(long_form):] if text.startswith(long_form) else text).rstrip(os.sep) + os.sep
+
+    roots = tuple({plain(s) for k in kept for s in _spellings(k)})
+
+    def check(p: Path) -> bool:
+        text = plain(p)
+        return any(text.startswith(r) or r.startswith(text) for r in roots)
+    return check
+
+
+def _refusal(message: str) -> Callable:
+    """A function that only raises. Built in an empty namespace: its ``__globals__`` must not hand sandboxed code this
+    module (the hook looks its helpers up there)."""
+    scope: dict = {}
+    exec("def refused(*args, **kwargs):\n    raise PermissionError(%r)" % message, {}, scope)  # noqa: S102
+    return scope["refused"]
+
+
+def close_side_doors() -> None:
+    """Before the hook goes in: make the refused modules impossible to create. Built-in modules are made by
+    ``_imp.create_builtin``, which raises no audit event, so every harmless one is imported now and the function is
+    replaced; later imports of them come from ``sys.modules``."""
+    import _imp
+    for name in sys.builtin_module_names:
+        if name not in BLOCKED_MODULES:
+            try:
+                __import__(name)
+            except ImportError:
+                pass
+    _imp.create_builtin = _refusal("sandbox: creating a built-in module is not allowed")
+    for name in [m for m in sys.modules if m.rsplit(".", 1)[-1] in BLOCKED_MODULES]:
+        del sys.modules[name]
+
+
+def lock_sqlite() -> object | None:
+    """No ATTACH and no VACUUM INTO on any later connection: SQLite opens those files itself, with no audit event.
+    SQLite calls our function for every new connection and it sets the attached-database limit to 0; the one Python
+    method that could raise the limit again is removed from the type (a second copy of the type needs an import of
+    ``_sqlite3``, which the hook then refuses). Returns an object the hook must keep alive, or None when the lock could
+    not be proven to work (the hook then refuses every connection)."""
+    try:
+        import ctypes
+        import gc
+
+        import _sqlite3
+        import sqlite3
+        if sys.platform == "win32":
+            library = ctypes.CDLL(os.path.join(os.path.dirname(_sqlite3.__file__), "sqlite3.dll"))
+        else:
+            library = ctypes.CDLL(getattr(_sqlite3, "__file__", None))
+        limit = library.sqlite3_limit
+        limit.argtypes, limit.restype = [ctypes.c_void_p, ctypes.c_int, ctypes.c_int], ctypes.c_int
+        signature = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p)
+
+        def on_open(db, _error, _api):
+            limit(db, _SQLITE_LIMIT_ATTACHED, 0)
+            return 0
+        callback = signature(on_open)
+        register = library.sqlite3_auto_extension
+        register.argtypes, register.restype = [signature], ctypes.c_int
+        if register(callback) != 0:
+            return None
+        ctypes.pythonapi.Py_IncRef(ctypes.py_object(callback))       # SQLite keeps the pointer: never free it
+        table = gc.get_referents(sqlite3.Connection.__dict__)[0]
+        table["setlimit"] = _refusal("sandbox: changing SQLite limits is not allowed")
+        ctypes.pythonapi.PyType_Modified(ctypes.py_object(sqlite3.Connection))
+        probe = sqlite3.connect(":memory:")
+        try:
+            if probe.getlimit(_SQLITE_LIMIT_ATTACHED) != 0 or sqlite3.Connection.setlimit is not table["setlimit"]:
+                return None
+        finally:
+            probe.close()
+        return callback
+    except Exception:  # noqa: BLE001 - cannot lock it: no sqlite at all
+        return None
+
+
 def make_hook(write_dirs: Iterable[Path | str], is_protected: Callable[[Path], bool] | None = None,
-              network: bool = False) -> Callable[[str, tuple], None]:
+              network: bool = False, hub_data: Callable[[Path], bool] | None = None, sqlite_ok: bool = True,
+              sqlite_lock: object | None = None,
+              read_only: Callable[[Path], bool] | None = None) -> Callable[[str, tuple], None]:
     roots = tuple(Path(os.path.realpath(str(d))) for d in write_dirs)
     # Policy state is bound here as closure constants: re-assigning the module globals (``audit.BLOCKED_ALWAYS =
-    # frozenset()``) after install changes nothing. (Closure cells themselves cannot be made read-only; the
-    # introspection events below stop sandboxed code from finding this function.)
+    # frozenset()``) after install changes nothing. Closure cells themselves cannot be made read-only, and the
+    # introspection events below refuse only some ways of reaching this function (see the module docstring).
     always = frozenset(BLOCKED_ALWAYS)
     net_events = frozenset(BLOCKED_NETWORK)
     introspection = frozenset(BLOCKED_INTROSPECTION)
     name_events = frozenset(_NAME_EVENTS)
     internals = frozenset(_FUNC_INTERNALS)
     allow_network = bool(network)
+    # once the connection lock is in place, a fresh copy of ``_sqlite3`` would escape it
+    modules = BLOCKED_MODULES | ({"_sqlite3"} if sqlite_lock is not None else frozenset())
+    connections = bool(sqlite_ok)
+    keep_alive = (sqlite_lock,)               # SQLite holds a pointer to it for the life of the process
 
     def hook(event: str, args: tuple) -> None:
         if event in always or event in introspection:
             raise PermissionError(f"sandbox: {event} is not allowed")
+        if event == "import" and args:
+            name = args[0]
+            if isinstance(name, str) and name.rsplit(".", 1)[-1] in modules:
+                raise PermissionError(f"sandbox: importing {name[:60]} is not allowed")
+            return
+        if event == "sqlite3.connect" and not (connections and keep_alive):
+            raise PermissionError("sandbox: sqlite3 is not available (its connections could not be confined)")
         if event in net_events and not allow_network:
             raise PermissionError("sandbox: network access is off for this run")
         if event == "object.__setattr__" and len(args) > 1 and args[1] in internals:
@@ -159,10 +311,11 @@ def make_hook(write_dirs: Iterable[Path | str], is_protected: Callable[[Path], b
             if _is_write(mode, flags):
                 if not _inside(p, roots):
                     raise PermissionError(f"sandbox: writing outside the scratch folder is not allowed ({p.name})")
-                if _is_forge_data(p):
+                if (_is_forge_data(p) or (hub_data is not None and hub_data(p))
+                        or (read_only is not None and read_only(p))):
                     raise PermissionError(f"sandbox: {p.name} is a protected file")
                 _refuse_hardlinked(p)
-            elif is_protected is not None and is_protected(p):
+            elif (is_protected is not None and is_protected(p)) or (hub_data is not None and hub_data(p)):
                 raise PermissionError(f"sandbox: {p.name} is a protected file")
         elif event == "os.fchdir":
             raise PermissionError("sandbox: changing directory by file descriptor is not allowed")
@@ -183,20 +336,39 @@ def make_hook(write_dirs: Iterable[Path | str], is_protected: Callable[[Path], b
                     raise PermissionError("sandbox: sqlite3 needs an absolute path inside the scratch folder")
                 full = name
                 p = _norm(full)
-                if p is None or not _inside(p, roots) or (is_protected is not None and is_protected(p)):
+                if (p is None or not _inside(p, roots) or (is_protected is not None and is_protected(p))
+                        or (hub_data is not None and hub_data(p)) or (read_only is not None and read_only(p))):
                     raise PermissionError("sandbox: sqlite3 may only open databases in the scratch folder")
+        elif event == "_winapi.CopyFile2" and len(args) > 1:
+            # shutil.copy2 (3.12+, Windows) copies through this call with no ``open`` event: judge both ends here
+            src, dst = _norm(args[0]), _norm(args[1])
+            if dst is None or not _inside(dst, roots):
+                raise PermissionError("sandbox: copying to a file outside the scratch folder is not allowed")
+            if (_is_forge_data(dst) or (hub_data is not None and hub_data(dst))
+                    or (read_only is not None and read_only(dst))):
+                raise PermissionError(f"sandbox: {dst.name} is a protected file")
+            _refuse_hardlinked(dst)
+            if src is None or (is_protected is not None and is_protected(src)):
+                raise PermissionError("sandbox: copying a protected file is not allowed")
         elif event in _PATH_WRITE_EVENTS:
             for i in _PATH_WRITE_EVENTS[event]:
                 p = _norm(args[i]) if len(args) > i else None
                 if p is not None and not _inside(p, roots):
                     raise PermissionError(f"sandbox: {event} outside the scratch folder is not allowed")
+                if p is not None and ((hub_data is not None and hub_data(p))
+                                      or (read_only is not None and read_only(p))):
+                    raise PermissionError(f"sandbox: {p.name} is a protected file")
 
     return hook
 
 
 def install(write_dirs: Iterable[Path | str], is_protected: Callable[[Path], bool] | None = None,
-            network: bool = False) -> None:
-    sys.addaudithook(make_hook(write_dirs, is_protected, network))
+            network: bool = False, hub_data: Callable[[Path], bool] | None = None,
+            read_only: Callable[[Path], bool] | None = None) -> None:
+    lock = lock_sqlite()
+    close_side_doors()
+    sys.addaudithook(make_hook(write_dirs, is_protected, network, hub_data, sqlite_ok=lock is not None,
+                               sqlite_lock=lock, read_only=read_only))
 
 
 # ---------------------------------------------------------------------------------------------------------------------

@@ -50,11 +50,27 @@ def list_backups(dest: Path | None = None) -> list[Path]:
     return sorted((p for p in dest.iterdir() if _NAME.match(p.name)), key=lambda p: p.name)
 
 
-def verify(db: Path) -> bool:
+def _tables(conn: sqlite3.Connection) -> set[str]:
+    return {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+
+
+def _tables_in(db: Path) -> set[str]:
+    conn = sqlite3.connect(paths.sqlite_ro_uri(db), uri=True)
     try:
-        conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        return _tables(conn)
+    finally:
+        conn.close()
+
+
+def verify(db: Path, tables: set[str] | None = None) -> bool:
+    """The database passes the integrity check and holds its tables: every one in ``tables``, or at least one."""
+    try:
+        conn = sqlite3.connect(paths.sqlite_ro_uri(db), uri=True)
         try:
-            return conn.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+            if conn.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                return False
+            present = _tables(conn)
+            return bool(present) if tables is None else tables <= present
         finally:
             conn.close()  # `with conn` only commits; an open handle blocks rename/unlink on Windows
     except sqlite3.Error:
@@ -90,7 +106,7 @@ def make_backup(src: Path | None = None, dest: Path | None = None, now: datetime
     tmp = final.with_suffix(".db.tmp")
     tmp.unlink(missing_ok=True)
     try:
-        s = sqlite3.connect(f"file:{src}?mode=ro", uri=True)
+        s = sqlite3.connect(paths.sqlite_ro_uri(src), uri=True)
         old = os.umask(0o077)
         try:
             d = sqlite3.connect(str(tmp))
@@ -98,11 +114,14 @@ def make_backup(src: Path | None = None, dest: Path | None = None, now: datetime
             os.umask(old)
         _secure_file(tmp)  # restricted before any data is written
         try:
+            wanted = _tables(s)
             s.backup(d)
         finally:
             d.close()
             s.close()
-        if not verify(tmp):
+        # sound, and holding every table the database has (one with no tables yet only has to be sound)
+        sound = verify(tmp) and wanted <= _tables_in(tmp) if wanted else verify(tmp, tables=wanted)
+        if not sound:
             raise sqlite3.DatabaseError("backup failed integrity_check")
         _secure_file(tmp)  # SQLite may have recreated it; re-assert before publishing
         tmp.replace(final)  # atomic: a crash leaves only a .tmp, never a half-written backup
@@ -156,7 +175,7 @@ def pre_migration_snapshot(src: Path, dest: Path | None = None, now: datetime | 
     final = dest / f"iris-pre-migration-{_stamp(now)}.db"
     tmp = final.with_suffix(".db.tmp")
     tmp.unlink(missing_ok=True)
-    s = sqlite3.connect(f"file:{src}?mode=ro", uri=True)
+    s = sqlite3.connect(paths.sqlite_ro_uri(src), uri=True)
     d = sqlite3.connect(str(tmp))
     try:
         s.backup(d)
@@ -197,7 +216,7 @@ def _snapshot(src: Path, dest: Path) -> None:
     """Consistent copy of a (possibly WAL-mode) database via the online backup API; plain copy if it is not SQLite."""
     dest.unlink(missing_ok=True)
     try:
-        s = sqlite3.connect(f"file:{src.as_posix()}?mode=ro", uri=True, timeout=2)
+        s = sqlite3.connect(paths.sqlite_ro_uri(src), uri=True, timeout=2)
         d = sqlite3.connect(str(dest))
         try:
             s.backup(d)

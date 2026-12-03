@@ -30,11 +30,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from hub import memory_quality as mq
+from hub import paths
 
 
 def find_suspects(db: Path) -> list[dict]:
     """Flagged facts in ``db`` (opened read-only), each with a ``reason``."""
-    conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    conn = sqlite3.connect(paths.sqlite_ro_uri(db), uri=True)
     conn.row_factory = sqlite3.Row
     try:
         cols = {r["name"] for r in conn.execute("PRAGMA table_info(facts)")}
@@ -154,7 +155,7 @@ def cmd_upkeep(args: argparse.Namespace) -> int:
         print(f"database not found: {db}", file=sys.stderr)
         return 2
     if args.status:
-        conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        conn = sqlite3.connect(paths.sqlite_ro_uri(db), uri=True)
         conn.row_factory = sqlite3.Row
         try:
             out = up.status(conn)
@@ -179,7 +180,7 @@ def cmd_upkeep(args: argparse.Namespace) -> int:
         print(f"Backup written: {backup.make_backup(src=db, dest=db.parent / 'backups')}")
         conn = _open_rw(db)
     else:
-        conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        conn = sqlite3.connect(paths.sqlite_ro_uri(db), uri=True)
         conn.row_factory = sqlite3.Row
     try:
         if args.undo:

@@ -46,7 +46,9 @@ def _read_tables(db_path: Path) -> dict[str, list[list[str]]]:
     out: dict[str, list[list[str]]] = {}
     if not db_path.is_file():
         return out
-    conn = sqlite3.connect(f"file:{db_path.as_posix()}?mode=ro", uri=True)
+    from hub import paths
+
+    conn = sqlite3.connect(paths.sqlite_ro_uri(db_path), uri=True)
     try:
         for table, cols in ALLOWED_TABLES.items():
             try:

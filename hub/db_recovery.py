@@ -33,7 +33,7 @@ def _is_damaged(db: Path) -> bool:
     permission error or a transient open failure is NOT damage: quarantining a live database would be data loss
     (SEC-L2-05)."""
     try:
-        conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=5)
+        conn = sqlite3.connect(paths.sqlite_ro_uri(db), uri=True, timeout=5)
         try:
             return conn.execute("PRAGMA integrity_check").fetchone()[0] != "ok"
         finally:
@@ -64,7 +64,7 @@ def _salvage(src: Path, dest: Path) -> int:
     """Copy every readable row of every readable table. Returns the number of rows copied."""
     copied = 0
     try:
-        s = sqlite3.connect(f"file:{src}?mode=ro", uri=True)
+        s = sqlite3.connect(paths.sqlite_ro_uri(src), uri=True)
     except sqlite3.Error:
         return 0
     d = sqlite3.connect(str(dest))

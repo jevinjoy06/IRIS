@@ -70,6 +70,9 @@ class Call:
     args_hash: str = ""              # sha256 of the exact frozen call (tool, device, args); approvals bind to it
     runtime_paths: bool = False      # W3: code/shell that builds paths at run time and does file IO (not statically checkable)
     self_governance: bool = False    # changes the dial / grants / budgets / kill switch (build_call); never unattended
+    # How this shell command classified before the shell policy made it risky. Moving it to the ``destructive`` domain
+    # must not lose a refusal the owner had: a dial / budget DENY or a domain rule on the old class still applies.
+    prior: "Call | None" = None
 
 
 @dataclass(frozen=True)
@@ -165,6 +168,13 @@ def decide(call: Call, ctx: GateContext, state: GateState) -> Decision:
     """The gate table (``_decide``) and then the owner's guard rules: ``final = stricter(gate, rules)``, DENY > ASK > ALLOW.
     With no rules this is exactly ``_decide``; a rule can never turn an ASK/DENY into an ALLOW (P08b)."""
     d = _decide(call, ctx, state)
+    if call.prior is not None and d.verdict is not Verdict.DENY:
+        # only to find a refusal: looking must not spend a standing permission or suspend it (``peek``), and the
+        # breaker was already asked about this very call above
+        quiet = dataclasses.replace(state, grant_match=getattr(state.grant_match, "peek", None), breaker=None)
+        before = _decide(call.prior, ctx, quiet)
+        if before.verdict is Verdict.DENY:
+            d = before
     if not state.rules:
         return d
     return apply_rules(d, call, ctx, state.rules, state.rule_ctx)
@@ -988,9 +998,16 @@ def build_call(tool: str, args: Mapping | None = None, device: str | None = None
     runtime_paths = builds_runtime_paths(tool, a)
     selfgov = is_self_governance(tool, a)
     ac = level != "none" or domain == domains.HOME_SECURITY or protected or runtime_paths or selfgov
-    return Call(tool=tool, domain=domain, args=a, device=device, risk=level, read_only=read_only and not protected,
+    call = Call(tool=tool, domain=domain, args=a, device=device, risk=level, read_only=read_only and not protected,
                 free_under_low=free_low and not protected, always_confirm=ac,
                 args_hash=args_hash_of(tool, a, device), runtime_paths=runtime_paths, self_governance=selfgov)
+    if level == "none" or not risk.raised_by_shell_policy(tool, a):
+        return call
+    old = "outbound" if uses_network_client(tool, a) else "none"
+    old_domain = domains.domain_of(tool, a, old)
+    return dataclasses.replace(call, prior=dataclasses.replace(
+        call, risk=old, domain=old_domain,
+        always_confirm=(old != "none" or old_domain == domains.HOME_SECURITY or protected or runtime_paths or selfgov)))
 
 
 def state_from_settings(*, grant_match: Matcher | None = None, over_budget: Any = None,

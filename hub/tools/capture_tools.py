@@ -10,8 +10,10 @@ from __future__ import annotations
 import json
 import logging
 
+from hub.agent import taint
 from hub.capture import parse as cparse
 from hub.capture import route, store
+from hub.tools.web_fetch import mark_untrusted
 
 log = logging.getLogger("iris.capture")
 
@@ -63,11 +65,33 @@ def make_call(origin: str | None = None):
     return call
 
 
+def _watched(call) -> tuple:
+    """``call`` plus the list of taint sources its untrusted results had."""
+    seen: list[str] = []
+
+    async def watching(tool: str, args: dict) -> dict:
+        res = await call(tool, args)
+        if isinstance(res, dict) and res.get("untrusted"):
+            seen.append(taint.normalize_source(res.get("untrusted_source")))
+        return res
+    return watching, seen
+
+
+def _keep_mark(row: dict | None, seen: list[str]) -> dict | None:
+    """A row whose ``error`` came from an untrusted sub-call keeps that mark (the strictest one)."""
+    if row is None or not row.get("error") or not seen:
+        return row
+    return store.set_untrusted(row["id"], next((s for s in seen if s not in taint.LOW_SOURCES), seen[0]))
+
+
 def public(row: dict | None) -> dict | None:
     if row is None:
         return None
-    return {k: row.get(k) for k in ("id", "created", "text", "kind", "title", "due", "all_day", "status", "target",
-                                    "error", "source")}
+    out = {k: row.get(k) for k in ("id", "created", "text", "kind", "title", "due", "all_day", "status", "target",
+                                   "error", "source")}
+    if row.get("untrusted_source"):
+        out["untrusted_source"] = row["untrusted_source"]
+    return out
 
 
 async def capture_text(text: str, source: str = "typed", *, origin: str | None = None, call=None, available=None,
@@ -76,12 +100,15 @@ async def capture_text(text: str, source: str = "typed", *, origin: str | None =
     parsed = cparse.parse(text, fallback=fallback)
     row = store.add(text, parsed, source)
     avail = available_providers() if available is None else available
-    row = await route.route(row["id"], call=call or make_call(origin), available=avail)
-    return public(row)
+    watching, seen = _watched(call or make_call(origin))
+    row = await route.route(row["id"], call=watching, available=avail)
+    return public(_keep_mark(row, seen))
 
 
 async def undo_capture(capture_id: int, *, origin: str | None = None, call=None) -> dict:
-    return public(await route.undo(capture_id, call=call or make_call(origin)))
+    watching, seen = _watched(call or make_call(origin))
+    row = await route.undo(capture_id, call=watching)
+    return public(_keep_mark(row, seen))
 
 
 async def run(name: str, args: dict, origin_device_id: str | None = None) -> dict:
@@ -92,7 +119,9 @@ async def run(name: str, args: dict, origin_device_id: str | None = None) -> dic
             if not isinstance(text, str) or not text.strip():
                 return {"ok": False, "error": "text is required"}
             row = await capture_text(text, "tool", origin=origin_device_id)
-            return {"ok": row["status"] == "routed", "capture": row}
+            out = {"ok": row["status"] == "routed", "capture": row}
+            source = row.get("untrusted_source")
+            return mark_untrusted(out, source=source) if source else out
         if name == "capture_list":
             try:
                 limit = int(a.get("limit") or 10)

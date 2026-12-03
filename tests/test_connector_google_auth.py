@@ -128,6 +128,7 @@ def test_file_secret_store_roundtrip(tmp_path):
 
 def test_legacy_token_json_is_migrated_once(tmp_path):
     env = make_env(tmp_path, connect=False)
+    env.store.persistent = True                             # stands for a real store; a memory one keeps the file
     legacy = env.dir / "token.json"
     legacy.write_text(json.dumps({"token": "ya29.old", "refresh_token": "1//0legacyrefreshtokenvalue12345",
                                   "scopes": [cfg.CAPABILITIES["calendar_read"].scopes[0]]}), encoding="utf-8")

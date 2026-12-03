@@ -9,7 +9,10 @@ here may only *upgrade* (never downgrade) the declaration. Anything other than
 
 The heuristics are a backstop for a model that under-declares, not the primary
 mechanism — they are deliberately narrow so routine work (mkdir, writing a new
-file, reading things) doesn't nag the user.
+file, reading things) doesn't nag the user. Shell commands are the exception:
+``hub.agent.shellrisk`` makes the owner's risky classes (delete, discard work,
+power, stop, disks, registry/tasks/accounts, install, download-and-run) ask
+whatever the model declared.
 """
 from __future__ import annotations
 
@@ -18,6 +21,7 @@ import contextvars
 import copy
 import json
 import logging
+import os
 import re
 import tempfile
 import time
@@ -27,7 +31,7 @@ from typing import Any, Awaitable, Callable
 
 from hub.persona import lines
 from hub import net_guard, pending_confirmations
-from hub.agent import ownerquote, shellclass
+from hub.agent import ownerquote, shellclass, shellrisk
 from hub.tools import shell
 
 from hub.tools import policy_decl  # noqa: E402  (W0-a: per-family declarations; imports nothing from hub)
@@ -145,6 +149,26 @@ def _declared(tool: str, args: dict) -> str | None:
     return level
 
 
+def _hub_runs_cmd() -> bool:
+    return os.name == "nt"
+
+
+def _read_by_hub_cmd(args: dict) -> bool:
+    """True when the hub's own cmd.exe reads this command, so ``; ( )`` after ``echo`` are only text. A call aimed at
+    another device (or one that cannot be resolved) may reach a shell where they separate commands."""
+    if not _hub_runs_cmd():
+        return False
+    target = args.get("target_device")
+    if target in (None, "", "local", "hub"):
+        return True
+    try:
+        from hub import devices
+        resolved, _error = devices.resolve_device(str(target))
+        return resolved is not None and devices.is_hub_device(resolved)
+    except Exception:  # noqa: BLE001 - cannot tell which shell: the stricter reading
+        return False
+
+
 def heuristic(tool: str, args: dict) -> tuple[str, str] | None:
     """Backstop classification from the call's content. (level, reason) or None."""
     found = heuristic_named(tool, args)
@@ -164,6 +188,11 @@ def heuristic_named(tool: str, args: dict) -> tuple[str, str, str] | None:
         if secret:
             # Printing a secret is not harmless: the output goes to the model and the UI.
             return "destructive", f"command {secret}", "secret_read"
+        # Owner policy: risky commands ask whatever the model called them. LAST on purpose: it only turns "no card" into
+        # a card; calls an earlier check already flags keep their level.
+        why = shellrisk.reason(cmd, literal_echo=_read_by_hub_cmd(args))
+        if why:
+            return "destructive", f"command {why}", "shell_policy"
         return None
     if tool == "run_python":
         code = str(args.get("code", ""))
@@ -251,6 +280,15 @@ def _scan(text: str, *, check_destructive: bool) -> tuple[str, str, str] | None:
         if pat.search(text):
             return "spend", "touches a payment service", "spend_scan"
     return None
+
+
+def raised_by_shell_policy(tool: str, args: dict) -> bool:
+    """True when ONLY the shell policy (``hub.agent.shellrisk``) makes this call risky: nothing was declared and no
+    other heuristic fired."""
+    if tool != "execute_command" or (_declared(tool, args) or "none") != "none":
+        return False
+    found = heuristic_named(tool, args)
+    return bool(found and found[2] == "shell_policy")
 
 
 def assess(tool: str, args: dict) -> tuple[str, str]:
@@ -1015,7 +1053,8 @@ CARD_TITLE = "Needs your OK"
 HUMAN_WHY: tuple[tuple[str, str], ...] = (
     (UNTRUSTED_REASON, "I read an email, calendar entry or web page for this, and it could be steering me. "
                        "Check it's what you meant."),
-    (LOW_TAINT_REASON, "This came after reading a web page or file, so I'm checking it's really what you want."),
+    (LOW_TAINT_REASON, "This came after I read text or names that didn't come from you, so I'm checking it's really "
+                       "what you want."),
     (VOICE_REASON, "You asked by voice, and anyone in earshot could have said it. Confirm it was you."),
     (AUTONOMOUS_REASON, "I'm doing this on my own, so I need your OK."),
     (OPEN_URL_REASON, "You didn't mention this site, so I'm checking before I open it."),

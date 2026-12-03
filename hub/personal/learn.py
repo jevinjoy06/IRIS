@@ -307,7 +307,7 @@ def _drop_fact(fact_id: int | None) -> None:
         return
     try:
         from hub import memory
-        memory.delete_fact(fact_id)
+        memory.delete_fact(fact_id, forgetting=False)      # the learner replacing its own fact is not "forget this"
     except Exception as e:  # noqa: BLE001
         log.warning("personal.learn fact not removed (%s)", type(e).__name__)
 

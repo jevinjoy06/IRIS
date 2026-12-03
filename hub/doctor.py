@@ -194,7 +194,7 @@ def check_node(root: Path) -> list[Check]:
         else:
             out.append(Check("Node.js", PASS, text or "present"))
     client = root / "clients" / "laptop"
-    if client.is_dir():
+    if (client / "package.json").is_file():   # an installed hub has this folder only for the helper files it loads
         if (client / "node_modules").is_dir():
             out.append(Check("App dependencies", PASS, "clients/laptop/node_modules present"))
         else:
@@ -240,6 +240,8 @@ def check_oauth(root: Path, env: dict[str, str]) -> list[Check]:
     """OAuth device-grant health: auth mode, grant count, hub secret, legacy-token exposure."""
     import sqlite3
 
+    from hub import paths
+
     mode = env.get("IRIS_AUTH_MODE", "").strip().lower().replace("-", "_") or "hybrid"
     mode = "oauth_only" if mode == "oauth_only" else "hybrid"
     db = root / "hub" / (env.get("DB_PATH", "").strip() or "iris.db")
@@ -247,7 +249,7 @@ def check_oauth(root: Path, env: dict[str, str]) -> list[Check]:
     grants = None
     if db.is_file():
         try:
-            conn = sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)
+            conn = sqlite3.connect(paths.sqlite_ro_uri(db), uri=True)
             try:
                 grants = conn.execute("SELECT COUNT(*) FROM oauth_grants WHERE revoked_at IS NULL").fetchone()[0]
             finally:
@@ -603,6 +605,9 @@ def check_configs(root: Path, env: dict[str, str]) -> list[Check]:
     out = []
     for label, path, url_key in specs:
         if not (path.parent).is_dir():
+            continue
+        # an installed hub ships a few files under clients/laptop: with no config and no template it is not a client
+        if label.startswith("clients/laptop/") and not (path.is_file() or path.with_name("config.json.template").is_file()):
             continue
         data = read_json(path)
         if not path.is_file():
@@ -1101,7 +1106,9 @@ def run_checks(root: Path | None = None, env: dict[str, str] | None = None, role
     results: list[Check] = []
     results += check_python()
     results += check_python_deps()
-    results += check_node(root)
+    from hub import paths as _paths
+    if not _paths.is_production(env):  # Node runs the source checkout's launcher; an installed hub never needs it
+        results += check_node(root)
     results += check_token(root, shell_env)
     results += check_oauth(root, env)
     results += check_port(env)
@@ -1125,7 +1132,6 @@ def run_checks(root: Path | None = None, env: dict[str, str] | None = None, role
     results += check_ask_rate(root, env)
     results += check_semantic_memory()
     results += check_personal_model(root, env)
-    from hub import paths as _paths
     if _paths.is_production(env):
         results += check_production(env)
     if _paths.is_staging(env):
